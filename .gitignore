@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# secrets — never committed; the harness never reads them in tests
+.env
+.env.*
+!.env.example
+
+# record data written by a running harness
+data/
+
+# build and tool output
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store

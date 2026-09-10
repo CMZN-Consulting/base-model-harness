@@ -1,0 +1,22 @@
+{
+  "name": "basemodel-harness",
+  "version": "0.0.1",
+  "description": "Harness for a base model under the covenant: append-only record, sampler, stop gate, reader, night queue, dead drop, anchoring. Scaffold.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "fmt": "prettier --write .",
+    "fmt:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.2",
+    "prettier": "3.9.6",
+    "typescript": "7.0.2"
+  }
+}

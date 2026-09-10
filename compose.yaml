@@ -1,0 +1,49 @@
+# basemodel-harness — the only sanctioned runtime (G7).
+#
+# Enforced here:
+#   - NO mounted credentials: no env_file, no secrets, no bind mounts from the host;
+#   - NO host network: the only network is internal (no route out, no published ports);
+#   - read-only root filesystem, all capabilities dropped, no privilege escalation;
+#   - the record persists on a named volume and nowhere else.
+name: basemodel-harness
+
+services:
+  harness:
+    build: .
+    image: basemodel-harness:scaffold
+    networks:
+      - isolated
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      RECORD_DIR: /app/data
+      # Set to http://sampler:8080 once the sampler service below is enabled after review.
+      LLAMA_SERVER_URL: ""
+    volumes:
+      - record:/app/data
+
+  # The llama.cpp server is added after review. Its shape, for the record — nothing is downloaded
+  # by this scaffold; the model file is supplied by the operator on the `models` volume:
+  #
+  # sampler:
+  #   image: <llama.cpp server image, pinned by digest>
+  #   command: ["--model", "/models/<file>.gguf", "--host", "0.0.0.0", "--port", "8080"]
+  #   networks: [isolated]
+  #   read_only: true
+  #   cap_drop: [ALL]
+  #   security_opt: ["no-new-privileges:true"]
+  #   volumes:
+  #     - models:/models:ro
+
+networks:
+  isolated:
+    internal: true
+
+volumes:
+  record: {}
+  # models: {}

@@ -49,7 +49,7 @@ import {
   WEEK_END,
   WEEK_HEADING,
 } from "../src/scaffolds/emp6/morning.ts";
-import { fields, KEYS } from "./emp6-day-helpers.ts";
+import { EMP6_RULINGS, fields, KEYS } from "./emp6-day-helpers.ts";
 
 const IH = INTERFACE_HEADER_V1.text;
 const LANE = "e".repeat(64);
@@ -113,6 +113,7 @@ const dayConfig = (
   ctx: 200_000,
   bounds: { maxBlocks: "none", maxRequestsPerBlock: "none" },
   dayBoundary: new Date(Date.parse(today) + DAY_MS).toISOString(),
+  rulings: EMP6_RULINGS,
   ...overrides,
 });
 

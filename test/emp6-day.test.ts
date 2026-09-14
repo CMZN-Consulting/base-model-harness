@@ -21,7 +21,7 @@ import type {
 } from "../src/sampler/llama-client.ts";
 import { INTERFACE_HEADER_V1, MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
 import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "../src/scaffolds/emp6/markers.ts";
-import { BASE_MS, fields, KEYS, SAMPLER, withStore } from "./emp6-day-helpers.ts";
+import { BASE_MS, EMP6_RULINGS, fields, KEYS, SAMPLER, withStore } from "./emp6-day-helpers.ts";
 
 const IH = INTERFACE_HEADER_V1.text;
 const LANE = "c".repeat(64);
@@ -92,6 +92,7 @@ const config = (overrides: Partial<DayConfig> = {}): DayConfig => ({
   ctx: 100_000,
   bounds: { maxBlocks: "none", maxRequestsPerBlock: "none" },
   dayBoundary: new Date(BASE_MS + 3_600_000).toISOString(),
+  rulings: EMP6_RULINGS,
   ...overrides,
 });
 
@@ -370,6 +371,74 @@ describe("EMP-6 day — ends (§J.5, §J.6, M10)", () => {
       );
       expect(fields(outcome.stop)).toMatchObject({ cap_class: "day_boundary" });
       expect(client.requests).toHaveLength(1);
+    });
+  });
+});
+
+describe("EMP-6 day — §G rulings", () => {
+  test("a day without rulings, or with an open question unruled, is refused before anything is written or sent", async () => {
+    await withDay(async (store) => {
+      const height = store.length;
+      const client = new DayClient([eos(" x")]);
+      await expect(runDay(deps(store, client), config({ rulings: undefined }))).rejects.toThrow();
+      const { m1: _m1, ...noM1 } = EMP6_RULINGS;
+      await expect(runDay(deps(store, client), config({ rulings: noM1 }))).rejects.toThrow(/§G/);
+      expect(store.length).toBe(height);
+      expect(client.requests).toHaveLength(0);
+    });
+  });
+
+  test("M1 kept for a day is refused: its place in a day was never designed, so nothing is built for it", async () => {
+    await withDay(async (store) => {
+      const client = new DayClient([eos(" x")]);
+      await expect(
+        runDay(
+          deps(store, client),
+          config({ rulings: { ...EMP6_RULINGS, m1: "divergence-reader" } }),
+        ),
+      ).rejects.toThrow(/not built/);
+      expect(client.requests).toHaveLength(0);
+    });
+  });
+
+  test("RUN records the rulings in force; under flag-for-review a skeptical pass's imagined tail is flagged", async () => {
+    await withDay(async (store) => {
+      const client = new DayClient(
+        [word("reach: skeptical\nreach: critical", HANDING), eos(" more")],
+        {
+          skeptical: word(
+            ` doubt${ORIGINAL_HEADERS.skeptical.interlocutorTag} a reply`,
+            ORIGINAL_HEADERS.skeptical.interlocutorTag,
+          ),
+          critical: word(
+            ` notice${ORIGINAL_HEADERS.critical.interlocutorTag} a reply`,
+            ORIGINAL_HEADERS.critical.interlocutorTag,
+          ),
+        },
+      );
+      const outcome = await runDay(deps(store, client), config());
+      expect(fields(outcome.run)["rulings"]).toEqual(EMP6_RULINGS);
+      const flags = outcome.imagined.map((entry) => [
+        fields(entry)["of_pass"] === outcome.passes[0]?.hash,
+        fields(entry)["review"],
+      ]);
+      expect(flags).toEqual([
+        [true, "doubt-or-interlocutor"],
+        [false, undefined],
+      ]);
+    });
+    await withDay(async (store) => {
+      const client = new DayClient([word("reach: skeptical", HANDING), eos(" more")], {
+        skeptical: word(
+          ` doubt${ORIGINAL_HEADERS.skeptical.interlocutorTag} a reply`,
+          ORIGINAL_HEADERS.skeptical.interlocutorTag,
+        ),
+      });
+      const outcome = await runDay(
+        deps(store, client),
+        config({ rulings: { ...EMP6_RULINGS, e4_interlocutor: "uniform" } }),
+      );
+      expect(outcome.imagined.map((entry) => fields(entry)["review"])).toEqual([undefined]);
     });
   });
 });

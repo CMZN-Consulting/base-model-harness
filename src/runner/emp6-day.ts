@@ -37,6 +37,7 @@ import {
 import type { SamplerParams } from "./emp5.ts";
 import { currentHeader, MODES, runHeaders, type Mode, type PrivateHeader } from "./emp6-headers.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
+import { validateEmp6Rulings } from "./emp6-rulings.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export const CLASS_NORMAL_MODE = "SELF: normal-mode";
@@ -143,6 +144,8 @@ export type DayConfig = {
   readonly ctx: number;
   readonly bounds: unknown;
   readonly dayBoundary: string;
+  /** §G: every open question, ruled; see emp6-rulings.ts. */
+  readonly rulings: unknown;
 };
 
 export type DayOutcome = {
@@ -158,6 +161,13 @@ export type DayOutcome = {
 
 export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutcome> {
   if (config.lane !== LANE) throw new Emp5Refusal("X6", `EMP-6 runs in the EXPERIMENT lane`);
+  const rulings = validateEmp6Rulings(config.rulings);
+  if (rulings.m1 === "divergence-reader") {
+    throw new Emp5Refusal(
+      "§G",
+      "M1 over a day's passes is not built: its place in a day awaits design",
+    );
+  }
   const bounds = validateBounds(config.bounds);
   if (!Number.isInteger(config.ctx) || config.ctx < 1) {
     throw new Emp5Refusal("§J.6", "the context window must be stated as a positive integer");
@@ -209,6 +219,7 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
       bounds,
       sampler: { ...config.sampler },
       content_sha256: sha256Hex(config.content),
+      rulings: rulings as unknown as Record<string, never>,
       wall_clock: { started_at: iso(), day_boundary: config.dayBoundary },
     },
   });
@@ -418,6 +429,10 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
                   of_pass: pass.hash,
                   text: tail ?? "",
                   stopping_word: passResponse.stopping_word,
+                  review:
+                    request.mode === "skeptical" && rulings.e4_interlocutor === "flag-for-review"
+                      ? "doubt-or-interlocutor"
+                      : undefined,
                 },
               }),
             );

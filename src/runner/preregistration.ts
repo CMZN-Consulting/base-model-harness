@@ -37,7 +37,7 @@ export type PreregistrationInput = {
 };
 
 export const NULL_TEST =
-  "mean over paired runs of Brier(five-pass) − Brier(single-pass-token-matched), percentile bootstrap; the null is rejected when the interval excludes zero";
+  "mean over paired runs of Brier(five-pass) − Brier(single-pass-token-matched), percentile bootstrap; the null is rejected when the interval excludes zero. This is the only decision; ECE is reported descriptively, with no test.";
 
 export function preregistrationDraft(input: PreregistrationInput): EntryDraft {
   if (!Number.isInteger(input.eceBins) || input.eceBins < 1) {
@@ -60,7 +60,10 @@ export function preregistrationDraft(input: PreregistrationInput): EntryDraft {
       hypothesis: HYPOTHESIS,
       claim: EMP_P1_CLAIM,
       null: EMP_P1_NULL,
-      metrics: { brier: true, ece: { bins: input.eceBins, binning: "equal-width" } },
+      metrics: {
+        brier: { role: "decision" },
+        ece: { bins: input.eceBins, binning: "equal-width", role: "descriptive, no test" },
+      },
       null_test: { statistic: NULL_TEST, resamples, seed, level },
       arms: [...ARMS],
       question_set_hash: input.questionSetHash,

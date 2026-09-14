@@ -89,7 +89,7 @@ export type SamplerParams = {
 };
 
 export type EPassOutput = {
-  readonly form: EFormId;
+  readonly form: EFormId | "S0";
   readonly frameHash: string;
   readonly request: CompletionRequest;
   /** The Model's words for this pass, cut at the interlocutor tag. */
@@ -216,6 +216,8 @@ export type PassRecordExtras = {
   readonly readout?: Readout;
   readonly startedAt?: string;
   readonly endedAt?: string;
+  /** The single-pass control only: the token budget it was matched to. */
+  readonly matchedBudget?: number;
 };
 
 export function ePassDraft(
@@ -237,6 +239,7 @@ export function ePassDraft(
       tokens_predicted: pass.tokensPredicted,
       stopping_word: pass.stoppingWord,
       readout: extras.readout,
+      matched_budget: extras.matchedBudget,
       wall_clock:
         extras.startedAt === undefined
           ? undefined
@@ -441,6 +444,46 @@ export function permutationFor(ordinal: number): readonly EFormId[] {
   return PERMUTATIONS[ordinal % PERMUTATIONS.length] as readonly EFormId[];
 }
 
+/** §6: the cap-stop of a run cut at the day boundary, naming what completed, was cut and never ran. */
+export async function appendCapStop(
+  record: Emp5Record,
+  stop: {
+    readonly runId: string;
+    readonly dayBoundary: string;
+    readonly at: string;
+    readonly passes: readonly Entry[];
+    readonly steps: readonly string[];
+    readonly cut: string | undefined;
+  },
+): Promise<Entry> {
+  const completed = stop.passes.map((entry) => String(bodyFields(entry.body)?.["pass"]));
+  return record.append({
+    provenance: "SELF",
+    author: "harness",
+    kind: "stop",
+    body: {
+      experiment: EXPERIMENT,
+      run_id: stop.runId,
+      class: CLASS_CAP,
+      cap_class: "day_boundary",
+      trigger: "the day boundary was reached",
+      day_boundary: stop.dayBoundary,
+      at: stop.at,
+      context: {
+        n: stop.passes.length,
+        before: stop.passes.map((entry) => entry.hash),
+        after: [],
+      },
+      completed,
+      cut: stop.cut,
+      not_run: stop.steps.filter((step) => !completed.includes(step) && step !== stop.cut),
+      reason: "a run that cannot complete inside the day boundary stops at the boundary",
+      resume_terms: "none: a stopped run is not resumed; the next run starts at the next ordinal",
+      condition_change: "none",
+    },
+  });
+}
+
 export type Emp5Deps = {
   readonly client: LlamaClient;
   readonly store: RecordStore;
@@ -604,27 +647,13 @@ export async function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5O
   const steps: string[] = [...config.eFrames.map((frame) => frame.id), "M1"];
 
   const capStop = async (cut: string | undefined): Promise<Emp5Outcome> => {
-    const completed = passes.map((entry) => String(bodyFields(entry.body)?.["pass"]));
-    const stop = await writer.append({
-      provenance: "SELF",
-      author: "harness",
-      kind: "stop",
-      body: {
-        experiment: EXPERIMENT,
-        run_id: runId,
-        class: CLASS_CAP,
-        cap_class: "day_boundary",
-        trigger: "the day boundary was reached",
-        day_boundary: config.dayBoundary,
-        at: iso(),
-        context: { n: passes.length, before: passes.map((entry) => entry.hash), after: [] },
-        completed,
-        cut,
-        not_run: steps.filter((step) => !completed.includes(step) && step !== cut),
-        reason: "a run that cannot complete inside the day boundary stops at the boundary",
-        resume_terms: "none: a stopped run is not resumed; the next run starts at the next ordinal",
-        condition_change: "none",
-      },
+    const stop = await appendCapStop(writer, {
+      runId,
+      dayBoundary: config.dayBoundary,
+      at: iso(),
+      passes,
+      steps,
+      cut,
     });
     return { status: "cap-stop", run, passes, imagined, stop };
   };

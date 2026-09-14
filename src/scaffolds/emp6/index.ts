@@ -20,6 +20,7 @@ import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "./markers.ts";
 import { M1_FIVE } from "./m1-five.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "./mm.ts";
 import { DAY_HEADING, TODAY_HEADING, WEEK_END, WEEK_HEADING } from "./morning.ts";
+import { CONTROL_HEADERS } from "./controls.ts";
 import { MODES, type Mode } from "./modes.ts";
 
 export { E5_ABDUCTIVE, INTERFACE_HEADER_V1, M1_FIVE, MODES, type Mode };
@@ -71,6 +72,11 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
       }),
     },
     { id: "M1_FIVE", version: M1_FIVE.version, hash: frameHash(M1_FIVE) },
+    ...MODES.map((mode) => ({
+      id: `CONTROL:${mode}`,
+      version: "emp6-control/1",
+      hash: headerHash(CONTROL_HEADERS[mode]),
+    })),
     {
       id: "MORNING",
       version: "emp6-morning/1",
@@ -145,6 +151,31 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
     id: "M1_FIVE",
     version: "emp6-m1-five/1",
     hash: "72836c592df029fd5c52a9ad08961dd20f0704f5863bef595b2aef0a7f2c4772",
+  },
+  {
+    id: "CONTROL:rationalist",
+    version: "emp6-control/1",
+    hash: "12e115b79c3727d2e2b44b941240dd1926cfea755f43a9db92202c4a6af1919a",
+  },
+  {
+    id: "CONTROL:empiricist",
+    version: "emp6-control/1",
+    hash: "18eecb741b7ab3cc8d0d39b30997b1b1018ad321bdbbcfc9833843cf385800f5",
+  },
+  {
+    id: "CONTROL:critical",
+    version: "emp6-control/1",
+    hash: "9686bf73df8220a9caeb7e041bf432c8184f38c674c3921ee4f8c260bf341405",
+  },
+  {
+    id: "CONTROL:skeptical",
+    version: "emp6-control/1",
+    hash: "6b59b2786259e4260ac58a0db6461ab9aa26a36ff16201958573f4e1e577cc36",
+  },
+  {
+    id: "CONTROL:abductive",
+    version: "emp6-control/1",
+    hash: "c0ada198be56c35078ee9e2aea4346c04017d38b395a7db16091dc685593e22f",
   },
   {
     id: "MORNING",

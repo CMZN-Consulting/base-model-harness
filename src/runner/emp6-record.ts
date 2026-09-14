@@ -20,6 +20,7 @@ export const EXPERIMENT_TYPES: Readonly<Record<string, readonly string[]>> = {
   HEADER_REFUSAL: ["SELF"],
   HEADER_DECISION: ["SELF"],
   HISTORY_REFUSAL: ["SELF"],
+  FRAME_TEST: ["SELF"],
 };
 
 export function assertEmp6Draft(draft: EntryDraft): void {

@@ -1,3 +1,4 @@
+import { CONTROL_HEADERS } from "../src/scaffolds/emp6/controls.ts";
 import { describe, expect, test } from "bun:test";
 import { derivePrivateHeader } from "../src/runner/emp6-headers.ts";
 import { M1_DIVERGENCE } from "../src/scaffolds/emp5/m1-divergence.ts";
@@ -93,6 +94,36 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
       APPROVED.factStrip,
       APPROVED.reset,
     ]);
+  });
+
+  test("R7's neutral controls are the reviewed texts, nested by length, matched to each mode's word count", () => {
+    const sentences = [
+      "This sheet is kept in the same folder as the sheets before it.",
+      "It was written on the same paper and in the same ink as those.",
+      "It goes into the drawer when the folder is closed.",
+      "The label gives the two dates.",
+      "The drawer holds other folders, each with a label like it.",
+    ];
+    const counts = {
+      skeptical: 2,
+      critical: 3,
+      abductive: 3,
+      empiricist: 4,
+      rationalist: 5,
+    } as const;
+    const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+    for (const mode of MODES) {
+      expect(CONTROL_HEADERS[mode]).toEqual({
+        mode,
+        head: "Folder\n\nSheet number 4. ",
+        cue: `\n\n${sentences.slice(0, counts[mode]).join(" ")}\n\nContinued.`,
+        interlocutorTag: "",
+      });
+      const control = words(CONTROL_HEADERS[mode].head + CONTROL_HEADERS[mode].cue);
+      const header = words(ORIGINAL_HEADERS[mode].head + ORIGINAL_HEADERS[mode].cue);
+      expect(Math.abs(control - header)).toBeLessThanOrEqual(mode === "abductive" ? 1 : 0);
+      expect(wallHit(CONTROL_HEADERS[mode].head + CONTROL_HEADERS[mode].cue)).toBeUndefined();
+    }
   });
 
   test("the morning composition's strings are the reviewed ones", () => {

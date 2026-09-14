@@ -35,7 +35,7 @@ describe("X1 — pass independence", () => {
     const passes = await runEPasses(backward, reversed, ITEM, SAMPLER);
     expect(passes.map((pass) => pass.form)).toEqual(["E4", "E3", "E2", "E1"]);
     const byForm = (client: SpyClient, frames: readonly EFrame[]): Map<string, string> =>
-      new Map(frames.map((frame, index) => [frame.id, client.requests[index]?.prompt ?? ""]));
+      new Map(frames.map((frame, index) => [frame.id, String(client.requests[index]?.prompt)]));
     expect(byForm(backward, reversed)).toEqual(byForm(forward, E_FRAMES));
   });
 

@@ -1,13 +1,15 @@
 /**
- * HTTP client interface to a llama.cpp server (`/completion`, `/health`). Types and a stub; the
- * transport is implemented after review. No credentials: the server sits on the isolated network
+ * HTTP client to a llama.cpp server (`/completion`, `/tokenize`, `/health`): the types the harness
+ * reads and a non-streaming transport. No credentials: the server sits on the isolated network
  * (compose.yaml) and is addressed by URL only.
  */
-import { notImplemented } from "../errors.ts";
 import type { JsonValue } from "../record/canonical.ts";
 
+/** A prompt as text, or as text and token ids mixed (llama.cpp accepts both on `/completion`). */
+export type Prompt = string | readonly (string | number)[];
+
 export type CompletionRequest = {
-  readonly prompt: string;
+  readonly prompt: Prompt;
   readonly n_predict?: number;
   readonly temperature?: number;
   readonly top_p?: number;
@@ -18,6 +20,23 @@ export type CompletionRequest = {
   /** Stop sequences; the sampler always includes those from `stopSequences(scaffold)`. */
   readonly stop?: readonly string[];
   readonly cache_prompt?: boolean;
+  /** Streamed responses count pieces, not tokens, in `tokens_predicted`; EMP-5 always sends false. */
+  readonly stream?: boolean;
+  /** Return the top `n_probs` candidates at each generated position. */
+  readonly n_probs?: number;
+  /** false: probabilities of the model's own distribution, before any sampler transforms it. */
+  readonly post_sampling_probs?: boolean;
+};
+
+export type TokenLogprob = {
+  readonly id: number;
+  readonly token: string;
+  readonly logprob: number;
+};
+
+/** One generated position: the token taken, and the top candidates the server returned. */
+export type PositionProbabilities = TokenLogprob & {
+  readonly top_logprobs: readonly TokenLogprob[];
 };
 
 export type CompletionResponse = {
@@ -28,6 +47,7 @@ export type CompletionResponse = {
   readonly tokens_predicted?: number;
   readonly tokens_evaluated?: number;
   readonly generation_settings?: JsonValue;
+  readonly completion_probabilities?: readonly PositionProbabilities[];
 };
 
 export type Health = {
@@ -36,18 +56,111 @@ export type Health = {
 };
 
 export interface LlamaClient {
-  complete(request: CompletionRequest): Promise<CompletionResponse>;
+  /** `signal` aborts the request; an aborted request rejects. */
+  complete(request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse>;
+  /** Token ids of `content`, without special tokens. */
+  tokenize(content: string): Promise<readonly number[]>;
   health(): Promise<Health>;
 }
 
-export class HttpLlamaClient implements LlamaClient {
-  constructor(readonly baseUrl: string) {}
+export type Fetch = (input: string, init: RequestInit) => Promise<Response>;
 
-  complete(_request: CompletionRequest): Promise<CompletionResponse> {
-    return notImplemented("sampler/llama-client.HttpLlamaClient.complete");
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function parseLogprob(value: unknown): TokenLogprob | undefined {
+  if (!isRecord(value)) return undefined;
+  const { id, token, logprob } = value;
+  if (typeof id !== "number" || typeof token !== "string" || typeof logprob !== "number") {
+    return undefined;
+  }
+  return { id, token, logprob };
+}
+
+/**
+ * The fields of a non-streaming `/completion` response the harness reads. Candidate lists are
+ * kept only in the id + logprob form; a list in any other form is dropped whole, so a reader
+ * sees no candidates rather than a partial or re-scaled list.
+ */
+export function parseCompletion(value: unknown): CompletionResponse {
+  if (!isRecord(value) || typeof value["content"] !== "string") {
+    throw new TypeError("llama.cpp /completion: response carries no content");
+  }
+  const number = (key: string): number | undefined =>
+    typeof value[key] === "number" ? (value[key] as number) : undefined;
+  const positions: PositionProbabilities[] = [];
+  let probabilitiesValid = Array.isArray(value["completion_probabilities"]);
+  for (const raw of probabilitiesValid ? (value["completion_probabilities"] as unknown[]) : []) {
+    const head = parseLogprob(raw);
+    const top =
+      isRecord(raw) && Array.isArray(raw["top_logprobs"]) ? raw["top_logprobs"] : undefined;
+    const candidates = top?.map(parseLogprob);
+    if (
+      head === undefined ||
+      candidates === undefined ||
+      candidates.some((each) => each === undefined)
+    ) {
+      probabilitiesValid = false;
+      break;
+    }
+    positions.push({ ...head, top_logprobs: candidates as TokenLogprob[] });
+  }
+  const tokensPredicted = number("tokens_predicted");
+  const tokensEvaluated = number("tokens_evaluated");
+  return {
+    content: value["content"],
+    stop: value["stop"] === true,
+    ...(typeof value["stopping_word"] === "string"
+      ? { stopping_word: value["stopping_word"] }
+      : {}),
+    ...(tokensPredicted !== undefined ? { tokens_predicted: tokensPredicted } : {}),
+    ...(tokensEvaluated !== undefined ? { tokens_evaluated: tokensEvaluated } : {}),
+    ...(probabilitiesValid ? { completion_probabilities: positions } : {}),
+  };
+}
+
+export class HttpLlamaClient implements LlamaClient {
+  constructor(
+    readonly baseUrl: string,
+    private readonly fetcher: Fetch = (input, init) => fetch(input, init),
+  ) {}
+
+  private async post(path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
+    const response = await this.fetcher(new URL(path, this.baseUrl).toString(), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      ...(signal !== undefined ? { signal } : {}),
+    });
+    if (!response.ok) {
+      throw new Error(`llama.cpp ${path}: HTTP ${response.status} ${await response.text()}`);
+    }
+    return response.json();
   }
 
-  health(): Promise<Health> {
-    return notImplemented("sampler/llama-client.HttpLlamaClient.health");
+  /** Always non-streaming: a streamed response's tokens_predicted counts pieces, not tokens. */
+  async complete(request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse> {
+    if (request.stream === true) {
+      throw new TypeError("the harness does not stream: tokens_predicted would count pieces");
+    }
+    return parseCompletion(await this.post("/completion", { ...request, stream: false }, signal));
+  }
+
+  async tokenize(content: string): Promise<readonly number[]> {
+    const body = await this.post("/tokenize", { content, add_special: false });
+    const tokens = isRecord(body) ? body["tokens"] : undefined;
+    if (!Array.isArray(tokens) || !tokens.every((token) => Number.isInteger(token))) {
+      throw new TypeError("llama.cpp /tokenize: response carries no token ids");
+    }
+    return tokens as number[];
+  }
+
+  async health(): Promise<Health> {
+    const response = await this.fetcher(new URL("/health", this.baseUrl).toString(), {
+      method: "GET",
+    });
+    if (response.ok) return { status: "ok" };
+    const detail = await response.text();
+    return { status: response.status === 503 ? "loading model" : "error", detail };
   }
 }

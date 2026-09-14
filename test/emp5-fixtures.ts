@@ -79,6 +79,10 @@ export class SpyClient implements LlamaClient {
     return Promise.resolve({ content, stop: true, tokens_predicted: content.length });
   }
 
+  tokenize(content: string): Promise<readonly number[]> {
+    return Promise.resolve([...content].map((char) => char.codePointAt(0) ?? 0));
+  }
+
   health(): Promise<Health> {
     return Promise.resolve({ status: "ok" });
   }

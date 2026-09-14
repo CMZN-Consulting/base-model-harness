@@ -84,7 +84,7 @@ describe("X2 — M1 is read-only", () => {
       await withRecord(4, async (store, _path, ePasses) => {
         const client = new SpyClient(() => "M1 report.");
         const { request, entry } = await runM1(client, store, m1Run(shown));
-        const prompt = request.prompt;
+        const prompt = request.prompt as string;
         const positions = PERMUTATION.map((form) => {
           const recorded = ePasses.find((each) => formOf(each) === form) as Entry;
           const frame = E_FRAMES.find((each) => each.id === form);

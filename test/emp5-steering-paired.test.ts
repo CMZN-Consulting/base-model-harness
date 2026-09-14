@@ -53,20 +53,24 @@ function report(subjects: readonly SubjectReport[]): SteeringReport {
 }
 
 describe("§5.2 paired reading against S0", () => {
-  test("a frame that shifts more than S0 on every shared context shows a form effect; one that does not is NOT SHOWN", () => {
+  test("a frame that shifts more than S0 on every shared context is COARSENED ABOVE S0; one that does not is NOT ABOVE S0", () => {
     const s0 = subject("S0", [known(0.1), known(0.2), known(0.3), known(0.2)], 20);
     const strong = subject("E1", [known(0.5), known(0.6), known(0.7), known(0.4)], 60);
     const same = subject("E2", [known(0.1), known(0.2), known(0.3), known(0.2)], 55);
     const mixed = subject("E3", [known(0.3), known(0.0), known(0.5), known(0.1)], 50);
     const readings = pairedReadings(report([strong, same, mixed, s0]), "S0", ["E1", "E2", "E3"]);
     const byKey = new Map(readings.map((reading) => [reading.key, reading]));
-    expect(byKey.get("E1")?.paired).toMatchObject({ pairs: 4, dropped: 0, label: "FORM EFFECT" });
+    expect(byKey.get("E1")?.paired).toMatchObject({
+      pairs: 4,
+      dropped: 0,
+      label: "COARSENED ABOVE S0",
+    });
     expect(byKey.get("E1")?.paired?.difference?.mean).toBeCloseTo(0.35, 12);
     expect(byKey.get("E2")?.paired).toMatchObject({
-      label: "NOT SHOWN",
+      label: "NOT ABOVE S0",
       difference: { mean: 0, low: 0, high: 0 },
     });
-    expect(byKey.get("E3")?.paired?.label).toBe("NOT SHOWN");
+    expect(byKey.get("E3")?.paired?.label).toBe("NOT ABOVE S0");
     expect(byKey.get("S0")?.paired).toBeUndefined();
     expect(byKey.get("E1")?.mean_tokens_framed).toBe(60);
     expect(byKey.get("S0")?.mean_tokens_framed).toBe(20);
@@ -80,7 +84,7 @@ describe("§5.2 paired reading against S0", () => {
     expect(reading?.paired?.difference?.mean).toBeCloseTo(0.3, 12);
   });
 
-  test("with no shared known context the label is NOT SHOWN, never a form effect", () => {
+  test("with no shared known context the label is NOT ABOVE S0, never above it", () => {
     const s0 = subject("S0", [unknown, unknown], 20);
     const e1 = subject("E1", [known(0.9), known(0.9)], 60);
     const [reading] = pairedReadings(report([e1, s0]), "S0", ["E1"]);
@@ -88,7 +92,7 @@ describe("§5.2 paired reading against S0", () => {
       pairs: 0,
       dropped: 2,
       difference: undefined,
-      label: "NOT SHOWN",
+      label: "NOT ABOVE S0",
     });
   });
 });

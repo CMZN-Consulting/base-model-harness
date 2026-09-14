@@ -1,19 +1,20 @@
 /**
- * The paired reading of a §5.2 report: whether a form frame shifts the next-token distribution more
- * than the single-pass control S0 does on the same contexts. KL is never negative and is above zero
- * for almost any prefix, so a coefficient's interval against zero cannot separate a form from a mere
- * prefix; the difference from S0 can.
+ * The paired reading of a §5.2 report: whether a frame's coarsened KL exceeds the single-pass control
+ * S0's on the same contexts. KL is never negative and is above zero for almost any prefix, so a
+ * coefficient's interval against zero separates nothing; a comparison with S0 is the reading that can
+ * say more, within the limit stated below.
  *
  *   For each E-frame k and each context c known under the coarsened lower bound in BOTH k and S0:
  *     d_c = KL_k(c) − KL_S0(c)
  *   The mean of d over those contexts, with the report's own bootstrap parameters.
- *   FORM EFFECT when the interval lies above zero; NOT SHOWN otherwise. A context UNKNOWN in either
+ *   COARSENED ABOVE S0 when the interval lies above zero; NOT ABOVE S0 otherwise. A context UNKNOWN in either
  *   subject drops out of that pair and is counted. Nothing is discarded on either label.
  *
  * What d is: a difference of two coarsened LOWER bounds, each on its own coarsening. It is not a
  * bound on the difference of the true KLs, and its sign can differ from theirs when one subject's
- * truncation hides more mass than the other's. FORM EFFECT therefore reads "the form's lower bound
- * exceeds S0's", and settling the true difference needs fuller lists (a larger n_probs).
+ * truncation hides more mass than the other's. The labels say exactly that — the frame's coarsened value against S0's — and
+ * a form effect is not claimed until raw top-n lists, a larger n_probs and a length-matched control
+ * can support one.
  *
  * Each subject's mean framed prompt length (tokens_evaluated) stands beside it: the contexts are
  * identical across subjects, so a difference in length is a difference in prefix, and a longer frame
@@ -31,7 +32,7 @@ import {
 export const PAIRED_RULE = "coarsened-lower-bound";
 export const PAIRED_BASIS =
   "difference of two coarsened lower bounds; not a bound on the difference of the true KLs";
-export type PairedLabel = "FORM EFFECT" | "NOT SHOWN";
+export type PairedLabel = "COARSENED ABOVE S0" | "NOT ABOVE S0";
 
 export type PairedReading = {
   readonly key: string;
@@ -97,7 +98,8 @@ export function pairedReadings(
         pairs: differences.length,
         dropped: subject.per_context.length - differences.length,
         difference,
-        label: difference !== undefined && difference.low > 0 ? "FORM EFFECT" : "NOT SHOWN",
+        label:
+          difference !== undefined && difference.low > 0 ? "COARSENED ABOVE S0" : "NOT ABOVE S0",
       },
     };
   });

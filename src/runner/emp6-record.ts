@@ -19,6 +19,7 @@ export const EXPERIMENT_TYPES: Readonly<Record<string, readonly string[]>> = {
   INTERFACE_VERSION: ["SELF"],
   HEADER_REFUSAL: ["SELF"],
   HEADER_DECISION: ["SELF"],
+  HISTORY_REFUSAL: ["SELF"],
 };
 
 export function assertEmp6Draft(draft: EntryDraft): void {

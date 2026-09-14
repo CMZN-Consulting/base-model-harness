@@ -13,6 +13,7 @@ export type CompletionRequest = {
   readonly top_p?: number;
   readonly top_k?: number;
   readonly min_p?: number;
+  readonly repeat_penalty?: number;
   readonly seed?: number;
   /** Stop sequences; the sampler always includes those from `stopSequences(scaffold)`. */
   readonly stop?: readonly string[];

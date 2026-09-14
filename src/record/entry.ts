@@ -1,7 +1,8 @@
 /**
  * Entry types per covenant RECORD_FORMAT §1:
  *   {seq, ts, prev_hash, hash, provenance: SELF | DERIVED | EXTERNAL_RECORD, derived_from?, author,
- *    kind: turn | recall | stop | consolidation | night_q | night_a | strip_log | moderation | tombstone,
+ *    kind: turn | recall | stop | consolidation | night_q | night_a | strip_log | moderation | tombstone
+ *          | experiment (not in the covenant's set; see KINDS),
  *    body, sig?}
  */
 import { isHex64, type JsonValue } from "./canonical.ts";
@@ -19,6 +20,9 @@ export const KINDS = [
   "strip_log",
   "moderation",
   "tombstone",
+  // Not in covenant RECORD_FORMAT §1: an experiment's run and pre-registration entries. Pending
+  // confirmation at review; the divergence is local to this line.
+  "experiment",
 ] as const;
 export type EntryKind = (typeof KINDS)[number];
 

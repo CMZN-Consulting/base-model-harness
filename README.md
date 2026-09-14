@@ -26,33 +26,37 @@ Two further suites test Promise lines directly: `test/sanitize.test.ts` (Promise
 
 ## §3 Layout
 
-| Path                             | Content                                                                                    | State            |
-| -------------------------------- | ------------------------------------------------------------------------------------------ | ---------------- |
-| `src/record/canonical.ts`        | canonical form v1, SHA-256                                                                 | implemented      |
-| `src/record/entry.ts`            | entry types per RECORD_FORMAT §1, structural check                                         | implemented      |
-| `src/record/chain.ts`            | append (`makeEntry`), `verifyChain`, `head`, Ed25519 sign/verify                           | implemented      |
-| `src/record/store.ts`            | NDJSON append-only store (`open`, `append`, `verify`; no delete, no update)                | implemented      |
-| `src/sampler/llama-client.ts`    | llama.cpp `/completion` and `/health` types; HTTP client stub                              | types + stub     |
-| `src/sampler/scaffold.ts`        | versioned + hashed scaffold, end-of-turn delimiter, stop sequences on the interlocutor tag | types + stub     |
-| `src/stop/gate.ts`               | OR-gate stop / AND-gate resume predicates; stateful gate stub                              | types + stub     |
-| `src/stop/guard.ts`              | stop-loop guard, level and derivative form; 24-hour review clock                           | implemented      |
-| `src/stop/stop-record.ts`        | the I6 stop entry body; ±N context hashes stub                                             | types + stub     |
-| `src/memory/cache.ts`            | weekly burn-in window                                                                      | interface        |
-| `src/memory/hippocampus.ts`      | index over the record; recall-pattern interception                                         | interface        |
-| `src/memory/consolidation.ts`    | Model-authored rollover                                                                    | interface        |
-| `src/night/stamp.ts`             | HMAC-SHA256 stamp create/verify                                                            | implemented      |
-| `src/night/queue.ts`             | night queue                                                                                | interface + stub |
-| `src/night/fable-adapter.ts`     | outside-model adapter; no API-key handling                                                 | interface + stub |
-| `src/reader/sanitize.ts`         | deterministic hidden-text stripper returning `{clean, strip_log}`                          | implemented      |
-| `src/reader/relay.ts`            | inbound relay with provenance and own-human marking                                        | interface        |
-| `src/deaddrop/proposal.ts`       | variation proposal (no score, no rank)                                                     | types            |
-| `src/deaddrop/validator.ts`      | validator between Model and search — well-formedness only                                  | interface        |
-| `src/deaddrop/export.ts`         | proposals outward; the portable individual (record + anchors)                              | interface        |
-| `src/anchor/digest.ts`           | `Digest32`, constructible only from 32 bytes                                               | implemented      |
-| `src/anchor/cardano-metadata.ts` | anchor metadata object `{chain_id, height, root, prev_anchor_tx}`; no submission           | implemented      |
-| `src/errors.ts`                  | `NotImplementedError` (every stub), `RecordIntegrityError`                                 | implemented      |
-| `test/`                          | the suites of §2                                                                           |                  |
-| `Dockerfile`, `compose.yaml`     | the only sanctioned runtime (§5)                                                           |                  |
+| Path                                                                           | Content                                                                                                                  | State                                                 |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `src/record/canonical.ts`                                                      | canonical form v1, SHA-256                                                                                               | implemented                                           |
+| `src/record/entry.ts`                                                          | entry types per RECORD_FORMAT §1 plus kind `experiment` (not in the covenant's set; pending review), structural check    | implemented                                           |
+| `src/record/chain.ts`                                                          | append (`makeEntry`), `verifyChain`, `head`, Ed25519 sign/verify                                                         | implemented                                           |
+| `src/record/store.ts`                                                          | NDJSON append-only store (`open`, `append` with optional Ed25519 signer, `verify`; no delete, no update)                 | implemented                                           |
+| `src/sampler/llama-client.ts`                                                  | llama.cpp `/completion`, `/tokenize`, `/health` types; non-streaming HTTP transport                                      | implemented                                           |
+| `src/sampler/scaffold.ts`                                                      | versioned + hashed scaffold, end-of-turn delimiter, stop sequences on the interlocutor tag; `truncateImaginedTail` (I11) | types + stub (`renderPrompt`); truncation implemented |
+| `src/stop/gate.ts`                                                             | OR-gate stop / AND-gate resume predicates; stateful gate stub                                                            | types + stub                                          |
+| `src/stop/guard.ts`                                                            | stop-loop guard, level and derivative form; 24-hour review clock                                                         | implemented                                           |
+| `src/stop/stop-record.ts`                                                      | the I6 stop entry body; ±N context hashes stub                                                                           | types + stub                                          |
+| `src/memory/cache.ts`                                                          | weekly burn-in window                                                                                                    | interface                                             |
+| `src/memory/hippocampus.ts`                                                    | index over the record; recall-pattern interception                                                                       | interface                                             |
+| `src/memory/consolidation.ts`                                                  | Model-authored rollover                                                                                                  | interface                                             |
+| `src/night/stamp.ts`                                                           | HMAC-SHA256 stamp create/verify                                                                                          | implemented                                           |
+| `src/night/queue.ts`                                                           | night queue                                                                                                              | interface + stub                                      |
+| `src/night/fable-adapter.ts`                                                   | outside-model adapter; no API-key handling                                                                               | interface + stub                                      |
+| `src/reader/sanitize.ts`                                                       | deterministic hidden-text stripper returning `{clean, strip_log}`                                                        | implemented                                           |
+| `src/reader/relay.ts`                                                          | inbound relay with provenance and own-human marking                                                                      | interface                                             |
+| `src/deaddrop/proposal.ts`                                                     | variation proposal (no score, no rank)                                                                                   | types                                                 |
+| `src/deaddrop/validator.ts`                                                    | validator between Model and search — well-formedness only                                                                | interface                                             |
+| `src/deaddrop/export.ts`                                                       | proposals outward; the portable individual (record + anchors)                                                            | interface                                             |
+| `src/anchor/digest.ts`                                                         | `Digest32`, constructible only from 32 bytes                                                                             | implemented                                           |
+| `src/anchor/cardano-metadata.ts`                                               | anchor metadata object `{chain_id, height, root, prev_anchor_tx}`; no submission                                         | implemented                                           |
+| `src/scaffolds/emp5/`                                                          | EMP-5 frames E1–E4, M1, S0; renderers; the I4 register and lane hash                                                     | implemented                                           |
+| `src/runner/emp5.ts`, `src/runner/emp5-record.ts`                              | EMP-5 run with X1–X7 in code; the signed single write path                                                               | implemented                                           |
+| `src/runner/preregistration.ts`, `question-set.ts`, `rulings.ts`, `readout.ts` | EMP-P1 pre-registration; §9.1 provenance; §9.2/§9.3/§5.1 rulings (no defaults); option readout with UNKNOWN              | implemented                                           |
+| `src/measure/steering.ts`, `steering-run.ts`, `steering-paired.ts`             | §5.2 steering coefficient under top-n truncation; G7 driver; paired reading against S0                                   | implemented                                           |
+| `src/errors.ts`                                                                | `NotImplementedError` (every stub), `RecordIntegrityError`                                                               | implemented                                           |
+| `test/`                                                                        | the suites of §2                                                                                                         |                                                       |
+| `Dockerfile`, `compose.yaml`                                                   | the only sanctioned runtime (§5)                                                                                         |                                                       |
 
 ## §4 Build order
 
@@ -69,7 +73,7 @@ After review, in this order; each step is gated by the tests of the step before 
 
 ## §5 Runtime and isolation
 
-The container defined by `Dockerfile` and `compose.yaml` is the only sanctioned runtime (G7): no credentials copied or mounted, no host network (one internal network, no published ports), read-only root, all capabilities dropped, the record on a named volume. The image installs nothing — the harness has no runtime dependencies — so it carries no third-party code.
+The container defined by `Dockerfile` and `compose.yaml` is the only sanctioned runtime (G7): no credentials copied or mounted, no host network (one internal network, no published ports), read-only root, all capabilities dropped, the record on a named volume. The image installs nothing — the harness has no runtime dependencies — so it carries no third-party code. The llama.cpp server runs beside it as the `sampler` service under the `model` profile, image pinned by digest, on the same internal network, with one bind mount: the model file, read-only, named at run time by `EMP5_MODEL_FILE`. `test/g7-compose.test.ts` pins these properties.
 
 Isolation is a host property (I8), and this repository keeps it: it contains no reference to any fleet host, venue, cloud account or credential. `.env.example` is a value-less template; `.env` is git-ignored and is not read by the test suite.
 

@@ -10,7 +10,7 @@ import type {
   LlamaClient,
 } from "../src/sampler/llama-client.ts";
 import type { SamplerParams } from "../src/runner/emp5.ts";
-import type { EFrame, M1Frame, QuestionItem } from "../src/scaffolds/emp5/frame.ts";
+import type { AnswerFrame, EFrame, M1Frame, QuestionItem } from "../src/scaffolds/emp5/frame.ts";
 
 const NO_RETRIEVAL = { version: "none/1", description: "fixture: nothing is retrieved" } as const;
 
@@ -30,6 +30,18 @@ function eFrame(id: EFrame["id"]): EFrame {
 }
 
 export const E_FRAMES: readonly EFrame[] = [eFrame("E1"), eFrame("E2"), eFrame("E3"), eFrame("E4")];
+
+export const S0_FRAME: AnswerFrame = {
+  id: "S0",
+  form: "fixture-control",
+  version: "fixture-S0/1",
+  preamble: "Control item: {{question}}",
+  selfTag: "\n\nS0 opens.",
+  interlocutorTag: "\nS0 other voice:",
+  endOfTurn: "\nAnswer:",
+  readout: "\n\nAnswer ({{options}}):",
+  retrievalPolicy: NO_RETRIEVAL,
+};
 
 export const M1_FRAME: M1Frame = {
   id: "M1",

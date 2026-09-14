@@ -53,6 +53,11 @@ export function renderPrompt(_scaffold: Scaffold, _turns: readonly Turn[]): stri
 }
 
 /** Cut a completion at the first interlocutor tag; the remainder is the imagined tail (I11). */
-export function truncateImaginedTail(_scaffold: Scaffold, _completion: string): Truncation {
-  return notImplemented("sampler/scaffold.truncateImaginedTail");
+export function truncateImaginedTail(scaffold: Scaffold, completion: string): Truncation {
+  const at = completion.indexOf(scaffold.interlocutorTag);
+  if (at === -1) return { kept: completion };
+  return {
+    kept: completion.slice(0, at),
+    imagined: completion.slice(at + scaffold.interlocutorTag.length),
+  };
 }

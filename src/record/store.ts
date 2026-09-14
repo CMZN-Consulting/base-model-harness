@@ -6,11 +6,12 @@
  * any other means is detected by `verify()` through the hash chain. Anchors (src/anchor) are what
  * make a silent truncation of the tail detectable; the chain alone cannot.
  */
+import type { KeyObject } from "node:crypto";
 import { mkdir, open, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { RecordIntegrityError } from "../errors.ts";
 import { canonicalize } from "./canonical.ts";
-import { isoNow, makeEntry, verifyChain, type ChainCheck } from "./chain.ts";
+import { isoNow, makeEntry, signEntry, verifyChain, type ChainCheck } from "./chain.ts";
 import { isEntryShape, type Entry, type EntryDraft } from "./entry.ts";
 
 export function parseNdjson(text: string): Entry[] {
@@ -68,9 +69,13 @@ export class RecordStore {
     return this.chain[this.chain.length - 1];
   }
 
-  /** Append one entry: validate against the chain, write one line with O_APPEND, fsync, then adopt. */
-  async append(draft: EntryDraft): Promise<Entry> {
-    const entry = makeEntry(this.chain, draft, this.clock);
+  /**
+   * Append one entry: validate against the chain, sign it when a key is given (Ed25519 over the
+   * hash, which the signature does not enter), write one line with O_APPEND, fsync, then adopt.
+   */
+  async append(draft: EntryDraft, signer?: KeyObject): Promise<Entry> {
+    const unsigned = makeEntry(this.chain, draft, this.clock);
+    const entry = signer === undefined ? unsigned : signEntry(unsigned, signer);
     const handle = await open(this.path, "a");
     try {
       await handle.writeFile(canonicalize(entry) + "\n", "utf8");

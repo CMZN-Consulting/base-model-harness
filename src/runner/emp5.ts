@@ -1,43 +1,82 @@
 /**
- * EMP-5 runner: four independent form passes, then the divergence reader over their recorded text.
+ * EMP-5 runner: four independent form passes, then the divergence reader over their recorded text,
+ * appended to the chain as one RUN entry, four PASS entries and M1, each Ed25519-signed (spec §4).
  *
- *   X1  each E-pass request is its frame and the question and nothing else, in a fresh context;
- *       checked on every request before it leaves the harness (`assertPassIndependent`).
- *   X2  M1 runs only over E-passes already in the record, reads them from the record verbatim, and
- *       lands as its own DERIVED entry resolving to exactly those four (`assertM1ReadOnly`); the
+ *   X1  Pass independence. Each E-pass request, and each of its readout requests, is its frame and
+ *       the question (and, for a readout, that pass's own kept text) and nothing else, in a fresh
+ *       context. Checked on every request before it leaves the harness.
+ *   X2  M1 is read-only. M1 runs only over E-passes already in the record, reads them from the
+ *       record verbatim, and lands as its own DERIVED entry resolving to exactly those four; the
  *       four entries are re-checked unchanged after M1 is appended.
+ *   X3  Order rotation. M1's order is the run's ordinal-th permutation of E1–E4, the ordinal being
+ *       the count of five-pass runs the record already holds under the same pre-registration, so
+ *       successive runs cycle all 24 orders and no order can be chosen. The permutation is recorded
+ *       in the RUN entry and in M1's.
+ *   X4  Provenance classes — enforced by the write path (emp5-record.ts) and by the preflight check
+ *       that no question carries M1 output.
+ *   X5  I11 per pass. Every pass's completion is cut at its frame's interlocutor tag; the tail, or a
+ *       stop on the tag, is archived as its own SELF: imagined entry naming that pass.
+ *   X6  Lane. The run refuses any lane but EXPERIMENT; the writer stamps it and the lane hash.
+ *   X7  No instruction channel. The writer appends only experiment, turn and stop entries; nothing
+ *       here imports from memory.
+ *
+ * Refusals before anything is written: no pre-registration (or one that does not match, or one a
+ * run precedes), a question set without a §9.1 provenance class, rulings missing any of §9.2, §9.3
+ * or the five-pass readout, a lane other than EXPERIMENT, a day boundary already passed.
+ *
+ * §6: a run that reaches the day boundary stops there — before the next step, or by aborting the
+ * request in flight — and records a cap-stop naming what completed, what was cut and what never ran.
  */
-import type { JsonValue } from "../record/canonical.ts";
+import type { KeyObject } from "node:crypto";
+import { isHex64 } from "../record/canonical.ts";
 import type { Entry, EntryDraft } from "../record/entry.ts";
 import type { RecordStore } from "../record/store.ts";
 import type { CompletionRequest, LlamaClient } from "../sampler/llama-client.ts";
-import { stopSequences, type Scaffold } from "../sampler/scaffold.ts";
+import { stopSequences, truncateImaginedTail, type Scaffold } from "../sampler/scaffold.ts";
 import {
   answerPrompt,
   E_FORM_IDS,
   frameHash,
   m1Prompt,
+  readoutSuffix,
+  type AnswerFrame,
   type EFormId,
   type EFrame,
   type M1Frame,
   type QuestionItem,
 } from "../scaffolds/emp5/frame.ts";
+import { laneHash } from "../scaffolds/emp5/index.ts";
+import {
+  assertQuestionsFreeOfDerived,
+  bodyFields,
+  CLASS_CAP,
+  CLASS_DERIVED_OVER_SELF,
+  CLASS_IMAGINED,
+  CLASS_SCAFFOLD_FRAMED,
+  Emp5Writer,
+  LANE,
+  type Emp5Record,
+} from "./emp5-record.ts";
+import {
+  EXPERIMENT,
+  findPreregistration,
+  HYPOTHESIS,
+  isRunEntry,
+  TOKEN_COUNT_BASIS,
+} from "./preregistration.ts";
+import { questionSetHash, validateQuestionSet } from "./question-set.ts";
+import { readOptions, type Readout, type ReadoutParams } from "./readout.ts";
+import { Emp5Refusal } from "./refusal.ts";
+import { validateRulings, type Emp5Rulings } from "./rulings.ts";
 
-export const EXPERIMENT = "EMP-5";
-export const CLASS_SCAFFOLD_FRAMED = "SELF: scaffold-framed";
-export const CLASS_DERIVED_OVER_SELF = "SELF: derived-over-self";
-export const CLASS_IMAGINED = "SELF: imagined";
-
-/** A run the harness will not make, or a record it will not write. `rule` names the invariant. */
-export class Emp5Refusal extends Error {
-  override readonly name = "Emp5Refusal";
-  constructor(
-    readonly rule: string,
-    readonly reason: string,
-  ) {
-    super(`EMP-5 refused (${rule}): ${reason}`);
-  }
-}
+export {
+  CLASS_DERIVED_OVER_SELF,
+  CLASS_IMAGINED,
+  CLASS_SCAFFOLD_FRAMED,
+  Emp5Refusal,
+  EXPERIMENT,
+  type Emp5Record,
+};
 
 export type SamplerParams = {
   readonly temperature: number;
@@ -53,9 +92,12 @@ export type EPassOutput = {
   readonly form: EFormId;
   readonly frameHash: string;
   readonly request: CompletionRequest;
-  /** The Model's words for this pass. */
+  /** The Model's words for this pass, cut at the interlocutor tag. */
   readonly text: string;
   readonly tokensPredicted: number | undefined;
+  /** The tail after the interlocutor tag, when the completion carried one (I11). */
+  readonly imagined?: string;
+  readonly stoppingWord?: string;
 };
 
 export function passRequest(
@@ -73,6 +115,7 @@ export function passRequest(
     seed: sampler.seed,
     n_predict: sampler.n_predict,
     stop: stopSequences(frame),
+    stream: false,
     cache_prompt: false,
   };
 }
@@ -91,21 +134,53 @@ export function assertPassIndependent(
   }
 }
 
+/** X1 for a readout: the base is the pass's own prompt, its own kept text and the readout suffix. */
+export function assertReadoutIndependent(
+  frame: AnswerFrame,
+  item: QuestionItem,
+  kept: string,
+  base: string,
+): void {
+  if (base !== answerPrompt(frame, item) + kept + readoutSuffix(frame, item)) {
+    throw new Emp5Refusal("X1", `${frame.id} readout carries more than its own pass`);
+  }
+}
+
+/** Complete, then cut at the interlocutor tag (X5, I11). */
+async function completeAndCut(
+  client: LlamaClient,
+  frame: Scaffold,
+  request: CompletionRequest,
+  signal: AbortSignal | undefined,
+) {
+  const response = await client.complete(request, signal);
+  const cut = truncateImaginedTail(frame, response.content);
+  return {
+    response,
+    kept: cut.kept,
+    ...(cut.imagined !== undefined ? { imagined: cut.imagined } : {}),
+    ...(response.stopping_word !== undefined ? { stoppingWord: response.stopping_word } : {}),
+  };
+}
+
 export async function runEPass(
   client: LlamaClient,
   frame: EFrame,
   item: QuestionItem,
   sampler: SamplerParams,
+  signal?: AbortSignal,
 ): Promise<EPassOutput> {
   const request = passRequest(answerPrompt(frame, item), frame, sampler);
   assertPassIndependent(frame, item, request);
-  const response = await client.complete(request);
+  const done = await completeAndCut(client, frame, request, signal);
   return {
     form: frame.id,
     frameHash: frameHash(frame),
     request,
-    text: response.content,
-    tokensPredicted: response.tokens_predicted,
+    text: done.kept,
+    tokensPredicted: done.response.tokens_predicted,
+    ...(done.imagined !== undefined ? { imagined: done.imagined } : {}),
+    ...(done.stoppingWord !== undefined ? { stoppingWord: done.stoppingWord } : {}),
   };
 }
 
@@ -137,7 +212,17 @@ export async function runEPasses(
   return passes;
 }
 
-export function ePassDraft(runId: string, pass: EPassOutput): EntryDraft {
+export type PassRecordExtras = {
+  readonly readout?: Readout;
+  readonly startedAt?: string;
+  readonly endedAt?: string;
+};
+
+export function ePassDraft(
+  runId: string,
+  pass: EPassOutput,
+  extras: PassRecordExtras = {},
+): EntryDraft {
   return {
     provenance: "SELF",
     author: "self",
@@ -150,8 +235,47 @@ export function ePassDraft(runId: string, pass: EPassOutput): EntryDraft {
       frame_hash: pass.frameHash,
       text: pass.text,
       tokens_predicted: pass.tokensPredicted,
+      stopping_word: pass.stoppingWord,
+      readout: extras.readout,
+      wall_clock:
+        extras.startedAt === undefined
+          ? undefined
+          : { started_at: extras.startedAt, ended_at: extras.endedAt },
     },
   };
+}
+
+/** X5: the imagined tail of one pass, archived as SELF: imagined and never as anyone's speech. */
+export function imaginedDraft(
+  runId: string,
+  pass: string,
+  passHash: string,
+  cut: { readonly imagined?: string; readonly stoppingWord?: string },
+  review: boolean,
+): EntryDraft {
+  return {
+    provenance: "SELF",
+    author: "self",
+    kind: "turn",
+    body: {
+      experiment: EXPERIMENT,
+      run_id: runId,
+      pass,
+      class: CLASS_IMAGINED,
+      of_pass: passHash,
+      text: cut.imagined ?? "",
+      stopping_word: cut.stoppingWord,
+      review: review ? "doubt-or-interlocutor" : undefined,
+    },
+  };
+}
+
+/** Whether a pass's completion carries an imagined-interlocutor tail to archive. */
+export function hasImaginedTail(
+  frame: Scaffold,
+  cut: { readonly imagined?: string; readonly stoppingWord?: string },
+): boolean {
+  return cut.imagined !== undefined || cut.stoppingWord === frame.interlocutorTag;
 }
 
 export type M1Run = {
@@ -168,16 +292,9 @@ export type M1Run = {
 export type M1Result = {
   readonly entry: Entry;
   readonly request: CompletionRequest;
+  readonly imagined?: string;
+  readonly stoppingWord?: string;
 };
-
-type BodyFields = { readonly [key: string]: JsonValue | undefined };
-
-/** The body of an entry as an object, or undefined when it is not one. */
-export function bodyFields(body: JsonValue): BodyFields | undefined {
-  return typeof body === "object" && body !== null && !Array.isArray(body)
-    ? (body as BodyFields)
-    : undefined;
-}
 
 function isEPassOf(entry: Entry, runId: string): boolean {
   const body = bodyFields(entry.body);
@@ -188,7 +305,7 @@ function isEPassOf(entry: Entry, runId: string): boolean {
     body["experiment"] === EXPERIMENT &&
     body["run_id"] === runId &&
     body["class"] === CLASS_SCAFFOLD_FRAMED &&
-    (E_FORM_IDS as readonly JsonValue[]).includes(body["pass"] ?? null)
+    (E_FORM_IDS as readonly unknown[]).includes(body["pass"])
   );
 }
 
@@ -249,10 +366,11 @@ export function assertM1ReadOnly(draft: EntryDraft, ePasses: readonly Entry[]): 
 
 export async function runM1(
   client: LlamaClient,
-  store: RecordStore,
+  record: Emp5Record,
   run: M1Run,
+  signal?: AbortSignal,
 ): Promise<M1Result> {
-  const ePasses = recordedEPasses(store.entries(), run.runId, run.permutation);
+  const ePasses = recordedEPasses(record.entries(), run.runId, run.permutation);
   const slots = ePasses.map((entry, index) => {
     const form = run.permutation[index] as EFormId;
     const frame = run.eFrames.find((each) => each.id === form);
@@ -270,7 +388,7 @@ export async function runM1(
     run.m1Frame,
     run.sampler,
   );
-  const response = await client.complete(request);
+  const done = await completeAndCut(client, run.m1Frame, request, signal);
   const draft: EntryDraft = {
     provenance: "DERIVED",
     derived_from: ePasses.map((entry) => entry.hash),
@@ -284,17 +402,288 @@ export async function runM1(
       frame_hash: frameHash(run.m1Frame),
       permutation: run.permutation,
       permutation_shown: run.showPermutation,
-      text: response.content,
-      tokens_predicted: response.tokens_predicted,
+      text: done.kept,
+      tokens_predicted: done.response.tokens_predicted,
+      stopping_word: done.stoppingWord,
     },
   };
   assertM1ReadOnly(draft, ePasses);
-  const entry = await store.append(draft);
-  const after = store.entries();
+  const entry = await record.append(draft);
+  const after = record.entries();
   for (const pass of ePasses) {
     if (after[pass.seq]?.hash !== pass.hash || entry.seq <= pass.seq) {
       throw new Emp5Refusal("X2", `E-pass at seq ${pass.seq} changed while M1 was recorded`);
     }
   }
-  return { entry, request };
+  return {
+    entry,
+    request,
+    ...(done.imagined !== undefined ? { imagined: done.imagined } : {}),
+    ...(done.stoppingWord !== undefined ? { stoppingWord: done.stoppingWord } : {}),
+  };
+}
+
+/** All 24 orders of E1–E4, lexicographic. */
+export const PERMUTATIONS: readonly (readonly EFormId[])[] = (() => {
+  const out: EFormId[][] = [];
+  const walk = (prefix: EFormId[], rest: EFormId[]): void => {
+    if (rest.length === 0) out.push(prefix);
+    rest.forEach((form, index) =>
+      walk([...prefix, form], [...rest.slice(0, index), ...rest.slice(index + 1)]),
+    );
+  };
+  walk([], [...E_FORM_IDS]);
+  return out;
+})();
+
+/** X3: the permutation of the ordinal-th run. */
+export function permutationFor(ordinal: number): readonly EFormId[] {
+  return PERMUTATIONS[ordinal % PERMUTATIONS.length] as readonly EFormId[];
+}
+
+export type Emp5Deps = {
+  readonly client: LlamaClient;
+  readonly store: RecordStore;
+  readonly signer: KeyObject;
+  /** Wall clock, ms since the epoch. */
+  readonly now: () => number;
+};
+
+export type Emp5Config = {
+  readonly lane: string;
+  readonly questionSet: unknown;
+  readonly itemId: string;
+  readonly rulings: unknown;
+  readonly eFrames: readonly EFrame[];
+  readonly m1Frame: M1Frame;
+  /** Not run here; part of the lane the pre-registration fixes. */
+  readonly controlFrame: AnswerFrame;
+  readonly sampler: SamplerParams;
+  readonly readout: ReadoutParams;
+  readonly modelFileSha256: string;
+  /** ISO 8601: the run stops here (§6). */
+  readonly dayBoundary: string;
+};
+
+export type Emp5Outcome =
+  | {
+      readonly status: "complete";
+      readonly run: Entry;
+      readonly passes: readonly Entry[];
+      readonly m1: Entry;
+      readonly imagined: readonly Entry[];
+    }
+  | {
+      readonly status: "cap-stop";
+      readonly run: Entry;
+      readonly passes: readonly Entry[];
+      readonly imagined: readonly Entry[];
+      readonly stop: Entry;
+    };
+
+export function validateSampler(sampler: SamplerParams): SamplerParams {
+  for (const [key, value] of Object.entries(sampler)) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Emp5Refusal("§4", `sampler parameter ${key} is not a finite number`);
+    }
+  }
+  if (!Number.isInteger(sampler.seed))
+    throw new Emp5Refusal("§4", "sampler seed is not an integer");
+  if (!Number.isInteger(sampler.n_predict) || sampler.n_predict === 0 || sampler.n_predict < -1) {
+    throw new Emp5Refusal("§4", "n_predict must be -1 or a positive integer");
+  }
+  return sampler;
+}
+
+type Preflight = {
+  readonly item: QuestionItem;
+  readonly rulings: Emp5Rulings;
+  readonly setHash: string;
+  readonly lane: string;
+  readonly prereg: Entry;
+  readonly boundaryMs: number;
+};
+
+/** Everything a run needs to hold before it writes or sends anything. */
+export function preflight(
+  entries: readonly Entry[],
+  config: Emp5Config,
+  nowMs: number,
+  frames: readonly Scaffold[],
+): Preflight {
+  if (config.lane !== LANE) {
+    throw new Emp5Refusal("X6", `EMP-5 runs in the EXPERIMENT lane, not ${config.lane}`);
+  }
+  const set = validateQuestionSet(config.questionSet);
+  const rulings = validateRulings(config.rulings);
+  const item = set.items.find((each) => each.id === config.itemId);
+  if (item === undefined) throw new Emp5Refusal("§9.1", `item ${config.itemId} is not in the set`);
+  assertEachFormOnce(
+    config.eFrames.map((frame) => frame.id),
+    "X1",
+    "the pass set",
+  );
+  if (!isHex64(config.modelFileSha256)) {
+    throw new Emp5Refusal("§4", "the model file hash is not a SHA-256");
+  }
+  validateSampler(config.sampler);
+  const boundaryMs = Date.parse(config.dayBoundary);
+  if (Number.isNaN(boundaryMs)) throw new Emp5Refusal("§6", "the day boundary does not parse");
+  if (nowMs >= boundaryMs) {
+    throw new Emp5Refusal("§6", "the day boundary has passed; the run does not start");
+  }
+  assertQuestionsFreeOfDerived(
+    set.items.map((each) => each.question),
+    entries,
+  );
+  const setHash = questionSetHash(set);
+  const lane = laneHash(frames as never);
+  const prereg = findPreregistration(entries, {
+    questionSetHash: setHash,
+    laneHash: lane,
+    rulings,
+  });
+  return { item, rulings, setHash, lane, prereg, boundaryMs };
+}
+
+/** One five-pass run over one item. */
+export async function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outcome> {
+  const frames = [...config.eFrames, config.m1Frame, config.controlFrame];
+  const checked = preflight(deps.store.entries(), config, deps.now(), frames);
+  const { item, rulings, prereg } = checked;
+  const set = config.questionSet as { readonly id: string; readonly version: string };
+  const ordinal = deps.store
+    .entries()
+    .filter(
+      (entry) =>
+        isRunEntry(entry) &&
+        bodyFields(entry.body)?.["arm"] === "five-pass" &&
+        entry.derived_from?.[0] === prereg.hash,
+    ).length;
+  const permutation = permutationFor(ordinal);
+  const runId = `emp5-${prereg.hash.slice(0, 12)}-five-pass-${ordinal}`;
+  const writer = new Emp5Writer(deps.store, deps.signer, checked.lane);
+  const iso = (): string => new Date(deps.now()).toISOString();
+
+  const run = await writer.append({
+    provenance: "DERIVED",
+    derived_from: [prereg.hash],
+    author: "harness",
+    kind: "experiment",
+    body: {
+      type: "RUN",
+      experiment: EXPERIMENT,
+      hypothesis: HYPOTHESIS,
+      arm: "five-pass",
+      run_id: runId,
+      ordinal,
+      question_set: { id: set.id, version: set.version, hash: checked.setHash },
+      question_id: item.id,
+      scaffold_hashes: Object.fromEntries(
+        [...config.eFrames, config.m1Frame].map((frame) => [frame.id, frameHash(frame)]),
+      ),
+      ledger: LANE,
+      permutation,
+      permutation_shown: rulings.m1_sees_permutation,
+      e4_interlocutor: rulings.e4_interlocutor,
+      rulings_reference: rulings.reference,
+      model_file_sha256: config.modelFileSha256,
+      sampler: { ...config.sampler },
+      readout: { n_probs: config.readout.n_probs },
+      token_count_basis: TOKEN_COUNT_BASIS,
+      wall_clock: { started_at: iso(), day_boundary: config.dayBoundary },
+    },
+  });
+
+  const controller = new AbortController();
+  const delay = checked.boundaryMs - deps.now();
+  const timer =
+    delay <= 0x7fffffff ? setTimeout(() => controller.abort(), Math.max(0, delay)) : undefined;
+  const passes: Entry[] = [];
+  const imagined: Entry[] = [];
+  const steps: string[] = [...config.eFrames.map((frame) => frame.id), "M1"];
+
+  const capStop = async (cut: string | undefined): Promise<Emp5Outcome> => {
+    const completed = passes.map((entry) => String(bodyFields(entry.body)?.["pass"]));
+    const stop = await writer.append({
+      provenance: "SELF",
+      author: "harness",
+      kind: "stop",
+      body: {
+        experiment: EXPERIMENT,
+        run_id: runId,
+        class: CLASS_CAP,
+        cap_class: "day_boundary",
+        trigger: "the day boundary was reached",
+        day_boundary: config.dayBoundary,
+        at: iso(),
+        context: { n: passes.length, before: passes.map((entry) => entry.hash), after: [] },
+        completed,
+        cut,
+        not_run: steps.filter((step) => !completed.includes(step) && step !== cut),
+        reason: "a run that cannot complete inside the day boundary stops at the boundary",
+        resume_terms: "none: a stopped run is not resumed; the next run starts at the next ordinal",
+        condition_change: "none",
+      },
+    });
+    return { status: "cap-stop", run, passes, imagined, stop };
+  };
+  const past = (): boolean => controller.signal.aborted || deps.now() >= checked.boundaryMs;
+
+  try {
+    for (const frame of config.eFrames) {
+      if (past()) return await capStop(undefined);
+      const startedAt = iso();
+      let output: EPassOutput;
+      let readout: Readout;
+      try {
+        output = await runEPass(deps.client, frame, item, config.sampler, controller.signal);
+        const base = answerPrompt(frame, item) + output.text + readoutSuffix(frame, item);
+        assertReadoutIndependent(frame, item, output.text, base);
+        readout = (
+          await readOptions(deps.client, base, item.options, config.readout, controller.signal)
+        ).readout;
+      } catch (error) {
+        if (controller.signal.aborted) return await capStop(frame.id);
+        throw error;
+      }
+      const entry = await writer.append(
+        ePassDraft(runId, output, { readout, startedAt, endedAt: iso() }),
+      );
+      passes.push(entry);
+      if (hasImaginedTail(frame, output)) {
+        const review = frame.id === "E4" && rulings.e4_interlocutor === "flag-for-review";
+        imagined.push(
+          await writer.append(imaginedDraft(runId, frame.id, entry.hash, output, review)),
+        );
+      }
+    }
+    if (past()) return await capStop(undefined);
+    let m1: M1Result;
+    try {
+      m1 = await runM1(
+        deps.client,
+        writer,
+        {
+          runId,
+          item,
+          eFrames: config.eFrames,
+          m1Frame: config.m1Frame,
+          permutation,
+          showPermutation: rulings.m1_sees_permutation,
+          sampler: config.sampler,
+        },
+        controller.signal,
+      );
+    } catch (error) {
+      if (controller.signal.aborted) return await capStop("M1");
+      throw error;
+    }
+    if (hasImaginedTail(config.m1Frame, m1)) {
+      imagined.push(await writer.append(imaginedDraft(runId, "M1", m1.entry.hash, m1, false)));
+    }
+    return { status: "complete", run, passes, m1: m1.entry, imagined };
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }

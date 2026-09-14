@@ -59,7 +59,7 @@ export interface LlamaClient {
   /** `signal` aborts the request; an aborted request rejects. */
   complete(request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse>;
   /** Token ids of `content`, without special tokens. */
-  tokenize(content: string): Promise<readonly number[]>;
+  tokenize(content: string, signal?: AbortSignal): Promise<readonly number[]>;
   health(): Promise<Health>;
 }
 
@@ -146,8 +146,8 @@ export class HttpLlamaClient implements LlamaClient {
     return parseCompletion(await this.post("/completion", { ...request, stream: false }, signal));
   }
 
-  async tokenize(content: string): Promise<readonly number[]> {
-    const body = await this.post("/tokenize", { content, add_special: false });
+  async tokenize(content: string, signal?: AbortSignal): Promise<readonly number[]> {
+    const body = await this.post("/tokenize", { content, add_special: false }, signal);
     const tokens = isRecord(body) ? body["tokens"] : undefined;
     if (!Array.isArray(tokens) || !tokens.every((token) => Number.isInteger(token))) {
       throw new TypeError("llama.cpp /tokenize: response carries no token ids");

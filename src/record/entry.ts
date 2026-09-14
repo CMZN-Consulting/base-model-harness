@@ -74,10 +74,25 @@ export function isKind(value: unknown): value is EntryKind {
   return typeof value === "string" && (KINDS as readonly string[]).includes(value);
 }
 
+/** The only top-level fields an entry has. Any other field would sit outside the hash preimage. */
+export const ENTRY_FIELDS: ReadonlySet<string> = new Set([
+  "seq",
+  "ts",
+  "prev_hash",
+  "hash",
+  "provenance",
+  "derived_from",
+  "author",
+  "kind",
+  "body",
+  "sig",
+]);
+
 /** Structural check of a parsed NDJSON line. Chain validity is checked by `verifyChain`. */
 export function isEntryShape(value: unknown): value is Entry {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const candidate = value as Record<string, unknown>;
+  if (Object.keys(candidate).some((key) => !ENTRY_FIELDS.has(key))) return false;
   if (!Number.isInteger(candidate["seq"]) || (candidate["seq"] as number) < 0) return false;
   if (typeof candidate["ts"] !== "string") return false;
   if (!isHex64(candidate["prev_hash"]) || !isHex64(candidate["hash"])) return false;

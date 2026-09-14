@@ -165,6 +165,7 @@ export const register = (store: RecordStore, rulings: Emp5Rulings = RULINGS): Pr
       eceBins: 10,
       analysis: { resamples: 500, seed: 1, level: 0.95 },
     }),
+    KEYS.privateKey,
   );
 
 export const deps = (

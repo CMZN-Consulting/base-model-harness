@@ -8,6 +8,8 @@
  * appended as ids, so no re-tokenization happens at the boundary. Probabilities are the model's
  * own distribution (post_sampling_probs false), from the top n_probs candidates the server returns.
  *
+ * Every request passes through the caller's guard before it is sent.
+ *
  * UNKNOWN: when any option's token at any position is not among the returned candidates, the
  * readout for the whole item is UNKNOWN. Its probability is below the smallest listed one but is
  * not known, so it is neither imputed as 0 nor renormalised away; the readout records which
@@ -59,19 +61,23 @@ export function readoutRequest(prompt: Prompt, params: ReadoutParams): Completio
   };
 }
 
+/** Called on every readout request before it is sent; throws to refuse it. */
+export type RequestGuard = (request: CompletionRequest) => void;
+
 export async function readOptions(
   client: LlamaClient,
   base: string,
   options: readonly string[],
   params: ReadoutParams,
   signal?: AbortSignal,
+  guard: RequestGuard = () => {},
 ): Promise<ReadoutResult> {
   if (!Number.isInteger(params.n_probs) || params.n_probs < 1) {
     throw new Emp5Refusal("readout", "n_probs must be a positive integer");
   }
   const optionTokens: Record<string, readonly number[]> = {};
   for (const option of options) {
-    const ids = await client.tokenize(` ${option}`);
+    const ids = await client.tokenize(` ${option}`, signal);
     if (ids.length === 0) throw new Emp5Refusal("readout", `option ${option} tokenizes to nothing`);
     optionTokens[option] = ids;
   }
@@ -92,6 +98,7 @@ export async function readOptions(
     const key = prefix.join(",");
     if (!positions.has(key)) {
       const request = readoutRequest(prefix.length === 0 ? base : [base, ...prefix], params);
+      guard(request);
       requests.push(request);
       const response = await client.complete(request, signal);
       positions.set(key, response.completion_probabilities?.[0]?.top_logprobs);
@@ -112,6 +119,15 @@ export async function readOptions(
       const candidates = await candidatesAfter(ids.slice(0, position));
       if (candidates === undefined || candidates.length === 0) {
         return done({ status: "UNKNOWN", reason: "no candidates returned", option, position });
+      }
+      const listed = candidates.reduce((sum, candidate) => sum + Math.exp(candidate.logprob), 0);
+      if (!Number.isFinite(listed) || listed > 1 + MASS_TOLERANCE) {
+        return done({
+          status: "UNKNOWN",
+          reason: `the candidates at position ${position} sum to ${listed}, above one`,
+          option,
+          position,
+        });
       }
       const tokenId = ids[position] as number;
       const hit = candidates.find((candidate) => candidate.id === tokenId);

@@ -24,7 +24,12 @@ export function canonicalize(value: JsonValue): string {
     return JSON.stringify(Object.is(value, -0) ? 0 : value);
   }
   if (Array.isArray(value)) {
-    return "[" + value.map((item) => canonicalize(item as JsonValue)).join(",") + "]";
+    const items: string[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      if (!(index in value)) throw new TypeError("canonical form: sparse array");
+      items.push(canonicalize(value[index] as JsonValue));
+    }
+    return "[" + items.join(",") + "]";
   }
   if (typeof value !== "object") {
     throw new TypeError(`canonical form: unsupported value of type ${typeof value}`);

@@ -11,9 +11,29 @@ import { mkdir, open, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { RecordIntegrityError } from "../errors.ts";
 import { canonicalize } from "./canonical.ts";
-import { isoNow, makeEntry, signEntry, verifyChain, type ChainCheck } from "./chain.ts";
+import {
+  isoNow,
+  makeEntry,
+  signEntry,
+  verifyChain,
+  verifyEntrySignature,
+  type ChainCheck,
+} from "./chain.ts";
 import { isEntryShape, type Entry, type EntryDraft } from "./entry.ts";
 
+function deepFreeze<T>(value: T): T {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/**
+ * Parse a record file. Every line must be an entry in canonical form, byte for byte: the store only
+ * ever writes that form, so a re-serialised, reordered or extended line is an edit. Entries come back
+ * frozen, so a reader cannot alter the chain it was handed.
+ */
 export function parseNdjson(text: string): Entry[] {
   const entries: Entry[] = [];
   const lines = text.split("\n");
@@ -30,12 +50,18 @@ export function parseNdjson(text: string): Entry[] {
       throw new RecordIntegrityError(index, "line is not JSON");
     }
     if (!isEntryShape(parsed)) throw new RecordIntegrityError(index, "line is not an entry");
-    entries.push(parsed);
+    if (canonicalize(parsed) !== line) {
+      throw new RecordIntegrityError(index, "line is not in canonical form");
+    }
+    entries.push(deepFreeze(parsed));
   }
   return entries;
 }
 
 export class RecordStore {
+  /** Appends run one at a time: each waits for the previous one's write and adoption. */
+  private queue: Promise<unknown> = Promise.resolve();
+
   private constructor(
     readonly path: string,
     private readonly chain: Entry[],
@@ -73,7 +99,13 @@ export class RecordStore {
    * Append one entry: validate against the chain, sign it when a key is given (Ed25519 over the
    * hash, which the signature does not enter), write one line with O_APPEND, fsync, then adopt.
    */
-  async append(draft: EntryDraft, signer?: KeyObject): Promise<Entry> {
+  append(draft: EntryDraft, signer?: KeyObject): Promise<Entry> {
+    const next = this.queue.then(() => this.appendInOrder(draft, signer));
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  private async appendInOrder(draft: EntryDraft, signer?: KeyObject): Promise<Entry> {
     const unsigned = makeEntry(this.chain, draft, this.clock);
     const entry = signer === undefined ? unsigned : signEntry(unsigned, signer);
     const handle = await open(this.path, "a");
@@ -83,15 +115,27 @@ export class RecordStore {
     } finally {
       await handle.close();
     }
-    this.chain.push(entry);
-    return entry;
+    // Adopt the entry as it reads back from disk, so a caller that later mutates the draft's
+    // objects cannot change what the in-memory chain holds.
+    const adopted = deepFreeze(JSON.parse(canonicalize(entry)) as Entry);
+    this.chain.push(adopted);
+    return adopted;
   }
 
-  /** Re-read the file and verify it independently of the in-memory chain. */
-  async verify(): Promise<ChainCheck> {
+  /**
+   * Re-read the file and verify it independently of the in-memory chain. With a public key, every
+   * entry must also carry a signature that verifies: a stripped signature is an edit too.
+   */
+  async verify(publicKey?: KeyObject): Promise<ChainCheck> {
     const text = await readFile(this.path, "utf8");
     const onDisk = parseNdjson(text);
     const check = verifyChain(onDisk);
+    if (check.ok && publicKey !== undefined) {
+      const unsigned = onDisk.find((entry) => !verifyEntrySignature(entry, publicKey));
+      if (unsigned !== undefined) {
+        return { ok: false, seq: unsigned.seq, reason: "signature missing or does not verify" };
+      }
+    }
     if (check.ok && check.height !== this.chain.length) {
       return {
         ok: false,

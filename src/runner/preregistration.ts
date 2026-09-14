@@ -98,6 +98,40 @@ export function isRunEntry(entry: Entry): boolean {
   );
 }
 
+/**
+ * A pre-registration counts only when it carries everything preregistrationDraft writes: the spec's
+ * claim and null verbatim, both arms, the metrics with their bins and roles, a well-formed null test,
+ * the token-count basis and the exclusion rule. Anything less licenses no run.
+ */
+export function isCompletePreregistration(entry: Entry): boolean {
+  const body = fields(entry);
+  if (body === undefined || !isPreregistration(entry)) return false;
+  const metrics = body["metrics"] as Fields | undefined;
+  const ece = metrics?.["ece"] as Fields | undefined;
+  const test = body["null_test"] as Fields | undefined;
+  const arms = body["arms"];
+  return (
+    body["claim"] === EMP_P1_CLAIM &&
+    body["null"] === EMP_P1_NULL &&
+    Array.isArray(arms) &&
+    arms.length === ARMS.length &&
+    ARMS.every((arm, index) => arms[index] === arm) &&
+    Number.isInteger(ece?.["bins"]) &&
+    (ece?.["bins"] as number) >= 1 &&
+    test?.["statistic"] === NULL_TEST &&
+    Number.isInteger(test["resamples"]) &&
+    (test["resamples"] as number) >= 1 &&
+    Number.isInteger(test["seed"]) &&
+    typeof test["level"] === "number" &&
+    test["level"] > 0 &&
+    test["level"] < 1 &&
+    body["token_count_basis"] === TOKEN_COUNT_BASIS &&
+    body["exclusion_rule"] === EXCLUSION_RULE &&
+    typeof body["question_set_hash"] === "string" &&
+    typeof body["lane_hash"] === "string"
+  );
+}
+
 export type PreregistrationMatch = {
   readonly questionSetHash: string;
   readonly laneHash: string;
@@ -116,6 +150,7 @@ export function findPreregistration(entries: readonly Entry[], match: Preregistr
   const found = registered.find((entry) => {
     const body = fields(entry);
     return (
+      isCompletePreregistration(entry) &&
       body?.["question_set_hash"] === match.questionSetHash &&
       body["lane_hash"] === match.laneHash &&
       canonicalize(body["rulings"] as never) === canonicalize(match.rulings)
@@ -124,7 +159,7 @@ export function findPreregistration(entries: readonly Entry[], match: Preregistr
   if (found === undefined) {
     throw new Emp5Refusal(
       "PREREG",
-      "no pre-registration matches this run's question set, lane and rulings",
+      "no complete pre-registration matches this run's question set, lane and rulings",
     );
   }
   const firstRun = entries.find(isRunEntry);

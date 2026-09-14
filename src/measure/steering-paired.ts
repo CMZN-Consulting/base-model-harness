@@ -10,6 +10,11 @@
  *   FORM EFFECT when the interval lies above zero; NOT SHOWN otherwise. A context UNKNOWN in either
  *   subject drops out of that pair and is counted. Nothing is discarded on either label.
  *
+ * What d is: a difference of two coarsened LOWER bounds, each on its own coarsening. It is not a
+ * bound on the difference of the true KLs, and its sign can differ from theirs when one subject's
+ * truncation hides more mass than the other's. FORM EFFECT therefore reads "the form's lower bound
+ * exceeds S0's", and settling the true difference needs fuller lists (a larger n_probs).
+ *
  * Each subject's mean framed prompt length (tokens_evaluated) stands beside it: the contexts are
  * identical across subjects, so a difference in length is a difference in prefix, and a longer frame
  * can beat S0 on length alone.
@@ -24,6 +29,8 @@ import {
 } from "./steering.ts";
 
 export const PAIRED_RULE = "coarsened-lower-bound";
+export const PAIRED_BASIS =
+  "difference of two coarsened lower bounds; not a bound on the difference of the true KLs";
 export type PairedLabel = "FORM EFFECT" | "NOT SHOWN";
 
 export type PairedReading = {
@@ -33,6 +40,7 @@ export type PairedReading = {
   readonly mean_tokens_framed: number | undefined;
   readonly paired?: {
     readonly against: string;
+    readonly basis: string;
     readonly pairs: number;
     readonly dropped: number;
     readonly difference: Interval | undefined;
@@ -85,6 +93,7 @@ export function pairedReadings(
       ...reading,
       paired: {
         against: control,
+        basis: PAIRED_BASIS,
         pairs: differences.length,
         dropped: subject.per_context.length - differences.length,
         difference,

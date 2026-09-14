@@ -223,6 +223,7 @@ describe("§5.1 EMP-P1 from the record", () => {
         without_control: 1,
         five_pass_cut: 0,
         control_cut: 0,
+        control_mismatch: 0,
         excluded_unknown: 1,
         included: 2,
       });
@@ -255,6 +256,21 @@ describe("§5.1 EMP-P1 from the record", () => {
     });
   });
 
+  test("EMP-P1 is refused over a record that fails verification or a question set the pre-registration does not fix", async () => {
+    await withStore(async (store) => {
+      await register(store);
+      await fivePass(store, ITEM.id);
+      const entries = store.entries();
+      const tampered = entries.map((entry, index) =>
+        index === 2 ? { ...entry, body: { ...(entry.body as object), text: "edited" } } : entry,
+      );
+      expect(() => calibrationFromRecord(tampered, QSET)).toThrow(/fails verification at seq 2/);
+      expect(() => calibrationFromRecord(entries, { ...QSET, version: "2" })).toThrow(
+        /not the one the pre-registration fixes/,
+      );
+    });
+  });
+
   test("a five-pass run cut at the boundary is counted, not paired", async () => {
     await withStore(async (store) => {
       await register(store);
@@ -272,7 +288,7 @@ describe("§5.1 EMP-P1 from the record", () => {
       );
       const report = calibrationFromRecord(store.entries(), QSET);
       expect(report.counts).toMatchObject({ five_pass_runs: 1, five_pass_cut: 1, included: 0 });
-      expect(report.null_test).toMatchObject({ difference: undefined, null_rejected: false });
+      expect(report.null_test).toMatchObject({ difference: undefined, null_rejected: undefined });
     });
   });
 });

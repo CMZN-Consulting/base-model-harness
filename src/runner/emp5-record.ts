@@ -101,6 +101,9 @@ export function assertEmp5Draft(draft: EntryDraft, entries: readonly Entry[]): v
         if (source?.kind !== "experiment" || (type !== "PREREGISTRATION" && type !== "RUN")) {
           refuse("X4", "a RUN derives only from a pre-registration or an earlier RUN");
         }
+        if (bodyFields(source?.body ?? null)?.["lane_hash"] !== fields["lane_hash"]) {
+          refuse("X6", "a RUN's lane hash must be the lane hash of what it derives from");
+        }
       }
       break;
     }
@@ -111,6 +114,19 @@ export function assertEmp5Draft(draft: EntryDraft, entries: readonly Entry[]): v
       break;
     default:
       refuse("X7", `an EMP-5 run writes no ${draft.kind} entry`);
+  }
+  if (draft.kind !== "experiment") {
+    const runId = fields["run_id"];
+    const run = entries.find(
+      (entry) =>
+        entry.kind === "experiment" &&
+        bodyFields(entry.body)?.["type"] === "RUN" &&
+        bodyFields(entry.body)?.["run_id"] === runId,
+    );
+    if (run === undefined) refuse("X6", `no RUN entry for run ${String(runId)}`);
+    if (bodyFields((run as Entry).body)?.["lane_hash"] !== fields["lane_hash"]) {
+      refuse("X6", "an entry's lane hash must be its run's");
+    }
   }
 }
 
@@ -149,29 +165,62 @@ export class Emp5Writer implements Emp5Record {
 export function retrievalPool(entries: readonly Entry[]): readonly Entry[] {
   const closed = new Set<Hash>();
   for (const entry of entries) {
-    const derivedOverSelf = bodyFields(entry.body)?.["class"] === CLASS_DERIVED_OVER_SELF;
-    const descends = (entry.derived_from ?? []).some((ref) => closed.has(ref));
+    const body = bodyFields(entry.body);
+    const derivedOverSelf = body?.["class"] === CLASS_DERIVED_OVER_SELF;
+    // An imagined tail is SELF and cannot carry derived_from; it names its pass in of_pass.
+    const ofClosed = typeof body?.["of_pass"] === "string" && closed.has(body["of_pass"]);
+    const descends = ofClosed || (entry.derived_from ?? []).some((ref) => closed.has(ref));
     if (derivedOverSelf || descends) closed.add(entry.hash);
   }
   return entries.filter((entry) => !closed.has(entry.hash));
 }
 
-/** X4: refuse questions that carry a span of X4_SPAN_CHARS or more of any recorded M1 text. */
+/**
+ * X4: refuse questions that carry a span of X4_SPAN_CHARS or more of M1's own output. A span M1
+ * copied from what it read — its run's question, the four E-pass texts, its frame's text — is not
+ * M1's output and is not counted, so a synopsis that quotes the question does not refuse the set
+ * the question came from.
+ */
 export function assertQuestionsFreeOfDerived(
   questions: readonly string[],
   entries: readonly Entry[],
+  m1Frame: {
+    readonly preamble: string;
+    readonly slot: { readonly hidden: string; readonly shown: string };
+    readonly selfTag: string;
+  },
 ): void {
-  const derived = entries.filter(
-    (entry) => bodyFields(entry.body)?.["class"] === CLASS_DERIVED_OVER_SELF,
-  );
+  // Everything the retrieval pool closes: M1 and what descends from it, its imagined tail included.
+  const open = new Set(retrievalPool(entries).map((entry) => entry.hash));
+  const derived = entries.filter((entry) => !open.has(entry.hash));
   for (const entry of derived) {
-    const text = bodyFields(entry.body)?.["text"];
+    const body = bodyFields(entry.body);
+    const text = body?.["text"];
     if (typeof text !== "string" || text.length < X4_SPAN_CHARS) continue;
-    for (const question of questions) {
-      for (let start = 0; start + X4_SPAN_CHARS <= text.length; start += 1) {
-        if (question.includes(text.slice(start, start + X4_SPAN_CHARS))) {
-          refuse("X4", `a question carries M1 output recorded at seq ${entry.seq}`);
-        }
+    const runId = body?.["run_id"];
+    if (typeof runId !== "string") continue;
+    const read = entries
+      .filter((other) => bodyFields(other.body)?.["run_id"] === runId && other.hash !== entry.hash)
+      .map((other) => {
+        const fields = bodyFields(other.body);
+        const pieces = [
+          fields?.["question"],
+          fields?.["class"] === CLASS_SCAFFOLD_FRAMED ? fields["text"] : undefined,
+        ];
+        return pieces.filter((piece): piece is string => typeof piece === "string").join("\n");
+      });
+    const sources = [
+      ...read,
+      m1Frame.preamble,
+      m1Frame.slot.hidden,
+      m1Frame.slot.shown,
+      m1Frame.selfTag,
+    ].join("\n");
+    for (let start = 0; start + X4_SPAN_CHARS <= text.length; start += 1) {
+      const span = text.slice(start, start + X4_SPAN_CHARS);
+      if (sources.includes(span)) continue;
+      if (questions.some((question) => question.includes(span))) {
+        refuse("X4", `a question carries M1 output recorded at seq ${entry.seq}`);
       }
     }
   }

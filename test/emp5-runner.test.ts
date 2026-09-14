@@ -193,7 +193,7 @@ describe("EMP-5 runner — refusals before anything is written", () => {
       await registered(store, { ...RULINGS, five_pass_readout: "logarithmic" });
       const client = new RunClient();
       await expect(runEmp5(deps(store, client), config())).rejects.toThrow(
-        /PREREG.*no pre-registration matches/,
+        /PREREG.*no complete pre-registration matches/,
       );
       const changed: EFrame = { ...(E_FRAMES[0] as EFrame), selfTag: "\n\nchanged." };
       await registered(store);
@@ -279,6 +279,18 @@ describe("EMP-5 runner — refusals before anything is written", () => {
         await expect(runEmp5(deps(store, new RunClient()), config({ rulings }))).rejects.toThrow(
           rule,
         );
+      }
+      expect(store.length).toBe(1);
+    });
+  });
+
+  test("§4: an invalid readout n_probs is refused before the RUN entry is written", async () => {
+    await withStore(async (store) => {
+      await registered(store);
+      for (const n_probs of [0, 2.5, Number.NaN]) {
+        await expect(
+          runEmp5(deps(store, new RunClient()), config({ readout: { n_probs } })),
+        ).rejects.toThrow(/§4.*n_probs/);
       }
       expect(store.length).toBe(1);
     });
@@ -505,12 +517,62 @@ describe("EMP-5 runner — X4 provenance classes", () => {
         assertQuestionsFreeOfDerived(
           recycled.items.map((item) => item.question),
           store.entries(),
+          M1_FRAME,
         ),
       ).toThrow(/X4/);
       await registered(store);
       await expect(
         runEmp5(deps(store, new RunClient()), config({ questionSet: recycled })),
       ).rejects.toThrow(/X4/);
+    });
+  });
+
+  test("a synopsis that quotes its own question, its passes or its frame does not refuse the set those came from", async () => {
+    await withStore(async (store) => {
+      const longQuestion = `Is the long fixture question, which runs well past sixty-four characters in length, answerable?`;
+      const set = { ...QSET, items: [{ ...ITEM, question: longQuestion }] };
+      const prereg = (await store.append(
+        preregistrationDraft({
+          author: "registrar",
+          questionSetHash: questionSetHash(set),
+          laneHash: LANE_HASH,
+          rulings: RULINGS,
+          eceBins: 10,
+          analysis: { resamples: 500, seed: 1, level: 0.95 },
+        }),
+      )) as Entry;
+      expect(prereg.kind).toBe("experiment");
+      const passText =
+        " a pass text that is itself comfortably longer than the sixty-four character span";
+      const quoting = new RunClient({
+        pass: (prompt) =>
+          formOf(prompt) === "M1"
+            ? { content: ` ${longQuestion}${passText} ${M1_FRAME.preamble.slice(0, 70)}` }
+            : { content: passText },
+      });
+      const first = await runEmp5(deps(store, quoting), config({ questionSet: set }));
+      expect(first.status).toBe("complete");
+      const second = await runEmp5(deps(store, new RunClient()), config({ questionSet: set }));
+      expect(second.status).toBe("complete");
+    });
+  });
+
+  test("M1's imagined tail is closed out of the retrieval pool with M1", async () => {
+    await withStore(async (store) => {
+      await registered(store);
+      const client = new RunClient({
+        pass: (prompt) =>
+          formOf(prompt) === "M1"
+            ? { content: ` synopsis${M1_FRAME.interlocutorTag} an invented fifth text` }
+            : { content: " x" },
+      });
+      const outcome = await runEmp5(deps(store, client), config());
+      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      const tail = outcome.imagined.find((entry) => body(entry)["pass"] === "M1");
+      expect(tail).toBeDefined();
+      const pool = retrievalPool(store.entries()).map((entry) => entry.hash);
+      expect(pool).not.toContain(outcome.m1.hash);
+      expect(pool).not.toContain(tail!.hash);
     });
   });
 
@@ -768,6 +830,45 @@ describe("EMP-5 runner — §6 day boundary", () => {
       expect(store.entries().filter((entry) => body(entry)["pass"] === "M1")).toHaveLength(0);
       expect(verifyEntrySignature(outcome.stop, publicKey)).toBe(true);
       expect(verifyChain(store.entries()).ok).toBe(true);
+    });
+  });
+
+  test("a boundary that cuts a readout keeps the completed pass and its tail, readout UNKNOWN, then cap-stops", async () => {
+    await withStore(async (store) => {
+      await registered(store);
+      const client = new RunClient({
+        pass: (prompt) =>
+          formOf(prompt) === "E2"
+            ? { content: ` kept of E2${E_FRAMES[1]!.interlocutorTag} tail of E2` }
+            : { content: ` words of ${formOf(prompt)}` },
+        before: (request, signal) => {
+          const base = String(Array.isArray(request.prompt) ? request.prompt[0] : request.prompt);
+          return request.n_probs !== undefined && formOf(base) === "E2"
+            ? new Promise((_resolve, reject) => {
+                signal?.addEventListener("abort", () =>
+                  reject(new DOMException("aborted", "AbortError")),
+                );
+              })
+            : Promise.resolve();
+        },
+      });
+      const outcome = await runEmp5(
+        deps(store, client, Date.now),
+        config({ dayBoundary: new Date(Date.now() + 400).toISOString() }),
+      );
+      expect(outcome.status).toBe("cap-stop");
+      if (outcome.status !== "cap-stop") return;
+      const e2 = outcome.passes.find((entry) => body(entry)["pass"] === "E2");
+      expect(body(e2!)).toMatchObject({
+        text: " kept of E2",
+        readout: { status: "UNKNOWN", reason: "the day boundary cut the readout" },
+      });
+      expect(outcome.imagined.map((entry) => body(entry)["text"])).toEqual([" tail of E2"]);
+      expect(body(outcome.stop)).toMatchObject({
+        completed: ["E1", "E2"],
+        cut: "E2 readout",
+        not_run: ["E3", "E4", "M1"],
+      });
     });
   });
 

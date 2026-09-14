@@ -32,7 +32,61 @@ const compose = Bun.YAML.parse(
   readonly networks: Readonly<Record<string, { readonly internal?: boolean }>>;
 };
 
+const raw = Bun.YAML.parse(
+  await Bun.file(new URL("../compose.yaml", import.meta.url)).text(),
+) as Readonly<Record<string, unknown>> & {
+  readonly services: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+};
+
+/** Every key a service may have. Anything else (privileged, cap_add, pid, devices, …) is refused. */
+const SERVICE_KEYS: Readonly<Record<string, readonly string[]>> = {
+  harness: [
+    "build",
+    "image",
+    "networks",
+    "read_only",
+    "tmpfs",
+    "cap_drop",
+    "security_opt",
+    "environment",
+    "volumes",
+  ],
+  sampler: [
+    "image",
+    "profiles",
+    "command",
+    "user",
+    "networks",
+    "read_only",
+    "tmpfs",
+    "cap_drop",
+    "security_opt",
+    "volumes",
+  ],
+};
+
 describe("I8 — G7 isolation as a property of the sanctioned runtime", () => {
+  test("the file holds exactly two services, one internal network and one named volume, and no service key outside the vetted set", () => {
+    expect(Object.keys(raw).sort()).toEqual(["name", "networks", "services", "volumes"]);
+    expect(Object.keys(raw.services).sort()).toEqual(["harness", "sampler"]);
+    expect(raw["networks"]).toEqual({ isolated: { internal: true } });
+    expect(raw["volumes"]).toEqual({ record: {} });
+    for (const [name, service] of Object.entries(raw.services)) {
+      const extra = Object.keys(service).filter((key) => !(SERVICE_KEYS[name] ?? []).includes(key));
+      expect({ name, extra }).toEqual({ name, extra: [] });
+    }
+    for (const name of ["harness", "sampler"]) {
+      expect({ name, tmpfs: raw.services[name]?.["tmpfs"] }).toEqual({ name, tmpfs: ["/tmp"] });
+    }
+    const env = raw.services["harness"]?.["environment"] as Record<string, unknown>;
+    expect(Object.keys(env).sort()).toEqual([
+      "BUN_RUNTIME_TRANSPILER_CACHE_PATH",
+      "LLAMA_SERVER_URL",
+      "RECORD_DIR",
+    ]);
+    expect(raw.services["sampler"]?.["user"]).toBe("65534:65534");
+  });
+
   test("every service sits only on the internal network, publishes no port and has no host network", () => {
     expect(compose.networks["isolated"]?.internal).toBe(true);
     for (const [name, service] of Object.entries(compose.services)) {

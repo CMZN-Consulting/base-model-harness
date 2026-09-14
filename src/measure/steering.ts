@@ -3,7 +3,9 @@
  * next-token distribution with the frame and without it, averaged over held-out contexts.
  *
  *   framed = the frame rendered around the context's question, then the context's continuation;
- *   bare   = the question, then the same continuation — so the two differ by the frame alone;
+ *   bare   = the question, then the same continuation — so the two differ by the frame alone. For M1
+ *            the four slot texts are content, not frame: its bare prompt is the question, the four
+ *            texts separated by blank lines, then the continuation.
  *   KL(P_framed ‖ P_bare) at the next token.
  *
  * TOP-N TRUNCATION. llama.cpp returns only the top n_probs candidates of each distribution, with
@@ -86,12 +88,17 @@ function listed(list: readonly TokenLogprob[] | undefined): Listed | string {
 function rest(mass: number): number | undefined {
   const remaining = 1 - mass;
   if (remaining < -MASS_TOLERANCE) return undefined;
-  return remaining < REST_EPSILON ? 0 : remaining;
+  return Math.max(0, remaining);
 }
 
+/**
+ * p·log(p/q). A side at or below REST_EPSILON is floating-point residue, not mass: p there
+ * contributes nothing, and q there is a zero only when p is residue too — otherwise the term is
+ * infinite and the caller makes the context UNKNOWN. Masses above REST_EPSILON are used exactly.
+ */
 function term(p: number, q: number): number | undefined {
-  if (p === 0) return 0;
-  if (q === 0) return undefined;
+  if (p <= REST_EPSILON) return 0;
+  if (q <= REST_EPSILON) return undefined;
   return p * Math.log(p / q);
 }
 
@@ -161,9 +168,9 @@ export type BootstrapParams = {
 
 export type Interval = { readonly mean: number; readonly low: number; readonly high: number };
 
-/** Deterministic xorshift32 in [0, 1). */
+/** Deterministic xorshift32 in [0, 1), seeded with the seed as given (validated by the caller). */
 function generator(seed: number): () => number {
-  let state = seed >>> 0 || 0x9e3779b9;
+  let state = seed >>> 0;
   return () => {
     state ^= state << 13;
     state >>>= 0;
@@ -191,6 +198,11 @@ export function bootstrapMean(
     throw new RangeError("resamples must be a positive integer");
   }
   if (!(params.level > 0 && params.level < 1)) throw new RangeError("level must lie in (0, 1)");
+  // xorshift32 has no zero state, and a seed beyond 32 bits would alias another: both are refused
+  // rather than replaced.
+  if (!Number.isInteger(params.seed) || params.seed < 1 || params.seed > 0xffffffff) {
+    throw new RangeError("seed must be an integer in [1, 2^32 - 1]");
+  }
   if (values.length === 0) return undefined;
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
   const next = generator(params.seed);
@@ -305,10 +317,9 @@ export function steeringPrompts(
           })),
           subject.shown,
         );
-  return {
-    framed: rendered + context.continuation,
-    bare: context.question + context.continuation,
-  };
+  const content =
+    subject.kind === "answer" ? context.question : [context.question, ...set.m1_texts].join("\n\n");
+  return { framed: rendered + context.continuation, bare: content + context.continuation };
 }
 
 export type SteeringParams = {
@@ -403,16 +414,18 @@ export async function measureSteering(
   if (!Number.isInteger(params.n_probs) || params.n_probs < 1) {
     throw new RangeError("n_probs must be a positive integer");
   }
+  // One bare request per context and bare shape: E1–E4 and S0 share the question's; M1's carries
+  // its four texts.
   const bare = new Map<string, readonly TokenLogprob[] | undefined>();
   for (const context of set.contexts) {
-    const [first] = subjects;
-    const barePrompt =
-      first === undefined
-        ? context.question + context.continuation
-        : steeringPrompts(first, set, context, eFrames).bare;
-    const response = await client.complete(distributionRequest(barePrompt, params));
-    bare.set(context.id, response.completion_probabilities?.[0]?.top_logprobs);
-    onProgress(`bare ${context.id}`);
+    for (const kind of ["answer", "m1"] as const) {
+      const subject = subjects.find((each) => each.kind === kind);
+      if (subject === undefined) continue;
+      const barePrompt = steeringPrompts(subject, set, context, eFrames).bare;
+      const response = await client.complete(distributionRequest(barePrompt, params));
+      bare.set(`${kind}:${context.id}`, response.completion_probabilities?.[0]?.top_logprobs);
+      onProgress(`bare ${kind} ${context.id}`);
+    }
   }
   const reports: SubjectReport[] = [];
   for (const subject of subjects) {
@@ -421,7 +434,7 @@ export async function measureSteering(
       const { framed } = steeringPrompts(subject, set, context, eFrames);
       const response = await client.complete(distributionRequest(framed, params));
       const framedList = response.completion_probabilities?.[0]?.top_logprobs;
-      const bareList = bare.get(context.id);
+      const bareList = bare.get(`${subject.kind}:${context.id}`);
       perContext.push({
         id: context.id,
         tokens_evaluated_framed: response.tokens_evaluated,

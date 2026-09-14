@@ -3,6 +3,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { canonicalize, type JsonValue } from "../src/record/canonical.ts";
 import {
   computeHash,
   head,
@@ -133,6 +134,44 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  test("concurrent appends are serialised: the chain never forks", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "record-"));
+    try {
+      const path = join(dir, "record.ndjson");
+      const store = await RecordStore.open(path, clock);
+      const entries = await Promise.all(FIVE_TURNS.map((draft) => store.append(draft)));
+      expect(entries.map((entry) => entry.seq)).toEqual([0, 1, 2, 3, 4]);
+      expect(await store.verify()).toMatchObject({ ok: true, height: 5 });
+      const reopened = await RecordStore.open(path, clock);
+      expect(reopened.length).toBe(5);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a field added to an entry on disk, outside the hash, refuses to open", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "record-"));
+    try {
+      const path = join(dir, "record.ndjson");
+      const store = await RecordStore.open(path, clock);
+      for (const draft of FIVE_TURNS.slice(0, 2)) await store.append(draft);
+      const lines = (await readFile(path, "utf8")).split("\n");
+      const first = JSON.parse(lines[0] as string) as Entry;
+      lines[0] = JSON.stringify({ ...first, note: "added later" });
+      await Bun.write(path, lines.join("\n"));
+      await expect(RecordStore.open(path, clock)).rejects.toThrow(/not an entry/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the canonical form refuses a sparse array rather than writing invalid JSON", () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const sparse = [1, , 3] as unknown as JsonValue;
+    expect(() => canonicalize(sparse)).toThrow(/sparse/);
+    expect(() => canonicalize(new Array(1) as unknown as JsonValue)).toThrow(/sparse/);
   });
 
   test("Ed25519 signatures are over the hash: they verify, they fail on tampering, and they leave the chain intact", () => {

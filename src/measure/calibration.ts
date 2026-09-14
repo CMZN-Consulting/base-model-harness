@@ -24,20 +24,26 @@
  * bins on [0, 1] (confidence 1 falls in the last bin) = Σ_b (n_b/N)·|mean correct_b − mean confidence_b|.
  * The null test is the pre-registered one and the only decision: the mean over units of
  * Brier(five-pass) − Brier(control), with a percentile bootstrap at the pre-registered resamples,
- * seed and level; the null is rejected when the interval excludes zero. ECE is reported as a second
+ * seed and level; the null is rejected when the interval excludes zero, and is undecided (undefined)
+ * below two units, where a bootstrap has no spread. A control that differs from its paired run in
+ * anything but n_predict is excluded and counted. ECE is reported as a second
  * number, descriptively, with no test.
  *
  *   bun src/measure/calibration.ts RECORD.ndjson QUESTION_SET.json
  */
+import { canonicalize } from "../record/canonical.ts";
+import type { KeyObject } from "node:crypto";
+import { verifyChain, verifyEntrySignature } from "../record/chain.ts";
 import type { Entry } from "../record/entry.ts";
 import { bodyFields, CLASS_SCAFFOLD_FRAMED } from "../runner/emp5-record.ts";
 import {
   EXPERIMENT,
   HYPOTHESIS,
+  isCompletePreregistration,
   isPreregistration,
   isRunEntry,
 } from "../runner/preregistration.ts";
-import type { QuestionSet } from "../runner/question-set.ts";
+import { questionSetHash, type QuestionSet } from "../runner/question-set.ts";
 import type { Readout } from "../runner/readout.ts";
 import { bootstrapMean, type BootstrapParams, type Interval } from "./steering.ts";
 
@@ -166,6 +172,7 @@ export type ArmSummary = {
 export type CalibrationReport = {
   readonly hypothesis: string;
   readonly preregistration: string;
+  readonly question_set: { readonly id: string; readonly version: string; readonly hash: string };
   readonly five_pass_readout: PoolRule;
   readonly normalization: string;
   readonly ece_bins: number;
@@ -174,6 +181,7 @@ export type CalibrationReport = {
     readonly without_control: number;
     readonly five_pass_cut: number;
     readonly control_cut: number;
+    readonly control_mismatch: number;
     readonly excluded_unknown: number;
     readonly included: number;
   };
@@ -183,7 +191,8 @@ export type CalibrationReport = {
     readonly statistic: string;
     readonly bootstrap: BootstrapParams;
     readonly difference: Interval | undefined;
-    readonly null_rejected: boolean;
+    /** undefined when fewer than two units: a bootstrap over one unit has no spread to read. */
+    readonly null_rejected: boolean | undefined;
   };
   readonly units: readonly Unit[];
 };
@@ -206,7 +215,13 @@ export function calibrationFromRecord(
   entries: readonly Entry[],
   questionSet: QuestionSet,
   preregistrationHash?: string,
+  /** When given, every entry the measurement reads must carry a signature that verifies. */
+  publicKey?: KeyObject,
 ): CalibrationReport {
+  const check = verifyChain(entries);
+  if (!check.ok) {
+    throw new TypeError(`the record fails verification at seq ${check.seq}: ${check.reason}`);
+  }
   const preregs = entries.filter(isPreregistration);
   const prereg =
     preregistrationHash === undefined
@@ -222,6 +237,12 @@ export function calibrationFromRecord(
     );
   }
   const reg = fields(prereg);
+  if (!isCompletePreregistration(prereg)) {
+    throw new TypeError("the pre-registration is incomplete; it licenses no measurement");
+  }
+  if (reg["question_set_hash"] !== questionSetHash(questionSet)) {
+    throw new TypeError("the question set is not the one the pre-registration fixes");
+  }
   const rule = (reg["rulings"] as Fields)["five_pass_readout"] as PoolRule;
   const bins = ((reg["metrics"] as Fields)["ece"] as Fields)["bins"] as number;
   const test = reg["null_test"] as Fields;
@@ -232,9 +253,26 @@ export function calibrationFromRecord(
   };
   const items = new Map(questionSet.items.map((item) => [item.id, item]));
 
+  // A run counts only under this pre-registration's lane and question set: a RUN that names another
+  // lane or set, however it reached the record, is not this experiment.
+  const setHash = questionSetHash(questionSet);
   const runs = entries.filter(
-    (entry) => isRunEntry(entry) && entry.derived_from?.[0] === prereg.hash,
+    (entry) =>
+      isRunEntry(entry) &&
+      entry.derived_from?.[0] === prereg.hash &&
+      fields(entry)["lane_hash"] === reg["lane_hash"] &&
+      (fields(entry)["question_set"] as Fields | undefined)?.["hash"] === setHash,
   );
+  if (publicKey !== undefined) {
+    const runIds = new Set(runs.map((run) => fields(run)["run_id"]));
+    const read = entries.filter(
+      (entry) => entry.hash === prereg.hash || runIds.has(fields(entry)["run_id"]),
+    );
+    const unsigned = read.find((entry) => !verifyEntrySignature(entry, publicKey));
+    if (unsigned !== undefined) {
+      throw new TypeError(`entry at seq ${unsigned.seq} carries no signature that verifies`);
+    }
+  }
   const byRun = (runId: string) =>
     entries.filter(
       (entry) => fields(entry)["run_id"] === runId && fields(entry)["experiment"] === EXPERIMENT,
@@ -250,6 +288,7 @@ export function calibrationFromRecord(
     without_control: 0,
     five_pass_cut: 0,
     control_cut: 0,
+    control_mismatch: 0,
     excluded_unknown: 0,
     included: 0,
   };
@@ -280,6 +319,25 @@ export function calibrationFromRecord(
     if (cut(controlId) || controlPass === undefined) {
       counts.control_cut += 1;
       exclusions.push({ run_id: runId, reason: "control cut at the day boundary or incomplete" });
+      continue;
+    }
+    const like = (key: string): boolean =>
+      canonicalize((fields(run)[key] ?? null) as never) ===
+      canonicalize((fields(control)[key] ?? null) as never);
+    const samplerLike = (() => {
+      const a = { ...((fields(run)["sampler"] ?? {}) as Record<string, unknown>), n_predict: 0 };
+      const b = {
+        ...((fields(control)["sampler"] ?? {}) as Record<string, unknown>),
+        n_predict: 0,
+      };
+      return canonicalize(a as never) === canonicalize(b as never);
+    })();
+    if (!like("model_file_sha256") || !like("readout") || !like("lane_hash") || !samplerLike) {
+      counts.control_mismatch += 1;
+      exclusions.push({
+        run_id: runId,
+        reason: "control differs from its paired run beyond n_predict",
+      });
       continue;
     }
     const ePasses = ["E1", "E2", "E3", "E4"].map((form) => passOf(runId, form));
@@ -334,6 +392,7 @@ export function calibrationFromRecord(
   return {
     hypothesis: HYPOTHESIS,
     preregistration: prereg.hash,
+    question_set: { id: questionSet.id, version: questionSet.version, hash: setHash },
     five_pass_readout: rule,
     normalization: NORMALIZATION,
     ece_bins: bins,
@@ -344,7 +403,10 @@ export function calibrationFromRecord(
       statistic: String(test["statistic"]),
       bootstrap,
       difference,
-      null_rejected: difference !== undefined && (difference.low > 0 || difference.high < 0),
+      null_rejected:
+        units.length < 2 || difference === undefined
+          ? undefined
+          : difference.low > 0 || difference.high < 0,
     },
     units,
   };

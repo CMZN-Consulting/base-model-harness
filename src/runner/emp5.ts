@@ -28,7 +28,8 @@
  * request in flight — and records a cap-stop naming what completed, what was cut and what never ran.
  */
 import type { KeyObject } from "node:crypto";
-import { isHex64 } from "../record/canonical.ts";
+import { canonicalize, isHex64 } from "../record/canonical.ts";
+import { computeHash } from "../record/chain.ts";
 import type { Entry, EntryDraft } from "../record/entry.ts";
 import type { RecordStore } from "../record/store.ts";
 import type { CompletionRequest, LlamaClient } from "../sampler/llama-client.ts";
@@ -65,7 +66,7 @@ import {
   TOKEN_COUNT_BASIS,
 } from "./preregistration.ts";
 import { questionSetHash, validateQuestionSet } from "./question-set.ts";
-import { readOptions, type Readout, type ReadoutParams } from "./readout.ts";
+import { readOptions, type Readout, type ReadoutParams, type RequestGuard } from "./readout.ts";
 import { Emp5Refusal } from "./refusal.ts";
 import { validateRulings, type Emp5Rulings } from "./rulings.ts";
 
@@ -126,12 +127,58 @@ export function assertPassIndependent(
   item: QuestionItem,
   request: CompletionRequest,
 ): void {
-  if (request.cache_prompt !== false) {
-    throw new Emp5Refusal("X1", `${frame.id} request does not ask for a fresh context`);
+  if (request.cache_prompt !== false || request.stream !== false) {
+    throw new Emp5Refusal(
+      "X1",
+      `${frame.id} request does not ask for a fresh, non-streaming context`,
+    );
   }
   if (request.prompt !== answerPrompt(frame, item)) {
     throw new Emp5Refusal("X1", `${frame.id} prompt is not exactly its frame and the question`);
   }
+  // Every other field is a sampler number or the frame's own stop sequences: nothing else rides along.
+  const expected = new Set([...PASS_REQUEST_FIELDS]);
+  for (const key of Object.keys(request)) {
+    if (!expected.has(key)) throw new Emp5Refusal("X1", `${frame.id} request carries ${key}`);
+  }
+  for (const key of SAMPLER_FIELDS) {
+    const value = (request as Record<string, unknown>)[key];
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Emp5Refusal("X1", `${frame.id} request field ${key} is not a sampler number`);
+    }
+  }
+  if (canonicalize(request.stop ?? null) !== canonicalize(stopSequences(frame))) {
+    throw new Emp5Refusal("X1", `${frame.id} stop sequences are not its frame's`);
+  }
+}
+
+const SAMPLER_FIELDS = [
+  "temperature",
+  "top_k",
+  "top_p",
+  "min_p",
+  "repeat_penalty",
+  "seed",
+  "n_predict",
+] as const;
+const PASS_REQUEST_FIELDS = [...SAMPLER_FIELDS, "prompt", "stop", "stream", "cache_prompt"];
+
+/** X1 for the readout requests themselves: the guard every one of them passes before it is sent. */
+export function readoutGuard(frame: AnswerFrame, base: string): RequestGuard {
+  return (request) => {
+    const prompt = request.prompt;
+    const head = Array.isArray(prompt) ? prompt[0] : prompt;
+    const tail = Array.isArray(prompt) ? prompt.slice(1) : [];
+    if (
+      head !== base ||
+      !tail.every((id) => Number.isInteger(id)) ||
+      request.cache_prompt !== false ||
+      request.stream !== false ||
+      request.n_predict !== 1
+    ) {
+      throw new Emp5Refusal("X1", `${frame.id} readout request carries more than its own pass`);
+    }
+  };
 }
 
 /** X1 for a readout: the base is the pass's own prompt, its own kept text and the readout suffix. */
@@ -369,11 +416,34 @@ export function assertM1ReadOnly(draft: EntryDraft, ePasses: readonly Entry[]): 
 
 export async function runM1(
   client: LlamaClient,
-  record: Emp5Record,
+  record: Emp5Writer,
   run: M1Run,
   signal?: AbortSignal,
 ): Promise<M1Result> {
+  const ofRun = record
+    .entries()
+    .filter((entry) => bodyFields(entry.body)?.["run_id"] === run.runId);
+  if (ofRun.some((entry) => entry.kind === "stop")) {
+    throw new Emp5Refusal("X2", `run ${run.runId} was stopped; M1 does not run over it`);
+  }
+  if (ofRun.some((entry) => bodyFields(entry.body)?.["pass"] === "M1" && entry.kind === "turn")) {
+    throw new Emp5Refusal("X2", `run ${run.runId} already has M1`);
+  }
+  const runEntries = ofRun.filter((entry) => isRunEntry(entry));
+  const recorded = runEntries.length === 1 ? bodyFields((runEntries[0] as Entry).body) : undefined;
+  if (
+    recorded === undefined ||
+    canonicalize((recorded["permutation"] ?? null) as never) !== canonicalize(run.permutation) ||
+    recorded["permutation_shown"] !== run.showPermutation
+  ) {
+    throw new Emp5Refusal("X3", `M1's order must be the one run ${run.runId}'s RUN entry records`);
+  }
   const ePasses = recordedEPasses(record.entries(), run.runId, run.permutation);
+  for (const pass of ePasses) {
+    if (computeHash(pass) !== pass.hash) {
+      throw new Emp5Refusal("X2", `E-pass at seq ${pass.seq} does not match its own hash`);
+    }
+  }
   const slots = ePasses.map((entry, index) => {
     const form = run.permutation[index] as EFormId;
     const frame = run.eFrames.find((each) => each.id === form);
@@ -414,7 +484,13 @@ export async function runM1(
   const entry = await record.append(draft);
   const after = record.entries();
   for (const pass of ePasses) {
-    if (after[pass.seq]?.hash !== pass.hash || entry.seq <= pass.seq) {
+    const now = after[pass.seq];
+    if (
+      now === undefined ||
+      now.hash !== pass.hash ||
+      computeHash(now) !== pass.hash ||
+      entry.seq <= pass.seq
+    ) {
       throw new Emp5Refusal("X2", `E-pass at seq ${pass.seq} changed while M1 was recorded`);
     }
   }
@@ -446,7 +522,7 @@ export function permutationFor(ordinal: number): readonly EFormId[] {
 
 /** §6: the cap-stop of a run cut at the day boundary, naming what completed, was cut and never ran. */
 export async function appendCapStop(
-  record: Emp5Record,
+  record: Emp5Writer,
   stop: {
     readonly runId: string;
     readonly dayBoundary: string;
@@ -454,6 +530,10 @@ export async function appendCapStop(
     readonly passes: readonly Entry[];
     readonly steps: readonly string[];
     readonly cut: string | undefined;
+    /** day_boundary (§6) by default; error when a request or a write failed mid-run. */
+    readonly capClass?: "day_boundary" | "error";
+    readonly error?: string;
+    readonly resumeTerms?: string;
   },
 ): Promise<Entry> {
   const completed = stop.passes.map((entry) => String(bodyFields(entry.body)?.["pass"]));
@@ -465,8 +545,10 @@ export async function appendCapStop(
       experiment: EXPERIMENT,
       run_id: stop.runId,
       class: CLASS_CAP,
-      cap_class: "day_boundary",
-      trigger: "the day boundary was reached",
+      cap_class: stop.capClass ?? "day_boundary",
+      trigger:
+        stop.capClass === "error" ? "a request or a write failed" : "the day boundary was reached",
+      error: stop.error,
       day_boundary: stop.dayBoundary,
       at: stop.at,
       context: {
@@ -477,11 +559,32 @@ export async function appendCapStop(
       completed,
       cut: stop.cut,
       not_run: stop.steps.filter((step) => !completed.includes(step) && step !== stop.cut),
-      reason: "a run that cannot complete inside the day boundary stops at the boundary",
-      resume_terms: "none: a stopped run is not resumed; the next run starts at the next ordinal",
+      reason:
+        stop.capClass === "error"
+          ? "a run that fails part-way stops there, so the record shows it was cut"
+          : "a run that cannot complete inside the day boundary stops at the boundary",
+      resume_terms:
+        stop.resumeTerms ??
+        "none: a stopped run is not resumed; the next run starts at the next ordinal",
       condition_change: "none",
     },
   });
+}
+
+const runLocks = new WeakMap<RecordStore, Promise<unknown>>();
+
+/**
+ * One run at a time per record: a run's ordinal and permutation are read from the record before its
+ * first append, so two runs interleaved on one store would take the same ordinal.
+ */
+export function oneRunAtATime<T>(store: RecordStore, run: () => Promise<T>): Promise<T> {
+  const previous = runLocks.get(store) ?? Promise.resolve();
+  const next = previous.then(run, run);
+  runLocks.set(
+    store,
+    next.catch(() => undefined),
+  );
+  return next;
 }
 
 export type Emp5Deps = {
@@ -570,6 +673,9 @@ export function preflight(
     throw new Emp5Refusal("§4", "the model file hash is not a SHA-256");
   }
   validateSampler(config.sampler);
+  if (!Number.isInteger(config.readout.n_probs) || config.readout.n_probs < 1) {
+    throw new Emp5Refusal("§4", "readout n_probs must be a positive integer");
+  }
   const boundaryMs = Date.parse(config.dayBoundary);
   if (Number.isNaN(boundaryMs)) throw new Emp5Refusal("§6", "the day boundary does not parse");
   if (nowMs >= boundaryMs) {
@@ -578,6 +684,7 @@ export function preflight(
   assertQuestionsFreeOfDerived(
     set.items.map((each) => each.question),
     entries,
+    config.m1Frame,
   );
   const setHash = questionSetHash(set);
   const lane = laneHash(frames as never);
@@ -590,7 +697,11 @@ export function preflight(
 }
 
 /** One five-pass run over one item. */
-export async function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outcome> {
+export function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outcome> {
+  return oneRunAtATime(deps.store, () => runEmp5Now(deps, config));
+}
+
+async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outcome> {
   const frames = [...config.eFrames, config.m1Frame, config.controlFrame];
   const checked = preflight(deps.store.entries(), config, deps.now(), frames);
   const { item, rulings, prereg } = checked;
@@ -622,6 +733,7 @@ export async function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5O
       ordinal,
       question_set: { id: set.id, version: set.version, hash: checked.setHash },
       question_id: item.id,
+      question: item.question,
       scaffold_hashes: Object.fromEntries(
         [...config.eFrames, config.m1Frame].map((frame) => [frame.id, frameHash(frame)]),
       ),
@@ -664,17 +776,36 @@ export async function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5O
       if (past()) return await capStop(undefined);
       const startedAt = iso();
       let output: EPassOutput;
-      let readout: Readout;
       try {
         output = await runEPass(deps.client, frame, item, config.sampler, controller.signal);
-        const base = answerPrompt(frame, item) + output.text + readoutSuffix(frame, item);
-        assertReadoutIndependent(frame, item, output.text, base);
-        readout = (
-          await readOptions(deps.client, base, item.options, config.readout, controller.signal)
-        ).readout;
       } catch (error) {
         if (controller.signal.aborted) return await capStop(frame.id);
         throw error;
+      }
+      // The completion exists from here on: if the boundary cuts the readout, the pass and its
+      // tail are still recorded (readout UNKNOWN) before the cap-stop, so nothing is lost silently.
+      let readout: Readout;
+      let readoutCut = false;
+      try {
+        const base = answerPrompt(frame, item) + output.text + readoutSuffix(frame, item);
+        assertReadoutIndependent(frame, item, output.text, base);
+        readout = (
+          await readOptions(
+            deps.client,
+            base,
+            item.options,
+            config.readout,
+            controller.signal,
+            readoutGuard(
+              frame,
+              answerPrompt(frame, item) + output.text + readoutSuffix(frame, item),
+            ),
+          )
+        ).readout;
+      } catch (error) {
+        if (!controller.signal.aborted) throw error;
+        readout = { status: "UNKNOWN", reason: "the day boundary cut the readout" };
+        readoutCut = true;
       }
       const entry = await writer.append(
         ePassDraft(runId, output, { readout, startedAt, endedAt: iso() }),
@@ -686,6 +817,7 @@ export async function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5O
           await writer.append(imaginedDraft(runId, frame.id, entry.hash, output, review)),
         );
       }
+      if (readoutCut) return await capStop(`${frame.id} readout`);
     }
     if (past()) return await capStop(undefined);
     let m1: M1Result;
@@ -712,6 +844,18 @@ export async function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5O
       imagined.push(await writer.append(imaginedDraft(runId, "M1", m1.entry.hash, m1, false)));
     }
     return { status: "complete", run, passes, m1: m1.entry, imagined };
+  } catch (error) {
+    await appendCapStop(writer, {
+      runId,
+      dayBoundary: config.dayBoundary,
+      at: iso(),
+      passes,
+      steps,
+      cut: undefined,
+      capClass: "error",
+      error: String(error instanceof Error ? error.message : error),
+    }).catch(() => undefined);
+    throw error;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }

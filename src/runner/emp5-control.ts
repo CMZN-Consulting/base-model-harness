@@ -20,6 +20,7 @@ import { truncateImaginedTail } from "../sampler/scaffold.ts";
 import { bodyFields, CLASS_SCAFFOLD_FRAMED, Emp5Writer, LANE } from "./emp5-record.ts";
 import {
   appendCapStop,
+  readoutGuard,
   ePassDraft,
   hasImaginedTail,
   imaginedDraft,
@@ -33,6 +34,8 @@ import { readOptions, type Readout } from "./readout.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export const CONTROL_ARM = "single-pass-token-matched";
+export const CONTROL_RESUME_TERMS =
+  "none: a stopped control is not re-run; its five-pass run is counted as control_cut";
 export const BUDGET_BASIS = "Σ tokens_predicted of E1–E4 and M1 in the paired five-pass run";
 
 export type ControlConfig = Emp5Config & {
@@ -89,8 +92,37 @@ export function completedFivePassRun(
     (entry) =>
       field(entry, "pass") === "M1" && entry.kind === "turn" && entry.provenance === "DERIVED",
   );
-  if (m1.length !== 1) return refuse(`run ${runId} has no M1`);
+  if (m1.length !== 1) return refuse(`run ${runId} has ${m1.length} M1 entries`);
   return { run, passes, m1: m1[0] as Entry };
+}
+
+/**
+ * A control measures structure only if nothing else differs from its paired run: the model file,
+ * every sampler parameter but n_predict, the readout's n_probs, the question set and the lane.
+ */
+export function assertPairedLikeForLike(
+  run: Entry,
+  config: Emp5Config,
+  laneHash: string,
+  setHash: string,
+): void {
+  const refuse = (what: string): never => {
+    throw new Emp5Refusal("§5.1", `the control's ${what} differs from its paired run's`);
+  };
+  if (field(run, "model_file_sha256") !== config.modelFileSha256) refuse("model file");
+  const sampler = (field(run, "sampler") ?? {}) as Record<string, unknown>;
+  for (const [key, value] of Object.entries(config.sampler)) {
+    if (key !== "n_predict" && sampler[key] !== value) refuse(`sampler ${key}`);
+  }
+  if (
+    (field(run, "readout") as { n_probs?: unknown } | undefined)?.n_probs !== config.readout.n_probs
+  ) {
+    refuse("readout n_probs");
+  }
+  if (field(run, "lane_hash") !== laneHash) refuse("lane");
+  if ((field(run, "question_set") as { hash?: unknown } | undefined)?.hash !== setHash) {
+    refuse("question set");
+  }
 }
 
 /** The control's token budget: Σ tokens_predicted over the paired run's four passes and M1. */
@@ -124,6 +156,7 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
   ) {
     throw new Emp5Refusal("§5.1", `run ${config.pairedRunId} already has a control`);
   }
+  assertPairedLikeForLike(paired.run, config, checked.lane, checked.setHash);
   const budget = matchedBudget(paired);
   const frame = config.controlFrame;
   const runId = `${config.pairedRunId}-control`;
@@ -175,6 +208,7 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
       passes: [],
       steps: [frame.id],
       cut,
+      resumeTerms: CONTROL_RESUME_TERMS,
     }),
   });
 
@@ -194,20 +228,21 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
       );
     }
     const startedAt = iso();
-    let content: string;
-    let tokensPredicted: number | undefined;
-    let stoppingWord: string | undefined;
-    let readout: Readout;
-    let kept: string;
-    let tail: string | undefined;
+    let response;
     try {
-      const response = await deps.client.complete(request, controller.signal);
-      content = response.content;
-      tokensPredicted = response.tokens_predicted;
-      stoppingWord = response.stopping_word;
-      const cut = truncateImaginedTail(frame, content);
-      kept = cut.kept;
-      tail = cut.imagined;
+      response = await deps.client.complete(request, controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted) return await capStop(frame.id);
+      throw error;
+    }
+    const tokensPredicted = response.tokens_predicted;
+    const stoppingWord = response.stopping_word;
+    const cut = truncateImaginedTail(frame, response.content);
+    const kept = cut.kept;
+    const tail = cut.imagined;
+    let readout: Readout;
+    let readoutCut = false;
+    try {
       readout = (
         await readOptions(
           deps.client,
@@ -215,11 +250,13 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
           item.options,
           config.readout,
           controller.signal,
+          readoutGuard(frame, prompt + kept + readoutSuffix(frame, item)),
         )
       ).readout;
     } catch (error) {
-      if (controller.signal.aborted) return await capStop(frame.id);
-      throw error;
+      if (!controller.signal.aborted) throw error;
+      readout = { status: "UNKNOWN", reason: "the day boundary cut the readout" };
+      readoutCut = true;
     }
     const output = {
       form: "S0" as const,
@@ -237,7 +274,35 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
     if (hasImaginedTail(frame, output)) {
       imagined.push(await writer.append(imaginedDraft(runId, "S0", pass.hash, output, false)));
     }
+    if (readoutCut) {
+      return {
+        status: "cap-stop",
+        run,
+        stop: await appendCapStop(writer, {
+          runId,
+          dayBoundary: config.dayBoundary,
+          at: iso(),
+          passes: [pass],
+          steps: [frame.id],
+          cut: `${frame.id} readout`,
+          resumeTerms: CONTROL_RESUME_TERMS,
+        }),
+      };
+    }
     return { status: "complete", run, pass, imagined };
+  } catch (error) {
+    await appendCapStop(writer, {
+      runId,
+      dayBoundary: config.dayBoundary,
+      at: iso(),
+      passes: [],
+      steps: [frame.id],
+      cut: undefined,
+      capClass: "error",
+      error: String(error instanceof Error ? error.message : error),
+      resumeTerms: CONTROL_RESUME_TERMS,
+    }).catch(() => undefined);
+    throw error;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }

@@ -61,9 +61,13 @@ export function parseRunArgs(
   }
   const missing = FLAGS.filter((flag) => !values.has(flag));
   if (missing.length > 0) throw new TypeError(`missing --${missing.join(", --")}`);
-  const number = (flag: string): number => {
-    const parsed = Number(values.get(flag));
-    if (!Number.isFinite(parsed)) throw new TypeError(`--${flag} is not a number`);
+  const number = (flag: string, integer: boolean): number => {
+    const raw = values.get(flag) ?? "";
+    const parsed = Number(raw);
+    if (raw.trim() === "" || !Number.isFinite(parsed)) {
+      throw new TypeError(`--${flag} is not a number`);
+    }
+    if (integer && !Number.isInteger(parsed)) throw new TypeError(`--${flag} is not an integer`);
     return parsed;
   };
   const serverUrl = env["LLAMA_SERVER_URL"];
@@ -85,10 +89,14 @@ export function parseRunArgs(
     heldout: values.get("heldout") as string,
     out: values.get("out") as string,
     params: {
-      n_probs: number("n-probs"),
-      bootstrap: { resamples: number("resamples"), seed: number("seed"), level: number("level") },
+      n_probs: number("n-probs", true),
+      bootstrap: {
+        resamples: number("resamples", true),
+        seed: number("seed", true),
+        level: number("level", false),
+      },
     },
-    healthWaitSeconds: number("health-wait-seconds"),
+    healthWaitSeconds: number("health-wait-seconds", false),
     serverUrl,
   };
 }

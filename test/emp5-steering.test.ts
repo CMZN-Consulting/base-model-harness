@@ -165,6 +165,9 @@ describe("§5.2 steering — summary and driver", () => {
     expect(a?.high ?? 0).toBeGreaterThanOrEqual(a?.mean ?? 1);
     expect(bootstrapMean([0.2, 0.2], PARAMS.bootstrap)).toEqual({ mean: 0.2, low: 0.2, high: 0.2 });
     expect(bootstrapMean([], PARAMS.bootstrap)).toBeUndefined();
+    for (const seed of [0, -1, 1.5, Number.NaN, 2 ** 32]) {
+      expect(() => bootstrapMean(values, { ...PARAMS.bootstrap, seed })).toThrow(/seed/);
+    }
   });
 
   test("framed is the approved rendering plus the continuation; bare is the same question and continuation, without the frame", () => {
@@ -173,7 +176,11 @@ describe("§5.2 steering — summary and driver", () => {
     const item = { id: context.id, question: context.question, options: ["", ""], answer: "" };
     for (const subject of steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE)) {
       const { framed, bare } = steeringPrompts(subject, HELD_OUT, context, E_FRAMES);
-      expect(bare).toBe(context.question + context.continuation);
+      const content =
+        subject.kind === "answer"
+          ? context.question
+          : [context.question, ...HELD_OUT.m1_texts].join("\n\n");
+      expect(bare).toBe(content + context.continuation);
       expect(bare).toContain(context.question);
       const rendered =
         subject.kind === "answer"
@@ -196,7 +203,7 @@ describe("§5.2 steering — summary and driver", () => {
     const client = new DistributionClient(() => list({ 1: 0.5, 2: 0.2 }));
     const subjects = steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE);
     await measureSteering(client, subjects, E_FRAMES, HELD_OUT, PARAMS);
-    expect(client.requests).toHaveLength(HELD_OUT.contexts.length * (subjects.length + 1));
+    expect(client.requests).toHaveLength(HELD_OUT.contexts.length * (subjects.length + 2));
     for (const request of client.requests) {
       expect(request).toEqual(distributionRequest(String(request.prompt), PARAMS));
       expect(request).toMatchObject({
@@ -207,23 +214,30 @@ describe("§5.2 steering — summary and driver", () => {
         post_sampling_probs: false,
       });
     }
-    const bareRequests = client.requests.filter((r) =>
-      HELD_OUT.contexts.some((c) => c.question + c.continuation === r.prompt),
+    const bares = new Set(
+      HELD_OUT.contexts.flatMap((c) =>
+        subjects.map((s) => steeringPrompts(s, HELD_OUT, c, E_FRAMES).bare),
+      ),
     );
-    expect(bareRequests).toHaveLength(HELD_OUT.contexts.length);
+    const bareRequests = client.requests.filter((r) => bares.has(String(r.prompt)));
+    expect(bareRequests).toHaveLength(HELD_OUT.contexts.length * 2);
   });
 
   test("the report counts UNKNOWN contexts per rule, excludes them from the coefficient, and keys every frame", async () => {
-    const bares = new Set(HELD_OUT.contexts.map((c) => c.question + c.continuation));
+    const subjects = steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE);
+    const bares = new Set(
+      HELD_OUT.contexts.flatMap((c) =>
+        subjects.map((s) => steeringPrompts(s, HELD_OUT, c, E_FRAMES).bare),
+      ),
+    );
     const client = new DistributionClient((prompt) => {
       if (!bares.has(prompt)) {
         return prompt.includes("Does ice float?")
           ? list({ 1: 0.6, 9: 0.2 })
           : list({ 1: 0.4, 2: 0.4 });
       }
-      return prompt === "Does ice float? Consider first" ? list({ 1: 0.5, 2: 0.3 }) : undefined;
+      return prompt.startsWith("Does ice float?") ? list({ 1: 0.5, 2: 0.3 }) : undefined;
     });
-    const subjects = steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE);
     const report = await measureSteering(client, subjects, E_FRAMES, HELD_OUT, PARAMS);
     expect(report.subjects.map((s) => s.key)).toEqual([
       "E1",
@@ -297,6 +311,10 @@ describe("§5.2 steering — summary and driver", () => {
       expect(() => parseRunArgs(dropped, env)).toThrow(/missing/);
     }
     expect(() => parseRunArgs(argv, {})).toThrow(/LLAMA_SERVER_URL/);
+    const emptySeed = argv.map((arg, index) => (argv[index - 1] === "--seed" ? "" : arg));
+    expect(() => parseRunArgs(emptySeed, env)).toThrow(/--seed is not a number/);
+    const fractional = argv.map((arg, index) => (argv[index - 1] === "--n-probs" ? "10.5" : arg));
+    expect(() => parseRunArgs(fractional, env)).toThrow(/--n-probs is not an integer/);
     const badDigest = argv.map((arg) => (arg.startsWith("sha256:a") ? "latest" : arg));
     expect(() => parseRunArgs(badDigest, env)).toThrow(/digest/);
   });

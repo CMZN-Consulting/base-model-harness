@@ -147,6 +147,8 @@ export type DayConfig = {
 
 export type DayOutcome = {
   readonly status: "sleep" | "cap-stop";
+  /** The day's page as it stands at the end: the content and everything written and joined after it. */
+  readonly page: string;
   readonly run: Entry;
   readonly segments: readonly Entry[];
   readonly passes: readonly Entry[];
@@ -228,8 +230,10 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
   let joinedSinceLastSegment: string[] = [];
   let blocks = 0;
 
+  let lastContent = "";
   const outcome = (status: DayOutcome["status"], stop: Entry): DayOutcome => ({
     status,
+    page: config.content + transcript + lastContent,
     run,
     segments,
     passes,
@@ -289,6 +293,7 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
       const response = await call(sampled(prompt, room, baseStops));
       if (response === undefined) return await capStop("day_boundary");
       const content = response.content;
+      lastContent = content;
       const handedOver =
         response.stop_type === "word" && response.stopping_word === `\n${HAND_OVER}`;
       const gathered = handedOver
@@ -420,6 +425,7 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
           turns.push({ kind: "turn", mode: request.mode, header, kept });
         }
         transcript += `${content}\n${HAND_OVER}\n${joinBlock(turns)}`;
+        lastContent = "";
         continue;
       }
 
@@ -440,6 +446,7 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
           }),
         );
         transcript += content;
+        lastContent = "";
         continue;
       }
       if (response.stop_type === "limit") return await capStop("context_full");

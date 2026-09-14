@@ -19,6 +19,7 @@ import { INTERFACE_HEADER_V1 } from "./interface.ts";
 import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "./markers.ts";
 import { M1_FIVE } from "./m1-five.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "./mm.ts";
+import { DAY_HEADING, TODAY_HEADING, WEEK_END, WEEK_HEADING } from "./morning.ts";
 import { MODES, type Mode } from "./modes.ts";
 
 export { E5_ABDUCTIVE, INTERFACE_HEADER_V1, M1_FIVE, MODES, type Mode };
@@ -70,6 +71,11 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
       }),
     },
     { id: "M1_FIVE", version: M1_FIVE.version, hash: frameHash(M1_FIVE) },
+    {
+      id: "MORNING",
+      version: "emp6-morning/1",
+      hash: hashOf({ WEEK_HEADING, DAY_HEADING, WEEK_END, TODAY_HEADING }),
+    },
     ...[...E_FRAMES, S0_CONTROL].map((frame) => ({
       id: `EMP5:${frame.id}`,
       version: frame.version,
@@ -139,6 +145,11 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
     id: "M1_FIVE",
     version: "emp6-m1-five/1",
     hash: "72836c592df029fd5c52a9ad08961dd20f0704f5863bef595b2aef0a7f2c4772",
+  },
+  {
+    id: "MORNING",
+    version: "emp6-morning/1",
+    hash: "36d3be59bb133899b72ba37b1468c3b9396fd95e68700401381f03fde85f7b20",
   },
   {
     id: "EMP5:E1",

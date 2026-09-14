@@ -21,6 +21,12 @@ import {
 } from "../src/scaffolds/emp6/index.ts";
 import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "../src/scaffolds/emp6/markers.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "../src/scaffolds/emp6/mm.ts";
+import {
+  DAY_HEADING,
+  TODAY_HEADING,
+  WEEK_END,
+  WEEK_HEADING,
+} from "../src/scaffolds/emp6/morning.ts";
 import { wallHit } from "../src/scaffolds/wall.ts";
 
 // The EMP-6 texts as approved at review, byte for byte (the specimen's SKEPTICAL turn and the closing
@@ -87,6 +93,17 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
       APPROVED.factStrip,
       APPROVED.reset,
     ]);
+  });
+
+  test("the morning composition's strings are the reviewed ones", () => {
+    expect([WEEK_HEADING, DAY_HEADING, WEEK_END, TODAY_HEADING]).toEqual([
+      "The week before.\n",
+      "Day {{n}}, {{date}}.\n",
+      "\n",
+      "Today's page.\n\n",
+    ]);
+    for (const text of [WEEK_HEADING, DAY_HEADING, TODAY_HEADING])
+      expect(wallHit(text)).toBeUndefined();
   });
 
   test("M1 over five is EMP-5's M1 with exactly the stated substitutions", () => {

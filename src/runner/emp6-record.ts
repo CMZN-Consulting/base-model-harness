@@ -37,7 +37,9 @@ export function assertEmp6Draft(draft: EntryDraft): void {
     const ok =
       (cls === "SELF: normal-mode" &&
         (draft.provenance === "SELF" || draft.provenance === "DERIVED")) ||
-      ((cls === "SELF: scaffold-framed" || cls === "SELF: imagined") &&
+      (["SELF: scaffold-framed", "SELF: imagined", "SELF: keep", "SELF: unkeep"].includes(
+        String(cls),
+      ) &&
         draft.provenance === "SELF");
     if (!ok) refuse("X4", `EMP-6 writes no ${draft.provenance} turn of class ${String(cls)}`);
   }

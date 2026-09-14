@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { parseFrameTestArgs } from "../src/measure/frame-test-run.ts";
+import { R7_INSTRUCTION_CONTROLS } from "../src/measure/r7-instruction-controls.ts";
 import {
   subjectsFromHeaders,
   frameTestDue,
@@ -208,17 +211,112 @@ describe("R7 — the frame test on private headers", () => {
       "c".repeat(64),
     ];
     const env = { LLAMA_SERVER_URL: "http://sampler:8080" };
-    expect(parseFrameTestArgs(["--headers", "original", ...base], env).headers).toBe("original");
+    const on = ["--instruction-controls", "on"];
+    expect(parseFrameTestArgs(["--headers", "original", ...on, ...base], env)).toMatchObject({
+      headers: "original",
+      instructionControls: true,
+    });
     expect(
-      parseFrameTestArgs(["--headers", "record:/app/data/r.ndjson", ...base], env).headers,
+      parseFrameTestArgs(["--headers", "original", "--instruction-controls", "off", ...base], env)
+        .instructionControls,
+    ).toBe(false);
+    expect(() => parseFrameTestArgs(["--headers", "original", ...base], env)).toThrow(
+      /instruction-controls/,
+    );
+    expect(
+      parseFrameTestArgs(["--headers", "record:/app/data/r.ndjson", ...on, ...base], env).headers,
     ).toBe("record:/app/data/r.ndjson");
-    expect(() => parseFrameTestArgs(base, env)).toThrow(/headers/);
-    expect(() => parseFrameTestArgs(["--headers", "latest", ...base], env)).toThrow(/headers/);
+    expect(() => parseFrameTestArgs([...on, ...base], env)).toThrow(/headers/);
+    expect(() => parseFrameTestArgs(["--headers", "latest", ...on, ...base], env)).toThrow(
+      /headers/,
+    );
     expect(subjectsFromHeaders(ORIGINAL_HEADERS).map((s) => s.key)).toEqual([
       ...MODES,
       "S0",
       ...MODES.map((m) => `control:${m}`),
     ]);
+  });
+
+  test("instruction-form controls, when given, are measured beside the frames: KL(I‖E) and KL(I‖bare) from the recorded lists, and I against S0 and its control", async () => {
+    await withHeaders(async (store) => {
+      const client = new FrameClient();
+      const report = await runFrameTest(client, {
+        interfaceText: IH,
+        entries: store.entries(),
+        heldOut: HELD_OUT,
+        params: PARAMS,
+        instructionControls: R7_INSTRUCTION_CONTROLS,
+      });
+      for (const mode of MODES) {
+        const subject = report.subjects.find((s) => s.key === `instruction:${mode}`)!;
+        expect(
+          client.requests.some(
+            (r) =>
+              String(r.prompt) ===
+              `${IH}${R7_INSTRUCTION_CONTROLS[mode]}${HELD_OUT.contexts[0]!.question}${HELD_OUT.contexts[0]!.continuation}`,
+          ),
+        ).toBe(true);
+        const reading = report.instruction.find((each) => each.mode === mode)!;
+        expect(reading.label).toBe("descriptive");
+        const e = report.subjects.find((s) => s.key === mode)!;
+        const expected = klFromTopN(
+          subject.per_context[0]!.framed,
+          e.per_context[0]!.framed,
+          "coarsened-lower-bound",
+        );
+        const bareExpected = klFromTopN(
+          subject.per_context[0]!.framed,
+          report.bare["c1"],
+          "coarsened-lower-bound",
+        );
+        if (expected.status === "known" && bareExpected.status === "known") {
+          const second = klFromTopN(
+            subject.per_context[1]!.framed,
+            e.per_context[1]!.framed,
+            "coarsened-lower-bound",
+          );
+          const secondBare = klFromTopN(
+            subject.per_context[1]!.framed,
+            report.bare["c2"],
+            "coarsened-lower-bound",
+          );
+          if (second.status === "known" && secondBare.status === "known") {
+            expect(reading.kl_vs_frame.mean).toBeCloseTo((expected.kl + second.kl) / 2, 12);
+            expect(reading.kl_vs_bare.mean).toBeCloseTo((bareExpected.kl + secondBare.kl) / 2, 12);
+          }
+        }
+        expect(
+          report.paired.filter((p) => p.key === `instruction:${mode}`).map((p) => p.against),
+        ).toEqual(["S0", `control:${mode}`]);
+      }
+      const without = await runFrameTest(new FrameClient(), {
+        interfaceText: IH,
+        entries: store.entries(),
+        heldOut: HELD_OUT,
+        params: PARAMS,
+      });
+      expect(without.instruction).toEqual([]);
+      expect(without.subjects.some((s) => s.key.startsWith("instruction:"))).toBe(false);
+    });
+  });
+
+  test("the instruction-form controls never reach a day, a header, MM or the register: nothing under src/runner or src/scaffolds imports them", async () => {
+    for (const dir of [
+      "../src/runner",
+      "../src/scaffolds",
+      "../src/scaffolds/emp5",
+      "../src/scaffolds/emp6",
+    ]) {
+      const path = new URL(dir, import.meta.url).pathname;
+      for (const file of await readdir(path)) {
+        if (!file.endsWith(".ts")) continue;
+        const source = await readFile(join(path, file), "utf8");
+        expect({ file, imports: source.includes("r7-instruction-controls") }).toEqual({
+          file,
+          imports: false,
+        });
+      }
+    }
   });
 
   test("every new header version is due for a frame test until one is recorded that covers it", async () => {

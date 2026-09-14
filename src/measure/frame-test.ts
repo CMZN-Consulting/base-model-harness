@@ -80,6 +80,21 @@ export type FrameTestReport = {
     readonly dropped: number;
     readonly difference: Interval | undefined;
   }[];
+  /** Instruction-form controls, when given: each against its mode's frame and against bare. Descriptive. */
+  readonly instruction: readonly {
+    readonly mode: string;
+    readonly label: "descriptive";
+    readonly kl_vs_frame: {
+      readonly known: number;
+      readonly unknown: number;
+      readonly mean: number | undefined;
+    };
+    readonly kl_vs_bare: {
+      readonly known: number;
+      readonly unknown: number;
+      readonly mean: number | undefined;
+    };
+  }[];
   readonly pairwise: readonly {
     readonly a: string;
     readonly b: string;
@@ -143,16 +158,39 @@ export async function runFrameTest(
     readonly subjects?: readonly FrameSubject[];
     readonly heldOut: HeldOutSet;
     readonly params: SteeringParams;
+    /** R7's exempt instruction-form controls, by mode; left out unless given. */
+    readonly instructionControls?: Readonly<Record<(typeof MODES)[number], string>>;
   },
 ): Promise<FrameTestReport> {
   const set = validateHeldOutSet(run.heldOut);
-  const subjects =
+  const baseSubjects =
     run.subjects ??
     (run.entries !== undefined
       ? frameTestSubjects(run.entries)
       : (() => {
           throw new TypeError("the frame test needs a record or explicit subjects");
         })());
+  const instructions = run.instructionControls;
+  const subjects: readonly FrameSubject[] =
+    instructions === undefined
+      ? baseSubjects
+      : [
+          ...baseSubjects,
+          ...MODES.map((mode) => {
+            const header: PrivateHeader = {
+              mode,
+              head: instructions[mode],
+              cue: "",
+              interlocutorTag: "",
+            };
+            return {
+              key: `instruction:${mode}`,
+              header,
+              hash: headerHash(header),
+              control: `control:${mode}`,
+            };
+          }),
+        ];
   const listOf = async (prompt: string) =>
     (await client.complete(distributionRequest(prompt, run.params))).completion_probabilities?.[0]
       ?.top_logprobs;
@@ -268,6 +306,34 @@ export async function runFrameTest(
     }
   }
 
+  const summary = (values: readonly ReturnType<typeof klFromTopN>[]) => {
+    const known = values.flatMap((value) => (value.status === "known" ? [value.kl] : []));
+    return {
+      known: known.length,
+      unknown: values.length - known.length,
+      mean: known.length === 0 ? undefined : known.reduce((x, y) => x + y, 0) / known.length,
+    };
+  };
+  const instruction: FrameTestReport["instruction"][number][] =
+    instructions === undefined
+      ? []
+      : MODES.map((mode) => {
+          const own = byKey.get(`instruction:${mode}`)!.per_context;
+          const frame = byKey.get(mode)!.per_context;
+          return {
+            mode,
+            label: "descriptive" as const,
+            kl_vs_frame: summary(
+              own.map((each, index) =>
+                klFromTopN(each.framed, frame[index]?.framed, "coarsened-lower-bound"),
+              ),
+            ),
+            kl_vs_bare: summary(
+              own.map((each) => klFromTopN(each.framed, bare[each.id], "coarsened-lower-bound")),
+            ),
+          };
+        });
+
   return {
     interface_hash: sha256Hex(run.interfaceText),
     held_out: { id: set.id, version: set.version, hash: sha256Hex(canonicalize(set)) },
@@ -275,6 +341,7 @@ export async function runFrameTest(
     bare,
     subjects: reports,
     paired,
+    instruction,
     pairwise,
   };
 }

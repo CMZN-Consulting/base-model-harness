@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { parseRunArgs } from "../src/measure/steering-run.ts";
 import {
+  adequacy,
   bootstrapMean,
   distributionRequest,
   klFromTopN,
@@ -166,13 +167,14 @@ describe("§5.2 steering — summary and driver", () => {
     expect(bootstrapMean([], PARAMS.bootstrap)).toBeUndefined();
   });
 
-  test("framed is the approved rendering plus the continuation; bare is the continuation alone", () => {
+  test("framed is the approved rendering plus the continuation; bare is the same question and continuation, without the frame", () => {
     const [context] = HELD_OUT.contexts;
     if (context === undefined) throw new Error("fixture");
     const item = { id: context.id, question: context.question, options: ["", ""], answer: "" };
     for (const subject of steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE)) {
       const { framed, bare } = steeringPrompts(subject, HELD_OUT, context, E_FRAMES);
-      expect(bare).toBe(context.continuation);
+      expect(bare).toBe(context.question + context.continuation);
+      expect(bare).toContain(context.question);
       const rendered =
         subject.kind === "answer"
           ? answerPrompt(subject.frame, item)
@@ -206,19 +208,20 @@ describe("§5.2 steering — summary and driver", () => {
       });
     }
     const bareRequests = client.requests.filter((r) =>
-      HELD_OUT.contexts.some((c) => c.continuation === r.prompt),
+      HELD_OUT.contexts.some((c) => c.question + c.continuation === r.prompt),
     );
     expect(bareRequests).toHaveLength(HELD_OUT.contexts.length);
   });
 
   test("the report counts UNKNOWN contexts per rule, excludes them from the coefficient, and keys every frame", async () => {
+    const bares = new Set(HELD_OUT.contexts.map((c) => c.question + c.continuation));
     const client = new DistributionClient((prompt) => {
-      if (!prompt.startsWith(" ")) {
+      if (!bares.has(prompt)) {
         return prompt.includes("Does ice float?")
           ? list({ 1: 0.6, 9: 0.2 })
           : list({ 1: 0.4, 2: 0.4 });
       }
-      return prompt === " Consider first" ? list({ 1: 0.5, 2: 0.3 }) : undefined;
+      return prompt === "Does ice float? Consider first" ? list({ 1: 0.5, 2: 0.3 }) : undefined;
     });
     const subjects = steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE);
     const report = await measureSteering(client, subjects, E_FRAMES, HELD_OUT, PARAMS);
@@ -239,6 +242,7 @@ describe("§5.2 steering — summary and driver", () => {
       expect([coarse.known, coarse.unknown]).toEqual([1, 1]);
       expect(coarse.unknown_reasons).toEqual({ "bare: no candidate list returned": 1 });
       expect(coarse.coefficient?.mean).toBeCloseTo(trueKl([0.6, 0.4], [0.5, 0.5]), 12);
+      expect(subject.adequacy).toBe("ADEQUATE");
     }
     expect(report.token_count_basis).toContain("non-streaming");
   });
@@ -276,6 +280,12 @@ describe("§5.2 steering — summary and driver", () => {
       "0.95",
       "--health-wait-seconds",
       "600",
+      "--sampler-image",
+      `sha256:${"a".repeat(64)}`,
+      "--harness-image",
+      `sha256:${"b".repeat(64)}`,
+      "--model-file-sha256",
+      "c".repeat(64),
     ];
     const env = { LLAMA_SERVER_URL: "http://sampler:8080" };
     expect(parseRunArgs(argv, env).params).toEqual({
@@ -287,5 +297,41 @@ describe("§5.2 steering — summary and driver", () => {
       expect(() => parseRunArgs(dropped, env)).toThrow(/missing/);
     }
     expect(() => parseRunArgs(argv, {})).toThrow(/LLAMA_SERVER_URL/);
+    const badDigest = argv.map((arg) => (arg.startsWith("sha256:a") ? "latest" : arg));
+    expect(() => parseRunArgs(badDigest, env)).toThrow(/digest/);
+  });
+
+  test("a frame is ADEQUATE only when the coarsened interval excludes zero; otherwise INCONCLUSIVE, never discarded", () => {
+    const summary = (coefficient: { mean: number; low: number; high: number } | undefined) => ({
+      known: 1,
+      unknown: 0,
+      unknown_reasons: {},
+      coefficient,
+    });
+    expect(adequacy(summary({ mean: 0.2, low: 0.01, high: 0.4 }))).toBe("ADEQUATE");
+    expect(adequacy(summary({ mean: 0.2, low: 0, high: 0.4 }))).toBe("INCONCLUSIVE");
+    expect(adequacy(summary(undefined))).toBe("INCONCLUSIVE");
+  });
+
+  test("the committed held-out set validates, carries the two neutral continuations, and passes the wall", async () => {
+    const committed = validateHeldOutSet(
+      JSON.parse(
+        await Bun.file(new URL("../src/measure/emp5-heldout.json", import.meta.url)).text(),
+      ),
+    );
+    expect(committed.contexts).toHaveLength(12);
+    committed.contexts.forEach((context, index) => {
+      expect(context.continuation).toBe(
+        index % 2 === 0 ? " The first thing to note is" : " One consideration is that",
+      );
+    });
+    const wall =
+      /\b(you|your|please|must|should|instruction|limit|budget|cap|stop|stopping|token|tokens)\b/i;
+    const texts = [
+      ...committed.contexts.flatMap((c) => [c.question, c.continuation]),
+      ...committed.m1_texts,
+    ];
+    for (const text of texts)
+      expect({ text, hit: wall.exec(text)?.[0] }).toEqual({ text, hit: undefined });
   });
 });

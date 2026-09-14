@@ -7,12 +7,12 @@
 #   - runs as the unprivileged `bun` user; the record lives on a volume, nothing else is writable.
 # Network isolation is the job of compose.yaml (internal-only network, no published ports).
 
-# Pin to an exact digest at review; the tag is multi-arch (arm64 and x86_64).
-FROM oven/bun:1-slim
+# Pinned by digest (the tag is multi-arch; this digest is the manifest list as pulled).
+FROM oven/bun:1-slim@sha256:cb3bbbb08e13a4a2ff400f24c7a2a1d5efa83f6ef8544d52d95a519631e2fc61
 
 WORKDIR /app
 
-COPY package.json bunfig.toml tsconfig.json ./
+COPY package.json bunfig.toml tsconfig.json compose.yaml ./
 COPY src ./src
 COPY test ./test
 

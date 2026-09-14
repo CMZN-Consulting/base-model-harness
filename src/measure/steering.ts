@@ -3,7 +3,7 @@
  * next-token distribution with the frame and without it, averaged over held-out contexts.
  *
  *   framed = the frame rendered around the context's question, then the context's continuation;
- *   bare   = the continuation alone;
+ *   bare   = the question, then the same continuation — so the two differ by the frame alone;
  *   KL(P_framed ‖ P_bare) at the next token.
  *
  * TOP-N TRUNCATION. llama.cpp returns only the top n_probs candidates of each distribution, with
@@ -212,7 +212,7 @@ export const HELD_OUT_PROVENANCE = ["public-domain", "constructed"] as const;
 export type HeldOutContext = {
   readonly id: string;
   readonly question: string;
-  /** Appended verbatim after the rendered frame, and alone for the bare prompt. */
+  /** Appended verbatim after the rendered frame, and after the bare question. */
   readonly continuation: string;
 };
 
@@ -305,7 +305,10 @@ export function steeringPrompts(
           })),
           subject.shown,
         );
-  return { framed: rendered + context.continuation, bare: context.continuation };
+  return {
+    framed: rendered + context.continuation,
+    bare: context.question + context.continuation,
+  };
 }
 
 export type SteeringParams = {
@@ -325,6 +328,20 @@ export function distributionRequest(prompt: string, params: SteeringParams): Com
   };
 }
 
+/**
+ * A frame is ADEQUATE only when the coarsened lower bound's interval excludes zero. Anything else is
+ * INCONCLUSIVE — re-measured at a larger n_probs and reported — and never a discard: discarding a
+ * frame is not this instrument's decision. The coarsened rule is the one used because it can only
+ * understate a frame, so an interval above zero under it holds for the true KL too.
+ */
+export const ADEQUACY_RULE = "coarsened-lower-bound interval excludes zero";
+export type Adequacy = "ADEQUATE" | "INCONCLUSIVE";
+
+export function adequacy(summary: RuleSummary): Adequacy {
+  const interval = summary.coefficient;
+  return interval !== undefined && interval.low > 0 ? "ADEQUATE" : "INCONCLUSIVE";
+}
+
 export type RuleSummary = {
   readonly known: number;
   readonly unknown: number;
@@ -336,6 +353,7 @@ export type RuleSummary = {
 export type SubjectReport = {
   readonly key: string;
   readonly frame_hash: string;
+  readonly adequacy: Adequacy;
   readonly contexts: number;
   readonly rules: Readonly<Record<TruncationRule, RuleSummary>>;
   readonly per_context: readonly {
@@ -351,6 +369,7 @@ export type SteeringReport = {
   readonly bootstrap: BootstrapParams;
   readonly token_count_basis: string;
   readonly truncation_rules: readonly TruncationRule[];
+  readonly adequacy_rule: string;
   readonly subjects: readonly SubjectReport[];
 };
 
@@ -386,7 +405,12 @@ export async function measureSteering(
   }
   const bare = new Map<string, readonly TokenLogprob[] | undefined>();
   for (const context of set.contexts) {
-    const response = await client.complete(distributionRequest(context.continuation, params));
+    const [first] = subjects;
+    const barePrompt =
+      first === undefined
+        ? context.question + context.continuation
+        : steeringPrompts(first, set, context, eFrames).bare;
+    const response = await client.complete(distributionRequest(barePrompt, params));
     bare.set(context.id, response.completion_probabilities?.[0]?.top_logprobs);
     onProgress(`bare ${context.id}`);
   }
@@ -408,20 +432,22 @@ export async function measureSteering(
       });
       onProgress(`${subject.key} ${context.id}`);
     }
+    const rules = {
+      "strict-union": summarise(
+        perContext.map((each) => each.results["strict-union"]),
+        params.bootstrap,
+      ),
+      "coarsened-lower-bound": summarise(
+        perContext.map((each) => each.results["coarsened-lower-bound"]),
+        params.bootstrap,
+      ),
+    };
     reports.push({
       key: subject.key,
       frame_hash: frameHash(subject.frame),
+      adequacy: adequacy(rules["coarsened-lower-bound"]),
       contexts: perContext.length,
-      rules: {
-        "strict-union": summarise(
-          perContext.map((each) => each.results["strict-union"]),
-          params.bootstrap,
-        ),
-        "coarsened-lower-bound": summarise(
-          perContext.map((each) => each.results["coarsened-lower-bound"]),
-          params.bootstrap,
-        ),
-      },
+      rules,
       per_context: perContext,
     });
   }
@@ -431,6 +457,7 @@ export async function measureSteering(
     bootstrap: params.bootstrap,
     token_count_basis: "tokens_evaluated of non-streaming /completion responses",
     truncation_rules: [...TRUNCATION_RULES],
+    adequacy_rule: ADEQUACY_RULE,
     subjects: reports,
   };
 }

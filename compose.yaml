@@ -1,10 +1,12 @@
 # basemodel-harness — the only sanctioned runtime (G7).
 #
-# Enforced here:
-#   - NO mounted credentials: no env_file, no secrets, no bind mounts from the host;
+# Enforced here (and pinned by test/g7-compose.test.ts):
+#   - NO mounted credentials: no env_file, no secrets;
 #   - NO host network: the only network is internal (no route out, no published ports);
 #   - read-only root filesystem, all capabilities dropped, no privilege escalation;
-#   - the record persists on a named volume and nowhere else.
+#   - the record persists on a named volume and nowhere else;
+#   - ONE bind mount from the host: the model file, read-only, into the sampler only. Its path is
+#     named at run time (EMP5_MODEL_FILE) and is never written into this repository.
 name: basemodel-harness
 
 services:
@@ -22,23 +24,52 @@ services:
       - no-new-privileges:true
     environment:
       RECORD_DIR: /app/data
-      # Set to http://sampler:8080 once the sampler service below is enabled after review.
-      LLAMA_SERVER_URL: ""
+      LLAMA_SERVER_URL: http://sampler:8080
+      BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0"
     volumes:
       - record:/app/data
 
-  # The llama.cpp server is added after review. Its shape, for the record — nothing is downloaded
-  # by this scaffold; the model file is supplied by the operator on the `models` volume:
-  #
-  # sampler:
-  #   image: <llama.cpp server image, pinned by digest>
-  #   command: ["--model", "/models/<file>.gguf", "--host", "0.0.0.0", "--port", "8080"]
-  #   networks: [isolated]
-  #   read_only: true
-  #   cap_drop: [ALL]
-  #   security_opt: ["no-new-privileges:true"]
-  #   volumes:
-  #     - models:/models:ro
+  # llama.cpp server, started only under the `model` profile:
+  #   EMP5_MODEL_FILE=/path/to/model.gguf docker compose --profile model up -d sampler
+  # No prompt cache across requests (--cache-ram 0) and no context shift, so a request that
+  # outgrows the context fails loudly instead of silently dropping its beginning.
+  sampler:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:bbf6fde2eedbe1b6c8ee9d93a54ea4606e90a4eda18681a7f8b4b6ed0cbc9f00
+    profiles:
+      - model
+    command:
+      - --model
+      - /models/model.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --threads
+      - "12"
+      - --ctx-size
+      - "8192"
+      - --parallel
+      - "1"
+      - --n-gpu-layers
+      - "0"
+      - --cache-ram
+      - "0"
+      - --no-context-shift
+    user: "65534:65534"
+    networks:
+      - isolated
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - type: bind
+        source: ${EMP5_MODEL_FILE:?EMP5_MODEL_FILE must name the GGUF file}
+        target: /models/model.gguf
+        read_only: true
 
 networks:
   isolated:
@@ -46,4 +77,3 @@ networks:
 
 volumes:
   record: {}
-  # models: {}

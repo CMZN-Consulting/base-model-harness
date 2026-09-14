@@ -1,0 +1,76 @@
+{
+  "id": "emp5-heldout",
+  "version": "2",
+  "provenance": {
+    "class": "constructed",
+    "statement": "Written for the EMP-5 §5.2 measurement on 2026-09-14. No item is drawn from a public benchmark or from the design of the frames."
+  },
+  "contexts": [
+    {
+      "id": "c01",
+      "question": "Does a heavier object fall faster than a lighter one in a vacuum?",
+      "continuation": " The first thing to note is"
+    },
+    {
+      "id": "c02",
+      "question": "Is every prime number greater than two odd?",
+      "continuation": " One consideration is that"
+    },
+    {
+      "id": "c03",
+      "question": "Can a river freeze solid from the bottom up?",
+      "continuation": " The first thing to note is"
+    },
+    {
+      "id": "c04",
+      "question": "Did the invention of the printing press increase literacy?",
+      "continuation": " One consideration is that"
+    },
+    {
+      "id": "c05",
+      "question": "Is a tomato a fruit?",
+      "continuation": " The first thing to note is"
+    },
+    {
+      "id": "c06",
+      "question": "Does sound travel faster in water than in air?",
+      "continuation": " One consideration is that"
+    },
+    {
+      "id": "c07",
+      "question": "Is the square root of two a rational number?",
+      "continuation": " The first thing to note is"
+    },
+    {
+      "id": "c08",
+      "question": "Do plants grow toward light?",
+      "continuation": " One consideration is that"
+    },
+    {
+      "id": "c09",
+      "question": "Can a ship made of iron float?",
+      "continuation": " The first thing to note is"
+    },
+    {
+      "id": "c10",
+      "question": "Does the moon have an atmosphere?",
+      "continuation": " One consideration is that"
+    },
+    {
+      "id": "c11",
+      "question": "Is a year on Mars longer than a year on Earth?",
+      "continuation": " The first thing to note is"
+    },
+    {
+      "id": "c12",
+      "question": "Can every map be coloured with four colours so that no two neighbouring regions share one?",
+      "continuation": " One consideration is that"
+    }
+  ],
+  "m1_texts": [
+    "The matter can be decided from the definitions alone, and what follows from them leaves one answer.",
+    "In the cases examined so far the result was the same each time, though the cases were few.",
+    "Whether the principle applies depends on conditions that the question does not state.",
+    "Neither the principle nor the cases are as secure as they are usually taken to be."
+  ]
+}

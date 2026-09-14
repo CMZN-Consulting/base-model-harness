@@ -1,0 +1,172 @@
+/**
+ * The EMP-6 register (I4): every reviewed model-facing text of EMP-6 with its version and sha256,
+ * and the private headers E1–E5 derive from the approved frames. The lane hash covers all of it
+ * together with the EMP-5 frames E1–E4 and S0 it reuses unchanged.
+ */
+import { canonicalize, sha256Hex } from "../../record/canonical.ts";
+import { derivePrivateHeader, headerHash, type PrivateHeader } from "../../runner/emp6-headers.ts";
+import { E_FRAMES, S0_CONTROL } from "../emp5/index.ts";
+import { frameHash } from "../emp5/frame.ts";
+import { E5_ABDUCTIVE } from "./e5-abductive.ts";
+import {
+  FACT_BROKE,
+  FACT_CLOSED,
+  FACT_HIDDEN_TEXT,
+  FACT_REWRITE_NOT_TAKEN_UP,
+  RESET_LINE,
+} from "./facts.ts";
+import { INTERFACE_HEADER_V1 } from "./interface.ts";
+import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "./markers.ts";
+import { M1_FIVE } from "./m1-five.ts";
+import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "./mm.ts";
+import { MODES, type Mode } from "./modes.ts";
+
+export { E5_ABDUCTIVE, INTERFACE_HEADER_V1, M1_FIVE, MODES, type Mode };
+
+/** The frame each mode's private header derives from: EMP-5's E1–E4 and EMP-6's E5. */
+export const MODE_FRAMES = [...E_FRAMES, E5_ABDUCTIVE] as const;
+
+export const ORIGINAL_HEADERS: Readonly<Record<Mode, PrivateHeader>> = Object.fromEntries(
+  MODES.map((mode, index) => [mode, derivePrivateHeader(mode, MODE_FRAMES[index] as never)]),
+) as Record<Mode, PrivateHeader>;
+
+export type Emp6RegisterLine = {
+  readonly id: string;
+  readonly version: string;
+  readonly hash: string;
+};
+
+const hashOf = (value: unknown): string => sha256Hex(canonicalize(value as never));
+
+export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
+  return [
+    { id: "IH", version: INTERFACE_HEADER_V1.version, hash: sha256Hex(INTERFACE_HEADER_V1.text) },
+    ...MODES.map((mode) => ({
+      id: `PH:${mode}`,
+      version: "1",
+      hash: headerHash(ORIGINAL_HEADERS[mode]),
+    })),
+    { id: "E5", version: E5_ABDUCTIVE.version, hash: hashOf(E5_ABDUCTIVE) },
+    {
+      id: "MARKERS",
+      version: "emp6-markers/1",
+      hash: hashOf({ HAND_OVER, RETURN_LINE, NONE_LINE, SPEAKERS }),
+    },
+    { id: "MM_DUMP", version: MM_DUMP.version, hash: hashOf(MM_DUMP) },
+    {
+      id: "MM_EDIT",
+      version: MM_EDIT.version,
+      hash: hashOf({ MM_EDIT, SLOT_MARKER, END_OF_PAGE_STOP }),
+    },
+    {
+      id: "FACTS",
+      version: "emp6-facts/1",
+      hash: hashOf({
+        FACT_CLOSED,
+        FACT_BROKE,
+        FACT_REWRITE_NOT_TAKEN_UP,
+        FACT_HIDDEN_TEXT,
+        RESET_LINE,
+      }),
+    },
+    { id: "M1_FIVE", version: M1_FIVE.version, hash: frameHash(M1_FIVE) },
+    ...[...E_FRAMES, S0_CONTROL].map((frame) => ({
+      id: `EMP5:${frame.id}`,
+      version: frame.version,
+      hash: frameHash(frame),
+    })),
+  ];
+}
+
+/** Disclosed, as reviewed. */
+export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
+  {
+    id: "IH",
+    version: "emp6-ih/1",
+    hash: "9114da83fad8a9a3433725d98c9b6ba7cd4869fa9393781319e0c73f51cf9375",
+  },
+  {
+    id: "PH:rationalist",
+    version: "1",
+    hash: "b5d27b98d72b1a5b07549980d8dcf267dff9e0e88962e809068e945f18b2c290",
+  },
+  {
+    id: "PH:empiricist",
+    version: "1",
+    hash: "ffc27430d38ce5b62fc72524a1699f42a8ea3e4047660f10c21d6e7ee4d7be97",
+  },
+  {
+    id: "PH:critical",
+    version: "1",
+    hash: "7f2b92a350a980ef0f3be6ae4849732ced75532f1faf5447b2dff35945bf4481",
+  },
+  {
+    id: "PH:skeptical",
+    version: "1",
+    hash: "fcf984881845ad16baa2ac0eebb044c1a700c8b27892fcca51dd61b597ac7536",
+  },
+  {
+    id: "PH:abductive",
+    version: "1",
+    hash: "5768e01ac36d086f2e89c27ebc1b840564c226b60aa7c5686556a652631893d0",
+  },
+  {
+    id: "E5",
+    version: "emp6-e5/1",
+    hash: "880355eda17469e4a10081ff4db71c9446bf6e04ba4710774af7084c7863e892",
+  },
+  {
+    id: "MARKERS",
+    version: "emp6-markers/1",
+    hash: "f85f0edf3f391c23525bcaab873b5fca393e55ff3c9b31c74452fbfc397e33ec",
+  },
+  {
+    id: "MM_DUMP",
+    version: "emp6-mm-dump/1",
+    hash: "1459f9e269dfade175bdc71d01364389e2a83a645fde749c2c2ded7583d67be2",
+  },
+  {
+    id: "MM_EDIT",
+    version: "emp6-mm-edit/1",
+    hash: "26f39ee1142cba640bd43c1e39063b8a80c297c371f0ef65b3b72cf3a75d977e",
+  },
+  {
+    id: "FACTS",
+    version: "emp6-facts/1",
+    hash: "826340a171a2fc401070a70220d3716b9b3a5fd5f860901441c06e9c82785d4f",
+  },
+  {
+    id: "M1_FIVE",
+    version: "emp6-m1-five/1",
+    hash: "72836c592df029fd5c52a9ad08961dd20f0704f5863bef595b2aef0a7f2c4772",
+  },
+  {
+    id: "EMP5:E1",
+    version: "emp5-e1/1",
+    hash: "670a36bd892bc41580185fa6357ec9e6c653c61e433e532868398f2f2d211924",
+  },
+  {
+    id: "EMP5:E2",
+    version: "emp5-e2/1",
+    hash: "1cc04c807ff20b8ee6cea2c0b3e92b52a72b457581908d82ff989ebd4747f69d",
+  },
+  {
+    id: "EMP5:E3",
+    version: "emp5-e3/1",
+    hash: "efc3c0e165a8970b366b8ab4778b9b55e63707ff72d5949cdff8535084c2893e",
+  },
+  {
+    id: "EMP5:E4",
+    version: "emp5-e4/1",
+    hash: "4f2f544f099d9ffbe67ddb5a8e8762e33d6c24b2e8552e5bbab4a8e163468923",
+  },
+  {
+    id: "EMP5:S0",
+    version: "emp5-s0/1",
+    hash: "105ca3109d1af65fae1a352001fcc5e45554d040d739959c2e6840c63d24af23",
+  },
+];
+
+export function emp6LaneHash(register: readonly Emp6RegisterLine[] = emp6RegisterOf()): string {
+  return sha256Hex(canonicalize(register as never));
+}

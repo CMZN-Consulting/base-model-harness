@@ -13,14 +13,13 @@
  */
 import { canonicalize, sha256Hex } from "../record/canonical.ts";
 import type { Entry, EntryDraft } from "../record/entry.ts";
-import type { AnswerFrame } from "../scaffolds/emp5/frame.ts";
 import { wallHit } from "../scaffolds/wall.ts";
 import { bodyFields, CLASS_DERIVED_OVER_SELF } from "./emp5-record.ts";
 import { EMP6, type Emp6Writer } from "./emp6-record.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
-export const MODES = ["rationalist", "empiricist", "critical", "skeptical", "abductive"] as const;
-export type Mode = (typeof MODES)[number];
+import { MODES, type Mode } from "../scaffolds/emp6/modes.ts";
+export { MODES, type Mode };
 
 /** A private header: the text before the content, the cue after it, and the pass's interlocutor tag. */
 export type PrivateHeader = {
@@ -69,7 +68,15 @@ export function headerHash(header: PrivateHeader): string {
 }
 
 /** Split an approved EMP-5-shaped frame at its question slot: head, then content, then cue + self tag. */
-export function derivePrivateHeader(mode: Mode, frame: AnswerFrame): PrivateHeader {
+export function derivePrivateHeader(
+  mode: Mode,
+  frame: {
+    readonly id: string;
+    readonly preamble: string;
+    readonly selfTag: string;
+    readonly interlocutorTag: string;
+  },
+): PrivateHeader {
   const parts = frame.preamble.split(SLOT);
   if (parts.length !== 2) {
     throw new TypeError(`frame ${frame.id} must carry exactly one question slot to split`);

@@ -32,6 +32,24 @@ export function assertEmp6Draft(draft: EntryDraft): void {
   for (const key of ["ledger", "lane"]) {
     if (fields[key] !== undefined && fields[key] !== LANE) refuse("X6", `${key} is not EXPERIMENT`);
   }
+  if (draft.kind === "turn") {
+    const cls = fields["class"];
+    const ok =
+      (cls === "SELF: normal-mode" &&
+        (draft.provenance === "SELF" || draft.provenance === "DERIVED")) ||
+      ((cls === "SELF: scaffold-framed" || cls === "SELF: imagined") &&
+        draft.provenance === "SELF");
+    if (!ok) refuse("X4", `EMP-6 writes no ${draft.provenance} turn of class ${String(cls)}`);
+  }
+  if (
+    draft.kind === "stop" &&
+    (draft.provenance !== "SELF" || !["sleep", "cap"].includes(String(fields["class"])))
+  ) {
+    refuse("X4", "EMP-6 writes only SELF sleep and cap stops");
+  }
+  if (draft.kind === "consolidation" && draft.provenance !== "DERIVED") {
+    refuse("X4", "an MM consolidation is DERIVED");
+  }
   if (draft.kind === "experiment") {
     const allowed = EXPERIMENT_TYPES[String(fields["type"])];
     if (allowed === undefined || !allowed.includes(draft.provenance)) {

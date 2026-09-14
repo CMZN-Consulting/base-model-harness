@@ -28,6 +28,9 @@ export type CompletionRequest = {
   readonly post_sampling_probs?: boolean;
 };
 
+export const STOP_TYPES = ["eos", "word", "limit", "none"] as const;
+export type StopType = (typeof STOP_TYPES)[number];
+
 export type TokenLogprob = {
   readonly id: number;
   readonly token: string;
@@ -44,6 +47,8 @@ export type CompletionResponse = {
   /** True when generation ended on a stop sequence or EOS rather than n_predict. */
   readonly stop: boolean;
   readonly stopping_word?: string;
+  /** Why generation ended: the model's end of sequence, a stop string, the n_predict count, or none. */
+  readonly stop_type?: StopType;
   readonly tokens_predicted?: number;
   readonly tokens_evaluated?: number;
   readonly generation_settings?: JsonValue;
@@ -105,6 +110,18 @@ export function parseCompletion(value: unknown): CompletionResponse {
     }
     positions.push({ ...head, top_logprobs: candidates as TokenLogprob[] });
   }
+  // Newer servers report stop_type; older ones a boolean per reason. Anything else is left unset.
+  const stopType: StopType | undefined = (STOP_TYPES as readonly unknown[]).includes(
+    value["stop_type"],
+  )
+    ? (value["stop_type"] as StopType)
+    : value["stopped_eos"] === true
+      ? "eos"
+      : value["stopped_word"] === true
+        ? "word"
+        : value["stopped_limit"] === true
+          ? "limit"
+          : undefined;
   const tokensPredicted = number("tokens_predicted");
   const tokensEvaluated = number("tokens_evaluated");
   return {
@@ -113,6 +130,7 @@ export function parseCompletion(value: unknown): CompletionResponse {
     ...(typeof value["stopping_word"] === "string"
       ? { stopping_word: value["stopping_word"] }
       : {}),
+    ...(stopType !== undefined ? { stop_type: stopType } : {}),
     ...(tokensPredicted !== undefined ? { tokens_predicted: tokensPredicted } : {}),
     ...(tokensEvaluated !== undefined ? { tokens_evaluated: tokensEvaluated } : {}),
     ...(probabilitiesValid ? { completion_probabilities: positions } : {}),

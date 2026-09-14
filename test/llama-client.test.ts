@@ -55,6 +55,21 @@ describe("llama.cpp client transport (no server: fetch is injected)", () => {
     expect(response.completion_probabilities?.[0]?.top_logprobs.map((c) => c.id)).toEqual([7, 9]);
   });
 
+  test("the stop reason is read from stop_type, or from an older server's per-reason flags, and never guessed", () => {
+    expect(parseCompletion({ content: "", stop: true, stop_type: "eos" }).stop_type).toBe("eos");
+    expect(
+      parseCompletion({ content: "", stop: true, stop_type: "word", stopping_word: "x" }).stop_type,
+    ).toBe("word");
+    expect(parseCompletion({ content: "", stop: true, stopped_limit: true }).stop_type).toBe(
+      "limit",
+    );
+    expect(parseCompletion({ content: "", stop: true, stopped_eos: true }).stop_type).toBe("eos");
+    expect(parseCompletion({ content: "", stop: true }).stop_type).toBeUndefined();
+    expect(
+      parseCompletion({ content: "", stop: true, stop_type: "sleepy" }).stop_type,
+    ).toBeUndefined();
+  });
+
   test("a streaming request is refused before anything is sent", async () => {
     const { fetcher, calls } = fakeFetch(() => json({}));
     const client = new HttpLlamaClient("http://sampler:8080", fetcher);

@@ -39,6 +39,7 @@ Two further suites test Promise lines directly: `test/sanitize.test.ts` (Promise
 | `src/stop/stop-record.ts`                                                            | the I6 stop entry body; ±N context hashes stub                                                                                                    | types + stub                                          |
 | `src/memory/cache.ts`                                                                | weekly burn-in window                                                                                                                             | interface                                             |
 | `src/memory/hippocampus.ts`                                                          | index over the record; recall-pattern interception                                                                                                | interface                                             |
+| `src/memory/recall-policy.ts`                                                        | the recall policy of §6's decisions 18–19: tokenizer, BM25 parameters, top-k, the `{version, hash}` a `recall` entry carries                      | types                                                 |
 | `src/memory/consolidation.ts`                                                        | Model-authored rollover                                                                                                                           | interface                                             |
 | `src/night/stamp.ts`                                                                 | HMAC-SHA256 stamp create/verify                                                                                                                   | implemented                                           |
 | `src/night/queue.ts`                                                                 | night queue                                                                                                                                       | interface + stub                                      |
@@ -66,7 +67,7 @@ After review, in this order; each step is gated by the tests of the step before 
 2. `reader/sanitize` — done in the scaffold; `reader/relay` next (provenance and own-human marking, Promise lines 2 and 4).
 3. `stop` — stateful gate (I5), stop entry with ±N context hashes (I6), guard wiring to a hold (I10).
 4. `sampler` — `renderPrompt`, `truncateImaginedTail` and the archived `SELF: imagined` entry (I11), then the HTTP client against a llama.cpp server on the isolated network.
-5. `memory` — burn-in cache, hippocampus index, consolidation entries (I3 stays enforced by the chain).
+5. `memory` — burn-in cache, hippocampus index, consolidation entries (I3 stays enforced by the chain). Within it `memory/hippocampus` comes after `record` and before `night`; its index is derived from the NDJSON, rebuildable, never authoritative (§6, decisions 18–19).
 6. `night` — queue over the stamp; the outside-model adapter with credentials held by the host.
 7. `deaddrop` — validator and exporter (I9: well-formedness only, never fitness).
 8. `anchor` — the transaction path lives outside this repository; here only the metadata object.
@@ -90,6 +91,11 @@ To be confirmed or overturned at review; each is local to one file.
 - **Guard windows** (`stop/guard.ts`): `(now − W, now]` and `(now − 2W, now − W]`, half-open; thresholds are strict (`>`).
 - **Dead drop** read as the outward channel for both validated proposals and the portable individual.
 - **Metadata label** for the Cardano anchor is a parameter; none is chosen here.
+
+Ratified by the Director on 2026-09-17, recorded verbatim from the handoff delta of that date (its decisions 18 and 19). These two are not scaffold decisions awaiting review; their types are in `src/memory/recall-policy.ts` and nothing implements them yet.
+
+- **Hippocampus is lexical only** (17 Sep; Director: "We can't do anything but 1, weights need stability"). BM25 / inverted index over the record. No embedding model; not the Model's own hidden states. Recall is a pure function of (record, query, policy). The index is derived from the NDJSON, rebuildable, never authoritative. The burn-in cache is a separate object.
+- **Recall entries carry `body.policy = {version, hash}`** (17 Sep). Deterministic versioned tokenizer; fixed BM25 parameters in the policy; top-k; ties broken by `seq` ascending.
 
 ## §7 Commands
 

@@ -47,7 +47,7 @@ import {
   recallQuery,
   renderSitting,
 } from "./emp6-stores.ts";
-import { landMetacognitionShelf, type ShelfChunk } from "./kaya-shelf.ts";
+import { landMetacognitionShelf, landSharedShelf, type ShelfChunk } from "./kaya-shelf.ts";
 import {
   completedHandOver,
   REACH_BLOCK_GRAMMAR,
@@ -132,6 +132,8 @@ export type SittingDeps = {
   readonly model?: Readonly<Record<string, string | number>>;
   /** The shelf's chunks to land when the record has none; undefined reads the corpus file. */
   readonly shelf?: readonly ShelfChunk[];
+  /** The shared shelf's pages, given in tests; the sitting reads SHARED_SHELF_DIR when absent. */
+  readonly sharedShelf?: readonly ShelfChunk[];
 };
 
 export type SittingOptions = {
@@ -212,6 +214,7 @@ export async function runSitting(
   const writer = new Emp6Writer(store, signer, deps.laneHash);
   await ensureRecord(writer, options.interfaceWrittenBy);
   await landMetacognitionShelf(store, signer, deps.shelf);
+  await landSharedShelf(store, signer, deps.sharedShelf);   // the shared shelf: what the record does not hold yet lands, by hash
 
   const letter = fill(ROOM_LETTER_V4.text, { typist: options.typist });
   const nKeep = (await sampler.tokenize(letter)).length;

@@ -12,16 +12,27 @@ import { bodyFields } from "./emp5-record.ts";
 const ROOT = join(import.meta.dir, "../..");
 export const SHELF_CORPUS_PATH = join(ROOT, "data/kaya/shelf-metacognition.jsonl");
 
-export type ShelfChunk = { readonly title: string; readonly text: string };
+export type ShelfChunk = {
+  readonly title: string;
+  readonly text: string;
+  /** Whose it is and from when, in words: stands above the passage on the page and in recall. */
+  readonly source?: string;
+};
 
 export function parseShelfJsonl(raw: string): readonly ShelfChunk[] {
   const chunks: ShelfChunk[] = [];
   for (const line of raw.split("\n")) {
     if (line.trim().length === 0) continue;
-    const row = JSON.parse(line) as { title?: unknown; text?: unknown };
+    const row = JSON.parse(line) as { title?: unknown; text?: unknown; source?: unknown };
     if (typeof row.title !== "string" || typeof row.text !== "string") continue;
     if (row.title.trim().length === 0 || row.text.trim().length === 0) continue;
-    chunks.push({ title: row.title, text: row.text });
+    chunks.push({
+      title: row.title,
+      text: row.text,
+      ...(typeof row.source === "string" && row.source.trim().length > 0
+        ? { source: row.source.trim() }
+        : {}),
+    });
   }
   return chunks;
 }
@@ -49,7 +60,11 @@ export async function landMetacognitionShelf(
         derived_from: [sha256Hex(chunk.text)],
         author: "director",
         kind: "turn",
-        body: { type: "SHELF", text: chunk.text },
+        body: {
+          type: "SHELF",
+          text: chunk.text,
+          ...(chunk.source !== undefined ? { source: chunk.source } : {}),
+        },
       },
       signer,
     );

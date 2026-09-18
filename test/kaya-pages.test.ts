@@ -121,6 +121,8 @@ describe("pages of the room — the 2026-09-15 nights read as they are, later si
         model: { url: "fixture" },
         chat: "none",
         started_at: "2026-09-18T10:00:00.000Z",
+        opening: { mirror: [] },
+        bound: { bytes: 4096 },
       };
       const meta = { pieces: 1, prompt_sha256: "c".repeat(64) };
       for (const [n, text] of [

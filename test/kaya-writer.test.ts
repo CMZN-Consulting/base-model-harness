@@ -27,6 +27,8 @@ const CONFIG: SittingConfig = {
   model: { url: "http://127.0.0.1:8084", file: "fixture" },
   chat: "none",
   started_at: "2026-09-18T10:00:00.000Z",
+  opening: { mirror: [] },
+  bound: { bytes: 4096 },
 };
 
 async function withSitting(
@@ -164,11 +166,13 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
               header_hash: "d".repeat(64),
               kept: "the pot boiled sooner.",
               ended: "eos",
-              nested: false,
+              hop: 0,
+              subject_sha256: "f".repeat(64),
               prompt_sha256: "e".repeat(64),
-              interface_version: "emp6-ih/3",
+              interface_version: "emp6-ih/4",
             },
           ],
+          mindful: [],
           unknown: [],
         },
         part.hash,

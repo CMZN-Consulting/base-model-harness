@@ -43,6 +43,7 @@ import {
   FACT_CLOSED,
   FACT_HIDDEN_TEXT,
   FACT_REWRITE_NOT_TAKEN_UP,
+  FACT_REWRITTEN,
   RESET_LINE,
 } from "../src/scaffolds/emp6/facts.ts";
 import { INTERFACE_HEADER_V1, MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
@@ -336,6 +337,8 @@ describe("EMP-6 week — the rolling burn-in (§L.2.4)", () => {
       ]);
       expect(week[1]?.lines).toEqual([
         FACT_BROKE,
+        // An accepted rewrite reaches the week as its fact line (2026-09-18); never as its text.
+        fill(FACT_REWRITTEN, { mode: "skeptical" }),
         fill(RESET_LINE, { mode: "skeptical", n: "1" }),
         FACT_HIDDEN_TEXT,
         "An answer came back from the night.",
@@ -355,7 +358,7 @@ describe("EMP-6 week — the rolling burn-in (§L.2.4)", () => {
     });
   });
 
-  test("the burn-in holds no derived-over-self entry, however much MM wrote", async () => {
+  test("the burn-in holds no derived-over-self text, however much MM wrote: only the fact line of each accepted rewrite", async () => {
     await withDatedRecord(async ({ store, writer, at }) => {
       at("2026-09-04T10:00:00.000Z");
       for (const mode of MODES) {
@@ -368,8 +371,14 @@ describe("EMP-6 week — the rolling burn-in (§L.2.4)", () => {
           bound: "none",
         });
       }
-      expect(weekEvents(store.entries(), "2026-09-06")).toEqual([]);
-      expect(renderOpening(IH, store.entries(), "2026-09-06")).toBe(IH + TODAY_HEADING);
+      // The week carries each accepted rewrite as its fact line (2026-09-18) and never its text.
+      const week = weekEvents(store.entries(), "2026-09-06");
+      expect(week.map((day) => day.lines)).toEqual([
+        MODES.map((mode) => fill(FACT_REWRITTEN, { mode })),
+      ]);
+      const opening = renderOpening(IH, store.entries(), "2026-09-06");
+      expect(opening).not.toContain("MM rewrote");
+      expect(opening).toContain(fill(FACT_REWRITTEN, { mode: "critical" }));
     });
   });
 

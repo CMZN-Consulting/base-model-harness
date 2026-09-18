@@ -30,6 +30,8 @@ export const EXPERIMENT_TYPES: Readonly<Record<string, readonly string[]>> = {
   FRAME_TEST: ["SELF"],
   /** An annotation of earlier entries, by addition only: DERIVED from what it annotates (2026-09-18). */
   ANNOTATION: ["DERIVED"],
+  /** The harness's answer under a tool line on the page (work:, recreation:); DERIVED from the RUN. */
+  TOOL_RETURN: ["DERIVED"],
 };
 
 export function assertEmp6Draft(draft: EntryDraft): void {

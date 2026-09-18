@@ -14,9 +14,15 @@ import {
   FACT_HIDDEN_TEXT,
   FACT_REPETITION,
   FACT_REWRITE_NOT_TAKEN_UP,
+  FACT_REWRITTEN,
   RESET_LINE,
 } from "./facts.ts";
-import { INTERFACE_HEADER_V1, INTERFACE_HEADER_V2, INTERFACE_HEADER_V3 } from "./interface.ts";
+import {
+  INTERFACE_HEADER_V1,
+  INTERFACE_HEADER_V2,
+  INTERFACE_HEADER_V3,
+  INTERFACE_HEADER_V4,
+} from "./interface.ts";
 import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "./markers.ts";
 import { M1_FIVE } from "./m1-five.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "./mm.ts";
@@ -38,22 +44,43 @@ import {
   MIRROR_PAGE,
   ROOM_LETTER,
   ROOM_LETTER_V3,
+  ROOM_LETTER_V4,
   SHELF_EMPTY,
   SHELF_END,
   SHELF_HEADING,
   VOICE_MARK,
   VOICE_MARK_OPEN,
 } from "./room.ts";
+import {
+  ATTRIBUTION_FLOOR,
+  ATTRIBUTION_LETTER,
+  ATTRIBUTION_OWN,
+  ATTRIBUTION_SHELF,
+  ATTRIBUTION_TYPED,
+  ATTRIBUTION_UNKNOWN,
+  ATTRIBUTION_WAY,
+  TOOL_END,
+  TOOL_RECALL,
+  TOOL_REACH,
+  TOOL_RECREATION,
+  TOOL_UNANSWERED,
+  TOOL_WORK,
+  MINDFUL_NEEDS_PAGE,
+  REACH_HOPS,
+  WAY_MINDFUL,
+} from "./tools.ts";
 
 export {
   E5_ABDUCTIVE,
   INTERFACE_HEADER_V1,
   INTERFACE_HEADER_V2,
   INTERFACE_HEADER_V3,
+  INTERFACE_HEADER_V4,
   M1_FIVE,
   MODES,
   ROOM_LETTER,
   ROOM_LETTER_V3,
+  ROOM_LETTER_V4,
   type Mode,
 };
 
@@ -84,6 +111,11 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
       id: "IH:v3",
       version: INTERFACE_HEADER_V3.version,
       hash: sha256Hex(INTERFACE_HEADER_V3.text),
+    },
+    {
+      id: "IH:v4",
+      version: INTERFACE_HEADER_V4.version,
+      hash: sha256Hex(INTERFACE_HEADER_V4.text),
     },
     ...MODES.map((mode) => ({
       id: `PH:${mode}`,
@@ -123,6 +155,19 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
         FACT_HIDDEN_TEXT,
         RESET_LINE,
         FACT_REPETITION,
+      }),
+    },
+    {
+      id: "FACTS:v3",
+      version: "emp6-facts/3",
+      hash: hashOf({
+        FACT_CLOSED,
+        FACT_BROKE,
+        FACT_REWRITE_NOT_TAKEN_UP,
+        FACT_HIDDEN_TEXT,
+        RESET_LINE,
+        FACT_REPETITION,
+        FACT_REWRITTEN,
       }),
     },
     { id: "M1_FIVE", version: M1_FIVE.version, hash: frameHash(M1_FIVE) },
@@ -183,6 +228,50 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
         VOICE_MARK_OPEN,
       }),
     },
+    {
+      id: "ROOM:v4",
+      version: ROOM_LETTER_V4.version,
+      hash: hashOf({
+        ROOM_LETTER_V4,
+        MIRROR_HEADING,
+        MIRROR_END,
+        MIRROR_EMPTY,
+        MIRROR_PAGE,
+        SHELF_HEADING,
+        SHELF_END,
+        SHELF_EMPTY,
+        INDEX_HEADING,
+        INDEX_END,
+        INDEX_EMPTY,
+        INDEX_YEAR,
+        INDEX_MONTH,
+        INDEX_LINE,
+        VOICE_MARK,
+        VOICE_MARK_OPEN,
+      }),
+    },
+    {
+      id: "TOOLS",
+      version: "emp6-tools/1",
+      hash: hashOf({
+        TOOL_END,
+        TOOL_WORK,
+        TOOL_RECREATION,
+        TOOL_REACH,
+        TOOL_RECALL,
+        TOOL_UNANSWERED,
+        ATTRIBUTION_OWN,
+        ATTRIBUTION_TYPED,
+        ATTRIBUTION_LETTER,
+        ATTRIBUTION_SHELF,
+        ATTRIBUTION_WAY,
+        ATTRIBUTION_FLOOR,
+        ATTRIBUTION_UNKNOWN,
+        WAY_MINDFUL,
+        MINDFUL_NEEDS_PAGE,
+        REACH_HOPS,
+      }),
+    },
     ...[...E_FRAMES, S0_CONTROL].map((frame) => ({
       id: `EMP5:${frame.id}`,
       version: frame.version,
@@ -207,6 +296,11 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
     id: "IH:v3",
     version: "emp6-ih/3",
     hash: "6238ae3ab39126eddee45f738f7aa7658e7b91cb5bc0aeecdbbc465e7ee13274",
+  },
+  {
+    id: "IH:v4",
+    version: "emp6-ih/4",
+    hash: "545c765064161ee3c8f99a4cd9f9ea3274d9585aa75272f56d925bfb72810801",
   },
   {
     id: "PH:rationalist",
@@ -264,6 +358,11 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
     hash: "26445ba9f58ee8ec6bab4931b4986151776e668b38834dadbeda5ed141265472",
   },
   {
+    id: "FACTS:v3",
+    version: "emp6-facts/3",
+    hash: "591b1eae2fd8cf2f7d692643c6d92acaf6cb485aa62704303d50350958a99ce5",
+  },
+  {
     id: "M1_FIVE",
     version: "emp6-m1-five/1",
     hash: "72836c592df029fd5c52a9ad08961dd20f0704f5863bef595b2aef0a7f2c4772",
@@ -312,6 +411,16 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
     id: "ROOM:v3",
     version: "emp6-room/3",
     hash: "303ec2ec7de2512ff01adc098ef5964aef0b6ec691d1503c99d2ff6366fe4552",
+  },
+  {
+    id: "ROOM:v4",
+    version: "emp6-room/4",
+    hash: "1199a58fa2468e35034a3ce3cd1b30b3de3d37ce6097f83693086218a06f73a7",
+  },
+  {
+    id: "TOOLS",
+    version: "emp6-tools/1",
+    hash: "0e02fd2ab069cd39a8140c7e14cb47d855c644700066a6d962c73f0091c772b8",
   },
   {
     id: "EMP5:E1",

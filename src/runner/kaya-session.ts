@@ -21,10 +21,11 @@ import type { Entry, Hash } from "../record/entry.ts";
 import { RecordStore } from "../record/store.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { emp6LaneHash, ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
-import { INTERFACE_HEADER_V3 } from "../scaffolds/emp6/interface.ts";
+import { INTERFACE_HEADER_V4 } from "../scaffolds/emp6/interface.ts";
 import { HAND_OVER } from "../scaffolds/emp6/markers.ts";
 import { MODES } from "../scaffolds/emp6/modes.ts";
-import { ROOM_LETTER_V3, VOICE_MARK_OPEN } from "../scaffolds/emp6/room.ts";
+import { ROOM_LETTER_V4, VOICE_MARK_OPEN } from "../scaffolds/emp6/room.ts";
+import { TOOL_END, TOOL_RECREATION, TOOL_UNANSWERED, TOOL_WORK } from "../scaffolds/emp6/tools.ts";
 import type {
   CompletionRequest,
   CompletionResponse,
@@ -41,7 +42,7 @@ import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import {
   curateMirror,
   namedRecall,
-  pickShelfPassage,
+  pickShelfEntry,
   recallPool,
   recallQuery,
   renderSitting,
@@ -66,7 +67,28 @@ import { Emp5Refusal } from "./refusal.ts";
 
 export const END_OF_TODAY = "End of today.";
 /** The writer's turn ends where it would start another's voice (I11) or its own day's end. */
-export const BURST_STOPS: readonly string[] = [`\n${END_OF_TODAY}`, `\n${VOICE_MARK_OPEN}`];
+export const BURST_STOPS: readonly string[] = [
+  `\n${END_OF_TODAY}`,
+  `\n${VOICE_MARK_OPEN}`,
+  `\n${TOOL_END}`,
+];
+/** R6: the size a rewritten page of method may not exceed, stated for every sitting. */
+export const HEADER_BOUND_BYTES = 4096;
+
+/** The last complete work:/recreation: line in a growing text, if any. */
+export function completedToolLine(
+  text: string,
+): { readonly tool: string; readonly line: string } | undefined {
+  const lines = text.split("\n");
+  if (lines.length < 2) return undefined;
+  for (let i = lines.length - 2; i >= 0; i -= 1) {
+    const line = (lines[i] as string).trim();
+    for (const tool of [TOOL_WORK, TOOL_RECREATION]) {
+      if (line.toLowerCase().startsWith(tool)) return { tool, line };
+    }
+  }
+  return undefined;
+}
 
 export const DEFAULT_SAMPLER = { temperature: 0.8, top_k: 40, top_p: 0.95 } as const;
 
@@ -139,7 +161,7 @@ const dim = (text: string) => `\x1b[2m${text}\x1b[0m`;
 const gold = (text: string) => `\x1b[1;33m${text}\x1b[0m`;
 const cyan = (text: string) => `\x1b[36m${text}\x1b[0m`;
 
-type Ended = "eos" | "yield" | "recall" | "reach" | "waste" | "imagined" | "mercy";
+type Ended = "eos" | "yield" | "recall" | "reach" | "waste" | "imagined" | "mercy" | "tool";
 
 /** The record carries IH v3 and the original private headers before any sitting opens. */
 async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void> {
@@ -148,12 +170,12 @@ async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void
     const body = bodyFields(entry.body);
     return body?.["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION";
   });
-  const wanted = sha256Hex(INTERFACE_HEADER_V3.text);
+  const wanted = sha256Hex(INTERFACE_HEADER_V4.text);
   if (latest === undefined || bodyFields(latest.body)?.["hash"] !== wanted) {
     const written = await writeInterfaceHeader(writer, {
       author: "director",
-      text: INTERFACE_HEADER_V3.text,
-      version: INTERFACE_HEADER_V3.version,
+      text: INTERFACE_HEADER_V4.text,
+      version: INTERFACE_HEADER_V4.version,
       written_by: writtenBy,
     });
     if (written.status !== "accepted") {
@@ -191,7 +213,7 @@ export async function runSitting(
   await ensureRecord(writer, options.interfaceWrittenBy);
   await landMetacognitionShelf(store, signer, deps.shelf);
 
-  const letter = fill(ROOM_LETTER_V3.text, { typist: options.typist });
+  const letter = fill(ROOM_LETTER_V4.text, { typist: options.typist });
   const nKeep = (await sampler.tokenize(letter)).length;
   const letterHash = sha256Hex(letter);
   const meta = await deps.meta.read();
@@ -206,6 +228,24 @@ export async function runSitting(
     out(dim(`[restored the room: ${String(restored["n_restored"] ?? "?")} tokens of cache]\n`));
   }
 
+  const today = deps.now().toISOString().slice(0, 10);
+  const openingOf = (): {
+    readonly text: string;
+    readonly shelf: string | undefined;
+    readonly mirror: readonly string[];
+  } => {
+    const entries = store.entries();
+    const query = lastPageText(entries);
+    const mirror = curateMirror(entries, query, 3);
+    const shelf = pickShelfEntry(entries, query);
+    return {
+      text: renderSitting(letter, entries, today, mirror, shelf),
+      shelf: shelf?.entry.hash,
+      mirror: mirror.map((frag) => frag.hash).filter((h): h is string => typeof h === "string"),
+    };
+  };
+  const first = openingOf();
+  let opening = first.text;
   const ordinal = nextSittingNumber(store.entries());
   const sitting = new SittingWriter(store, signer, writer, ordinal, options.typist);
   const modelProps: Record<string, string | number> = {};
@@ -218,13 +258,13 @@ export async function runSitting(
     sampler: { ...options.sampler },
     n_keep: nKeep,
     room: {
-      version: ROOM_LETTER_V3.version,
-      template_sha256: sha256Hex(ROOM_LETTER_V3.text),
+      version: ROOM_LETTER_V4.version,
+      template_sha256: sha256Hex(ROOM_LETTER_V4.text),
       filled_sha256: letterHash,
     },
     interface: {
-      version: INTERFACE_HEADER_V3.version,
-      sha256: sha256Hex(INTERFACE_HEADER_V3.text),
+      version: INTERFACE_HEADER_V4.version,
+      sha256: sha256Hex(INTERFACE_HEADER_V4.text),
     },
     model: { ...modelProps, ...(deps.model ?? {}) },
     chat:
@@ -232,23 +272,12 @@ export async function runSitting(
         ? "none"
         : { target: deps.chat.target, port: new URL(deps.chat.url).port },
     started_at: deps.now().toISOString(),
+    opening: { ...(first.shelf !== undefined ? { shelf: first.shelf } : {}), mirror: first.mirror },
+    bound: { bytes: HEADER_BOUND_BYTES },
   };
   const run = await sitting.open(config);
   out(dim(`[${sitting.runId} opened: RUN ${run.hash.slice(0, 16)}]\n`));
 
-  const today = deps.now().toISOString().slice(0, 10);
-  const pageOf = (): string => {
-    const entries = store.entries();
-    const query = lastPageText(entries);
-    return renderSitting(
-      letter,
-      entries,
-      today,
-      curateMirror(entries, query, 3),
-      pickShelfPassage(entries, query),
-    );
-  };
-  let opening = pageOf();
   out(dim(opening));
   out(
     dim(
@@ -271,7 +300,7 @@ export async function runSitting(
       const title = sitting.letterTitle(landed.letter);
       out(dim(`[${title.trimEnd()}]\n`));
     }
-    if (batch.length > 0) opening = pageOf();
+    if (batch.length > 0) opening = openingOf().text;
   };
 
   const applyRecall = async (line: string): Promise<void> => {
@@ -286,10 +315,30 @@ export async function runSitting(
 
   const applyReach = async (before: string, reachedBy: Hash | "typed"): Promise<void> => {
     await sampler.slot("save", options.liveBin);
-    const outcome = await speakReachedWaysDetailed(sampler, store.entries(), before, options.ctx);
+    const outcome = await speakReachedWaysDetailed(
+      {
+        client: sampler,
+        entries: () => store.entries(),
+        writer,
+        bound: { bytes: HEADER_BOUND_BYTES },
+        dayHashes: () =>
+          sitting.manifest
+            .map((segment) => segment.entry)
+            .filter((h): h is string => typeof h === "string"),
+        ctx: options.ctx,
+        sampler: options.sampler,
+      },
+      before,
+    );
     await sampler.slot("restore", options.liveBin);
     await sitting.reach(outcome, reachedBy);
     out(dim(outcome.joined));
+  };
+
+  const applyTool = async (tool: string, line: string): Promise<void> => {
+    const text = `${fill(TOOL_UNANSWERED, { tool })}\n`;
+    await sitting.toolReturn(tool, line, text);
+    out(dim(text));
   };
 
   const merciful = (): boolean => deps.mercy.aborted;
@@ -358,12 +407,19 @@ export async function runSitting(
           ended = "reach";
           break;
         }
+        const toolLine = grammar === undefined ? completedToolLine(soFar) : undefined;
+        if (toolLine !== undefined && burst.includes(toolLine.line)) {
+          controller.abort();
+          ended = "tool";
+          break;
+        }
         if (piece.stop) {
           stopType = piece.stop_type;
           stoppingWord = piece.stopping_word;
           const word = piece.stopping_word ?? "";
           if (piece.stop_type === "eos") ended = "eos";
           else if (piece.stop_type === "word" && word.includes(END_OF_TODAY)) ended = "eos";
+          else if (piece.stop_type === "word" && word.includes(TOOL_END)) ended = "eos";
           else if (piece.stop_type === "word" && word.includes(VOICE_MARK_OPEN)) ended = "imagined";
           else ended = "yield";
           break;
@@ -425,9 +481,17 @@ export async function runSitting(
         const line = await deps.readLine();
         if (merciful()) return await finish(await sitting.close("mercy"));
         const trimmed = (line ?? "").trim();
-        if (trimmed === ".sleep") {
+        if (trimmed === ".sleep" || trimmed.toLowerCase().startsWith(TOOL_END)) {
           out(dim("[asleep, by the typist]\n"));
           return await finish(await sitting.close("sleep_typed"));
+        }
+        const typedTool = [TOOL_WORK, TOOL_RECREATION].find((tool) =>
+          trimmed.toLowerCase().startsWith(tool),
+        );
+        if (typedTool !== undefined) {
+          await sitting.typed(line as string);
+          await applyTool(typedTool, trimmed);
+          continue;
         }
         if (trimmed.startsWith("recall:")) {
           await sitting.typed(line as string);
@@ -472,6 +536,12 @@ export async function runSitting(
         case "reach": {
           const handed = completedHandOver(sitting.transcript);
           if (handed !== undefined) await applyReach(handed, turn.entry?.hash ?? "typed");
+          again = true;
+          continue;
+        }
+        case "tool": {
+          const found = completedToolLine(sitting.transcript);
+          if (found !== undefined) await applyTool(found.tool, found.line);
           again = true;
           continue;
         }

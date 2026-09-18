@@ -17,7 +17,7 @@ import {
   type SittingSampler,
 } from "../src/runner/kaya-session.ts";
 import { FACT_CLOSED, FACT_REPETITION } from "../src/scaffolds/emp6/facts.ts";
-import { INTERFACE_HEADER_V3 } from "../src/scaffolds/emp6/interface.ts";
+import { INTERFACE_HEADER_V4 } from "../src/scaffolds/emp6/interface.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
 
 /** A burst the scripted sampler will stream, piece by piece, with how it ends. */
@@ -157,13 +157,13 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         const outcome = await runSitting(deps, OPTIONS);
         const entries = store.entries();
         expect(outcome.runId).toBe("kaya-sitting-1");
-        // The record opens with IH v3 (under the director's hand, saying who wrote it) and the headers.
+        // The record opens with IH v4 (under the director's hand, saying who wrote it) and the headers.
         const ih = entries.find((e) => fields(e)["type"] === "INTERFACE_VERSION") as Entry;
-        expect(fields(ih)["hash"]).toBe(sha256Hex(INTERFACE_HEADER_V3.text));
+        expect(fields(ih)["hash"]).toBe(sha256Hex(INTERFACE_HEADER_V4.text));
         expect(fields(ih)["written_by"]).toBe("fixture");
         expect(fields(outcome.run)["type"]).toBe("RUN");
         expect(fields(outcome.run)["model"]).toEqual({ path: "/m.gguf", url: "http://fixture" });
-        expect((fields(outcome.run)["room"] as { version: string }).version).toBe("emp6-room/3");
+        expect((fields(outcome.run)["room"] as { version: string }).version).toBe("emp6-room/4");
         // The burn-in happened once, then the live slot is saved at the close.
         expect(sampler.slots[0]).toBe("save:burn.bin");
         expect(sampler.slots[sampler.slots.length - 1]).toBe("save:live.bin");
@@ -189,7 +189,7 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         // The reach: one pass under IH v3, joined on the page, the pass prompt carrying the page so far.
         const pass = byClass(entries, "SELF: scaffold-framed")[0] as Entry;
         expect(fields(pass)["mode"]).toBe("empiricist");
-        expect(fields(pass)["interface_version"]).toBe("emp6-ih/3");
+        expect(fields(pass)["interface_version"]).toBe("emp6-ih/4");
         expect(String(sampler.passes[sampler.passes.length - 1]?.prompt)).toContain(
           "recall: cliff",
         );

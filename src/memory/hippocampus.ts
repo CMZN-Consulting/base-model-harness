@@ -18,6 +18,8 @@ export type RecallHit = {
   readonly seq: number;
   readonly provenance: Provenance;
   readonly excerpt: string;
+  /** The line above the part when it comes back: whose words, from when (set by the stores). */
+  readonly attribution?: string;
 };
 
 export interface Hippocampus {

@@ -29,6 +29,7 @@ import {
   FACT_HIDDEN_TEXT,
   FACT_REPETITION,
   FACT_REWRITE_NOT_TAKEN_UP,
+  FACT_REWRITTEN,
   RESET_LINE,
 } from "../scaffolds/emp6/facts.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "../scaffolds/emp6/mm.ts";
@@ -64,18 +65,24 @@ import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import { Emp5Refusal } from "./refusal.ts";
 import { RecordHippocampus, type RecallHit } from "../memory/hippocampus.ts";
 import {
+  attributionOf,
   CLASS_JOINED,
+  hasStoodInRoom,
   isJoined,
   isLegacyNight,
   isPart,
+  isShelf,
   isTyped,
   pageName,
   roomVersionNumber,
+  seenHashes,
+  shelfSourceOf,
   sittingPages,
   TYPE_ANNOTATION,
   TYPE_TYPED,
   type SittingPage,
 } from "./kaya-pages.ts";
+import { ATTRIBUTION_SHELF } from "../scaffolds/emp6/tools.ts";
 import {
   RECALL_EMPTY,
   RECALL_END,
@@ -255,7 +262,13 @@ export function weekEvents(entries: readonly Entry[], today: string): readonly W
 /** How one entry reads in the week, or undefined when it is not an event. */
 function eventLine(entry: Entry): string | undefined {
   const body = fieldsOf(entry);
-  if (body["class"] === CLASS_DERIVED_OVER_SELF) return undefined;
+  if (body["class"] === CLASS_DERIVED_OVER_SELF) {
+    // An accepted rewrite of a page of method (the mindful way, or MM at sleep) is an event too.
+    if (entry.kind === "consolidation" && body["type"] === "HEADER_VERSION") {
+      return fill(FACT_REWRITTEN, { mode: String(body["mode"]) });
+    }
+    return undefined;
+  }
   if (entry.kind === "stop" && body["class"] === "cap") {
     if (body["cap_class"] === "error") return FACT_BROKE;
     if (body["cap_class"] === "repetition") return FACT_REPETITION;
@@ -307,6 +320,8 @@ export function renderOpening(
 export type MirrorFragment = {
   readonly label: string;
   readonly text: string;
+  /** The entry the page is named by, so the opening can be recorded. */
+  readonly hash?: string;
 };
 
 function nightText(entry: Entry): string | undefined {
@@ -348,7 +363,11 @@ export function curateMirror(
   if (pages.length === 0) return [];
   const chosen =
     query.trim().length === 0 ? pages.slice(-k).reverse() : rankByShared(pages, query).slice(0, k);
-  return chosen.map((page) => ({ label: "a page from this room", text: page.text }));
+  return chosen.map((page) => ({
+    label: "a page from this room",
+    text: page.text,
+    hash: page.named.hash,
+  }));
 }
 
 const WORDS = /[a-z0-9]+/g;
@@ -390,7 +409,23 @@ function shelfText(entry: Entry): string | undefined {
     : undefined;
 }
 
-/** One passage from the shelf, by meaning of last night; a standing query if last night has no words. */
+export type ShelfPassage = {
+  readonly entry: Entry;
+  readonly text: string;
+  /** The line above it on the page: whose it is and from when. */
+  readonly attribution: string;
+};
+
+/** One passage from the shelf with its entry and attribution; undefined when the shelf is empty. */
+export function pickShelfEntry(entries: readonly Entry[], query: string): ShelfPassage | undefined {
+  const text = pickShelfPassage(entries, query);
+  if (text === undefined) return undefined;
+  const entry = entries.find((each) => isShelf(each) && shelfText(each) === text);
+  if (entry === undefined) return undefined;
+  return { entry, text, attribution: fill(ATTRIBUTION_SHELF, { source: shelfSourceOf(entry) }) };
+}
+
+/** One passage from the shelf, by the words of the last page; a standing query when there is none. */
 export function pickShelfPassage(entries: readonly Entry[], query: string): string | undefined {
   const shelves = entries.filter((entry) => shelfText(entry) !== undefined);
   if (shelves.length === 0) return undefined;
@@ -409,11 +444,13 @@ export function pickShelfPassage(entries: readonly Entry[], query: string): stri
 }
 
 /** The shelf as it stands in the room: always in view. */
-export function renderShelf(passage: string | undefined): string {
-  if (passage === undefined || passage.trim().length === 0) {
-    return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
+export function renderShelf(passage: string | ShelfPassage | undefined): string {
+  if (passage === undefined) return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
+  if (typeof passage === "string") {
+    if (passage.trim().length === 0) return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
+    return SHELF_HEADING + passage.trim() + "\n" + SHELF_END;
   }
-  return SHELF_HEADING + passage.trim() + "\n" + SHELF_END;
+  return SHELF_HEADING + passage.attribution + "\n" + passage.text.trim() + "\n" + SHELF_END;
 }
 
 const BOOKKEEPING_TYPES = new Set([
@@ -429,8 +466,10 @@ const BOOKKEEPING_TYPES = new Set([
 ]);
 
 /** Names the sitting can seek: nights, shelf passages, and letters that arrived. */
-export function isCatalogueEntry(entry: Entry): boolean {
+export function isCatalogueEntry(entry: Entry, seen?: ReadonlySet<string>): boolean {
   if (entry.kind === "recall" || entry.kind === "stop" || entry.kind === "strip_log") return false;
+  // The shelf is named on the index only once a passage of it has stood in the room.
+  if (isShelf(entry) && seen !== undefined && !hasStoodInRoom(entry, seen)) return false;
   const body = fieldsOf(entry);
   if (body["class"] === CLASS_KEEP || body["class"] === CLASS_UNKEEP) return false;
   if (typeof body["type"] === "string" && BOOKKEEPING_TYPES.has(body["type"])) return false;
@@ -444,7 +483,8 @@ export function isCatalogueEntry(entry: Entry): boolean {
 }
 
 export function catalogueEntries(entries: readonly Entry[]): readonly Entry[] {
-  return entries.filter(isCatalogueEntry);
+  const seen = seenHashes(entries);
+  return entries.filter((entry) => isCatalogueEntry(entry, seen));
 }
 
 /**
@@ -452,12 +492,14 @@ export function catalogueEntries(entries: readonly Entry[]): readonly Entry[] {
  * each coming back under its own mark. Bookkeeping, returns, stops and annotations never come back.
  */
 export function recallPool(entries: readonly Entry[]): readonly Entry[] {
+  const seen = seenHashes(entries);
   return entries.filter(
     (entry) =>
-      isCatalogueEntry(entry) ||
-      (isPart(entry) && fieldsOf(entry)["part"] !== 0) ||
-      isTyped(entry) ||
-      isJoined(entry),
+      (isCatalogueEntry(entry, seen) ||
+        (isPart(entry) && fieldsOf(entry)["part"] !== 0) ||
+        isTyped(entry) ||
+        isJoined(entry)) &&
+      hasStoodInRoom(entry, seen),
   );
 }
 
@@ -516,7 +558,7 @@ export function renderSitting(
   entries: readonly Entry[],
   today: string,
   mirror: readonly MirrorFragment[],
-  shelf: string | undefined,
+  shelf: string | ShelfPassage | undefined,
 ): string {
   return (
     roomText +
@@ -624,14 +666,20 @@ export function namedRecall(
     return first.trim().toLowerCase() === wanted;
   });
   const rest = ranked.filter((hit) => !named.includes(hit));
-  return [...named, ...rest].slice(0, limit);
+  const byHash = new Map(entries.map((entry) => [entry.hash, entry]));
+  return [...named, ...rest].slice(0, limit).map((hit) => {
+    const entry = byHash.get(hit.hash);
+    return entry === undefined ? hit : { ...hit, attribution: attributionOf(entry) };
+  });
 }
 
 /** How a Reach return reads on the page: data with provenance, not an instruction. */
 export function renderRecallReturn(query: string, hits: readonly RecallHit[]): string {
   const head = `${RECALL_HEAD}${query}${RECALL_TAIL}\n`;
   if (hits.length === 0) return `${head}${RECALL_EMPTY}\n${RECALL_END}\n`;
-  const blocks = hits.map((hit) => `${hit.hash.slice(0, 16)} · ${hit.provenance}\n${hit.excerpt}`);
+  const blocks = hits.map(
+    (hit) => `${hit.attribution ?? `${hit.hash.slice(0, 16)} · ${hit.provenance}`}\n${hit.excerpt}`,
+  );
   return `${head}${blocks.join(RECALL_SEP)}\n${RECALL_END}\n`;
 }
 

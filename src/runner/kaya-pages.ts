@@ -14,7 +14,17 @@
  */
 import { sha256Hex } from "../record/canonical.ts";
 import type { Entry, Hash } from "../record/entry.ts";
-import { bodyFields } from "./emp5-record.ts";
+import { fill } from "../scaffolds/emp5/frame.ts";
+import {
+  ATTRIBUTION_FLOOR,
+  ATTRIBUTION_LETTER,
+  ATTRIBUTION_OWN,
+  ATTRIBUTION_SHELF,
+  ATTRIBUTION_TYPED,
+  ATTRIBUTION_UNKNOWN,
+  ATTRIBUTION_WAY,
+} from "../scaffolds/emp6/tools.ts";
+import { bodyFields, CLASS_SCAFFOLD_FRAMED } from "./emp5-record.ts";
 import { CLASS_NORMAL_MODE } from "./emp6-day.ts";
 
 export const SITTING_PREFIX = "kaya-sitting-";
@@ -22,7 +32,8 @@ export const TYPE_TYPED = "TYPED";
 export const CLASS_JOINED = "SELF: joined";
 export const TYPE_ANNOTATION = "ANNOTATION";
 
-export type SegmentSource = "burst" | "typed" | "recall_return" | "reach" | "letter_title";
+export type SegmentSource =
+  "burst" | "typed" | "recall_return" | "reach" | "letter_title" | "tool_return";
 
 export type Segment = {
   readonly source: SegmentSource;
@@ -106,6 +117,13 @@ export function segmentTextOf(entry: Entry): string | undefined {
     return body["text"] as string;
   }
   if (entry.kind === "recall" && typeof body["text"] === "string") return body["text"];
+  if (
+    entry.kind === "experiment" &&
+    body["type"] === "TOOL_RETURN" &&
+    typeof body["text"] === "string"
+  ) {
+    return body["text"];
+  }
   if (entry.provenance === "EXTERNAL_RECORD" && typeof body["text"] === "string") {
     // A letter: its title line is what stood on the page.
     return `${(body["text"] as string).split("\n")[0] as string}\n`;
@@ -272,4 +290,109 @@ export function lastPageText(entries: readonly Entry[]): string {
 export function pageName(page: SittingPage): string {
   const own = page.own.trim().length > 0 ? page.own : page.text;
   return own.split("\n").find((line) => line.trim().length > 0) ?? "";
+}
+
+export function isShelf(entry: Entry): boolean {
+  return entry.kind === "turn" && fieldsOf(entry)["type"] === "SHELF";
+}
+
+/** A letter that arrived: foreign, not the shelf, not a typed line. */
+export function isLetter(entry: Entry): boolean {
+  const body = fieldsOf(entry);
+  return (
+    entry.kind === "turn" &&
+    entry.provenance === "EXTERNAL_RECORD" &&
+    body["experiment"] === undefined &&
+    body["type"] !== "SHELF" &&
+    body["type"] !== TYPE_TYPED
+  );
+}
+
+export function isPass(entry: Entry): boolean {
+  return entry.kind === "turn" && fieldsOf(entry)["class"] === CLASS_SCAFFOLD_FRAMED;
+}
+
+/**
+ * The shelf pieces the record itself attributes, by the digest each entry derives from, for the
+ * pieces landed before the shelf carried a `source` field (2026-09-15). The Metacognition Corpus is
+ * the artifact `The Metacognition Corpus` of 2026-09-06, which says of itself that it was written
+ * by verification agents on 6 September 2026; the lab's shelf script redacted names before use.
+ */
+export const SHELF_SOURCES: Readonly<Record<string, string>> = {
+  // seq 12: "Does thinking about thinking change the thinking itself?"
+  "840e6479f36453935e375f2bce0698c0a33965c884d46e7cd7d0b9df593df4b6":
+    "The Metacognition Corpus, a digest of published research written by assistant agents for the desk lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
+  // seq 13: "One sentence, five claims"
+  caabb78a3ee06f489ff6c61d880fa13ce0b90a4853847999a135fb66a89056c7:
+    "The Metacognition Corpus, a digest of published research written by assistant agents for the desk lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
+  // seq 14: "Measurement primer"
+  d0b760cc8cb3c99188b0b8f0961af37943f7899d15ecd79ba62343b10c1b0c49:
+    "The Metacognition Corpus, a digest of published research written by assistant agents for the desk lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
+};
+
+/** A shelf entry's attribution in words: its own `source`, the registry's, or an honest unknown. */
+export function shelfSourceOf(entry: Entry): string {
+  const own = fieldsOf(entry)["source"];
+  if (typeof own === "string" && own.trim().length > 0) return own;
+  for (const ref of entry.derived_from ?? []) {
+    const known = SHELF_SOURCES[ref];
+    if (known !== undefined) return known;
+  }
+  return `a piece set on the shelf on ${entry.ts.slice(0, 10)}; its author is not recorded`;
+}
+
+/** The hashes that have stood in this room: every page's own parts, and foreign things shown or returned. */
+export function seenHashes(entries: readonly Entry[]): ReadonlySet<Hash> {
+  const seen = new Set<Hash>();
+  for (const entry of entries) {
+    if (
+      isPart(entry) ||
+      isLegacyNight(entry) ||
+      isTyped(entry) ||
+      isJoined(entry) ||
+      isPass(entry)
+    ) {
+      seen.add(entry.hash);
+      continue;
+    }
+    if (isLetter(entry)) {
+      // Its title stood on the page when it arrived.
+      seen.add(entry.hash);
+      continue;
+    }
+    const body = fieldsOf(entry);
+    if (isRun(entry)) {
+      const opening = body["opening"];
+      if (typeof opening === "object" && opening !== null) {
+        const shelf = (opening as Record<string, unknown>)["shelf"];
+        if (typeof shelf === "string") seen.add(shelf);
+      }
+    }
+    if (entry.kind === "recall" && Array.isArray(body["hashes"])) {
+      for (const h of body["hashes"]) if (typeof h === "string") seen.add(h);
+    }
+  }
+  return seen;
+}
+
+/** Whether an entry may come back on recall: or stand on the index: it has stood in this room. */
+export function hasStoodInRoom(entry: Entry, seen: ReadonlySet<Hash>): boolean {
+  if (isShelf(entry)) return seen.has(entry.hash);
+  return seen.has(entry.hash);
+}
+
+/** The line above a part that comes back: whose words, from when. */
+export function attributionOf(entry: Entry): string {
+  const date = entry.ts.slice(0, 10);
+  const body = fieldsOf(entry);
+  if (isPart(entry) || isLegacyNight(entry)) return fill(ATTRIBUTION_OWN, { date });
+  if (isTyped(entry)) {
+    return fill(ATTRIBUTION_TYPED, { who: String(body["typist"] ?? entry.author), date });
+  }
+  if (isShelf(entry)) return fill(ATTRIBUTION_SHELF, { source: shelfSourceOf(entry) });
+  if (isLetter(entry))
+    return fill(ATTRIBUTION_LETTER, { who: String(body["from"] ?? entry.author), date });
+  if (isPass(entry)) return fill(ATTRIBUTION_WAY, { way: String(body["mode"] ?? "named"), date });
+  if (isJoined(entry)) return fill(ATTRIBUTION_FLOOR, { date });
+  return fill(ATTRIBUTION_UNKNOWN, { date });
 }

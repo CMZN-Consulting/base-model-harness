@@ -26,6 +26,7 @@ import type { RecallHit } from "../memory/hippocampus.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { VOICE_MARK } from "../scaffolds/emp6/room.ts";
 import { bodyFields, CLASS_CAP, CLASS_IMAGINED, CLASS_SCAFFOLD_FRAMED } from "./emp5-record.ts";
+import { REACH_HOPS } from "../scaffolds/emp6/tools.ts";
 import { CLASS_NORMAL_MODE, CLASS_SLEEP } from "./emp6-day.ts";
 import { currentHeader, MODES } from "./emp6-headers.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
@@ -54,6 +55,10 @@ export type SittingConfig = {
   readonly model: Readonly<Record<string, string | number>>;
   readonly chat: Readonly<Record<string, string>> | "none";
   readonly started_at: string;
+  /** What stood in the opening: the shelf passage's entry and the mirror's pages, by hash. */
+  readonly opening: { readonly shelf?: Hash; readonly mirror: readonly Hash[] };
+  /** R6: the size bound a rewritten page of method must keep, stated. */
+  readonly bound: { readonly bytes: number };
 };
 
 export type BurstMeta = {
@@ -165,6 +170,12 @@ export class SittingWriter {
         model: { ...config.model },
         chat: config.chat === "none" ? "none" : { ...config.chat },
         started_at: config.started_at,
+        opening: {
+          ...(config.opening.shelf !== undefined ? { shelf: config.opening.shelf } : {}),
+          mirror: [...config.opening.mirror],
+        },
+        bound: { bytes: config.bound.bytes },
+        reach_hops: REACH_HOPS,
       },
     });
     return this.run;
@@ -257,7 +268,7 @@ export class SittingWriter {
     return entry;
   }
 
-  /** A reach: each pass its own entry, then the joined block as the page carried it. */
+  /** A reach: each pass its own entry (its imagined tail apart), the mindful way's outcomes, then the joined block. */
   async reach(outcome: ReachOutcome, reachedBy: Hash | "typed"): Promise<Entry> {
     this.assertOpen();
     const passHashes: Hash[] = [];
@@ -276,18 +287,50 @@ export class SittingWriter {
           interface_version: pass.interface_version,
           reached_by: reachedBy,
           position,
+          hop: pass.hop,
+          subject_sha256: pass.subject_sha256,
+          ...(pass.handed_to !== undefined ? { handed_to: pass.handed_to } : {}),
           text: pass.kept,
           ended: pass.ended,
           ...(pass.stopping_word !== undefined ? { stopping_word: pass.stopping_word } : {}),
-          nested: pass.nested,
           prompt_sha256: pass.prompt_sha256,
         },
       });
       passHashes.push(entry.hash);
+      if (pass.imagined !== undefined && pass.imagined.length > 0) {
+        await this.writer.append({
+          provenance: "SELF",
+          author: "self",
+          kind: "turn",
+          body: {
+            experiment: EMP6,
+            run_id: this.runId,
+            class: CLASS_IMAGINED,
+            of_pass: entry.hash,
+            text: pass.imagined,
+            ...(pass.stopping_word !== undefined ? { stopping_word: pass.stopping_word } : {}),
+          },
+        });
+      }
     }
+    const mindful = outcome.mindful.map((m) => ({
+      page: m.page,
+      status: m.outcome.status,
+      hop: m.hop,
+      prompt_sha256: m.prompt_sha256,
+      ...(m.outcome.status === "accepted"
+        ? { entry: m.outcome.version.entry.hash, version: m.outcome.version.version }
+        : m.outcome.status === "refused"
+          ? { entry: m.outcome.entry.hash, rule: m.outcome.rule }
+          : {}),
+    }));
+    const mindfulHashes = mindful
+      .map((m) => ("entry" in m ? m.entry : undefined))
+      .filter((h): h is string => typeof h === "string");
+    const derived = [...passHashes, ...mindfulHashes];
     const joined = await this.writer.append({
       provenance: "DERIVED",
-      derived_from: passHashes.length > 0 ? passHashes : [this.runEntry().hash],
+      derived_from: derived.length > 0 ? derived : [this.runEntry().hash],
       author: "harness",
       kind: "turn",
       body: {
@@ -296,12 +339,35 @@ export class SittingWriter {
         class: CLASS_JOINED,
         text: outcome.joined,
         passes: passHashes,
+        mindful,
         unknown: [...outcome.unknown],
         offset: this.page.length,
       },
     });
     this.place("reach", outcome.joined, joined.hash);
     return joined;
+  }
+
+  /** The harness's answer under a tool line the page carries (work:, recreation:). */
+  async toolReturn(tool: string, line: string, text: string): Promise<Entry> {
+    this.assertOpen();
+    const entry = await this.writer.append({
+      provenance: "DERIVED",
+      derived_from: [this.runEntry().hash],
+      author: "harness",
+      kind: "experiment",
+      body: {
+        experiment: EMP6,
+        type: "TOOL_RETURN",
+        run_id: this.runId,
+        tool,
+        line,
+        text,
+        offset: this.page.length,
+      },
+    });
+    this.place("tool_return", text, entry.hash);
+    return entry;
   }
 
   /** A letter that arrived during the sitting: its title line stands on the page. */

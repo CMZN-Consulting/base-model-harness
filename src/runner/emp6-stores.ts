@@ -4,7 +4,8 @@
  *
  *   Index     exhaustive and automatic: every entry, levelled year → month → day, each line its
  *             entry's first line verbatim with hash, date and provenance class. Nothing is left out
- *             because nothing kept it (§L.2.1–2).
+ *             because nothing kept it (§L.2.1–2). On the sitting page the visible index is the
+ *             catalogue of names (nights, shelf, letters that arrived), not bookkeeping or recall.
  *   Keep      the Model's, at any time, retrospectively too: keep and unkeep are chain entries. Only a
  *             kept entry is eligible for assembly, and a derived-over-self entry never is (§L.2.3–4).
  *   Week      the rolling burn-in of what happened in the seven days before today: harness events
@@ -14,6 +15,10 @@
  *             again, and the old dump stays in the record and the index (§K.2).
  *   Sleep     MM runs only at the base state's own EOS: the dump, then one rewrite per mode through
  *             the header rules (R1–R6).
+ *   Reach     named recall over the record and the shelf. On the page it is the line `recall:`.
+ *             `reach:` remains EMP-6's named-way request, not this store.
+ *   Mirror    a curation of nights from this room, in view, not the whole store.
+ *   Shelf     what was set in the room to be looked at; one passage stands after the mirror.
  */
 import { sha256Hex } from "../record/canonical.ts";
 import type { Entry } from "../record/entry.ts";
@@ -27,8 +32,25 @@ import {
 } from "../scaffolds/emp6/facts.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "../scaffolds/emp6/mm.ts";
 import { DAY_HEADING, TODAY_HEADING, WEEK_END, WEEK_HEADING } from "../scaffolds/emp6/morning.ts";
+import {
+  INDEX_EMPTY,
+  INDEX_END,
+  INDEX_FULL_MAX,
+  INDEX_HEADING,
+  INDEX_LINE,
+  INDEX_MONTH,
+  INDEX_YEAR,
+  MIRROR_EMPTY,
+  MIRROR_END,
+  MIRROR_HEADING,
+  MIRROR_NIGHT,
+  SHELF_EMPTY,
+  SHELF_END,
+  SHELF_HEADING,
+} from "../scaffolds/emp6/room.ts";
 import { bodyFields, CLASS_DERIVED_OVER_SELF } from "./emp5-record.ts";
 import type { DayConfig, DayDeps, DayOutcome } from "./emp6-day.ts";
+import { CLASS_NORMAL_MODE } from "./emp6-day.ts";
 import {
   currentHeader,
   MODES,
@@ -38,6 +60,15 @@ import {
 } from "./emp6-headers.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import { Emp5Refusal } from "./refusal.ts";
+import { RecordHippocampus, type RecallHit } from "../memory/hippocampus.ts";
+import {
+  RECALL_EMPTY,
+  RECALL_END,
+  RECALL_HEAD,
+  RECALL_LINE,
+  RECALL_SEP,
+  RECALL_TAIL,
+} from "../scaffolds/emp6/recall.ts";
 
 export const CLASS_KEEP = "SELF: keep";
 export const CLASS_UNKEEP = "SELF: unkeep";
@@ -250,6 +281,173 @@ export function renderOpening(
   return interfaceText + WEEK_HEADING + days + WEEK_END + TODAY_HEADING;
 }
 
+export type MirrorFragment = {
+  readonly label: string;
+  readonly text: string;
+};
+
+function nightText(entry: Entry): string | undefined {
+  const body = fieldsOf(entry);
+  if (entry.kind !== "turn" || body["class"] !== CLASS_NORMAL_MODE) return undefined;
+  return typeof body["text"] === "string" && body["text"].trim().length > 0 ? body["text"] : undefined;
+}
+
+/** Nights written in the room: the mirror's only source. The room letter and the shelf never enter it. */
+export function roomNights(entries: readonly Entry[]): readonly Entry[] {
+  return entries.filter((entry) => nightText(entry) !== undefined);
+}
+
+/**
+ * The mirror is a curation: a few nights from this room, by meaning of `query` (last night's
+ * writing), never the whole store. With no query, the most recent nights, still capped.
+ */
+export function curateMirror(
+  entries: readonly Entry[],
+  query: string,
+  k = 3,
+): readonly MirrorFragment[] {
+  const nights = roomNights(entries).filter((entry) => fieldsOf(entry)["stop"] !== "waste");
+  if (nights.length === 0) return [];
+  const hits =
+    query.trim().length === 0
+      ? nights
+          .slice(-k)
+          .reverse()
+          .map((entry) => ({
+            hash: entry.hash,
+            seq: entry.seq,
+            provenance: entry.provenance,
+            excerpt: nightText(entry) as string,
+          }))
+      : new RecordHippocampus(() => nights).recall({ pattern: query, limit: k });
+  return hits.map((hit) => ({ label: "a night from this room", text: hit.excerpt }));
+}
+
+/** The mirror as it stands in the room: always in view, even when it holds nothing yet. */
+export function renderMirror(fragments: readonly MirrorFragment[]): string {
+  if (fragments.length === 0) return MIRROR_HEADING + MIRROR_EMPTY + MIRROR_END;
+  const body = fragments.map((frag) => `${MIRROR_NIGHT}${frag.text.trim()}\n`).join("\n");
+  return MIRROR_HEADING + body + "\n" + MIRROR_END;
+}
+
+const SHELF_FALLBACK_QUERY = "how a mind keeps track of its own thinking";
+
+function shelfText(entry: Entry): string | undefined {
+  const body = fieldsOf(entry);
+  if (body["type"] !== "SHELF") return undefined;
+  return typeof body["text"] === "string" && body["text"].trim().length > 0 ? body["text"] : undefined;
+}
+
+/** One passage from the shelf, by meaning of last night; a standing query if last night has no words. */
+export function pickShelfPassage(entries: readonly Entry[], query: string): string | undefined {
+  const shelves = entries.filter((entry) => shelfText(entry) !== undefined);
+  if (shelves.length === 0) return undefined;
+  const q = query.trim().length > 0 ? query : SHELF_FALLBACK_QUERY;
+  const hits = new RecordHippocampus(() => shelves).recall({ pattern: q, limit: 4 });
+  for (const hit of hits) {
+    if (hit.excerpt.split(/\s+/).filter((word) => word.length > 0).length >= 60) return hit.excerpt;
+  }
+  for (const entry of shelves) {
+    const text = shelfText(entry);
+    if (text !== undefined && text.split(/\s+/).filter((word) => word.length > 0).length >= 60) {
+      return text;
+    }
+  }
+  return shelfText(shelves[0]!);
+}
+
+/** The shelf as it stands in the room: always in view. */
+export function renderShelf(passage: string | undefined): string {
+  if (passage === undefined || passage.trim().length === 0) {
+    return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
+  }
+  return SHELF_HEADING + passage.trim() + "\n" + SHELF_END;
+}
+
+const BOOKKEEPING_TYPES = new Set([
+  "INTERFACE_VERSION",
+  "HEADER_VERSION",
+  "HEADER_REFUSAL",
+  "HEADER_DECISION",
+  "HISTORY_REFUSAL",
+  "FRAME_TEST",
+  "RUN",
+  "NAMED_RECALL",
+]);
+
+/** Names the sitting can seek: nights, shelf passages, and letters that arrived. */
+export function isCatalogueEntry(entry: Entry): boolean {
+  if (entry.kind === "recall") return false;
+  const body = fieldsOf(entry);
+  if (body["class"] === CLASS_KEEP || body["class"] === CLASS_UNKEEP) return false;
+  if (typeof body["type"] === "string" && BOOKKEEPING_TYPES.has(body["type"])) return false;
+  if (nightText(entry) !== undefined) return true;
+  if (body["type"] === "SHELF") return true;
+  if (entry.provenance === "EXTERNAL_RECORD" && body["experiment"] === undefined) return true;
+  return false;
+}
+
+export function catalogueEntries(entries: readonly Entry[]): readonly Entry[] {
+  return entries.filter(isCatalogueEntry);
+}
+
+function indexLineText(line: IndexLine): string {
+  return fill(INDEX_LINE, {
+    date: line.date,
+    hash: line.hash.slice(0, 8),
+    title: line.title,
+  });
+}
+
+/**
+ * The catalogue of names, always in view. Bodies stay off this page; they come back on `recall:`.
+ * While the catalogue is small, every name stands. When it grows, older years and months collapse
+ * to counts; the current month's names stay in full.
+ */
+export function renderIndex(entries: readonly Entry[], today: string): string {
+  const catalogue = catalogueEntries(entries);
+  if (catalogue.length === 0) return INDEX_HEADING + INDEX_EMPTY + INDEX_END;
+  const index = buildIndex(catalogue);
+  const todayDate = today.slice(0, 10);
+  const todayYear = todayDate.slice(0, 4);
+  const todayMonth = todayDate.slice(0, 7);
+  const full = catalogue.length <= INDEX_FULL_MAX;
+  const parts: string[] = [];
+  for (const year of index) {
+    if (!full && year.year !== todayYear) {
+      parts.push(fill(INDEX_YEAR, { year: year.year, n: String(year.count) }));
+      continue;
+    }
+    for (const month of year.months) {
+      if (!full && month.month !== todayMonth) {
+        parts.push(fill(INDEX_MONTH, { month: month.month, n: String(month.count) }));
+        continue;
+      }
+      for (const day of month.days) {
+        for (const line of day.entries) parts.push(indexLineText(line));
+      }
+    }
+  }
+  return INDEX_HEADING + parts.join("") + "\n" + INDEX_END;
+}
+
+/** A sitting's page: the room (long-time burn-in), then the mirror, the shelf, the index, the week, today's page. */
+export function renderSitting(
+  roomText: string,
+  entries: readonly Entry[],
+  today: string,
+  mirror: readonly MirrorFragment[],
+  shelf: string | undefined,
+): string {
+  return (
+    roomText +
+    renderMirror(mirror) +
+    renderShelf(shelf) +
+    renderIndex(entries, today) +
+    renderOpening("", entries, today)
+  );
+}
+
 /** The daily store of a run: MM's meta prompt, and MM's dump once that run has slept. */
 export function dailyView(
   entries: readonly Entry[],
@@ -330,4 +528,51 @@ export async function runSleep(
     );
   }
   return { dump, edits };
+}
+
+/** Reach: named recall. Hits are excerpts already in the record; empty when nothing matches. */
+export function namedRecall(
+  entries: readonly Entry[],
+  query: string,
+  limit = 3,
+): readonly RecallHit[] {
+  return new RecordHippocampus(() => entries).recall({ pattern: query, limit });
+}
+
+/** How a Reach return reads on the page: data with provenance, not an instruction. */
+export function renderRecallReturn(query: string, hits: readonly RecallHit[]): string {
+  const head = `${RECALL_HEAD}${query}${RECALL_TAIL}\n`;
+  if (hits.length === 0) return `${head}${RECALL_EMPTY}\n${RECALL_END}\n`;
+  const blocks = hits.map((hit) => `${hit.hash.slice(0, 16)} · ${hit.provenance}\n${hit.excerpt}`);
+  return `${head}${blocks.join(RECALL_SEP)}\n${RECALL_END}\n`;
+}
+
+/** The `recall:` line's query, or undefined when the line is not a Reach request. */
+export function recallQuery(line: string): string | undefined {
+  const needle = RECALL_LINE.exec(line.trim())?.[1]?.trim();
+  return needle === undefined || needle.length === 0 ? undefined : needle;
+}
+
+/** Record a Reach fetch as a DERIVED recall entry (I3). */
+export async function recordNamedRecall(
+  writer: Emp6Writer,
+  recall: { readonly runId: string; readonly query: string; readonly hits: readonly RecallHit[] },
+): Promise<Entry> {
+  if (recall.hits.length === 0) {
+    throw new TypeError("a recall re-presents at least one entry");
+  }
+  return writer.append({
+    provenance: "DERIVED",
+    derived_from: recall.hits.map((hit) => hit.hash),
+    author: "hippocampus",
+    kind: "recall",
+    body: {
+      experiment: EMP6,
+      type: "NAMED_RECALL",
+      run_id: recall.runId,
+      query: recall.query,
+      hashes: recall.hits.map((hit) => hit.hash),
+      excerpts: recall.hits.map((hit) => hit.excerpt),
+    },
+  });
 }

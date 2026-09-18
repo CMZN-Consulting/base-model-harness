@@ -12,7 +12,8 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "fmt": "prettier --write .",
-    "fmt:check": "prettier --check ."
+    "fmt:check": "prettier --check .",
+    "kaya": "bun src/runner/kaya-session.ts"
   },
   "devDependencies": {
     "@types/bun": "1.4.2",

@@ -26,6 +26,8 @@ export type CompletionRequest = {
   readonly n_probs?: number;
   /** false: probabilities of the model's own distribution, before any sampler transforms it. */
   readonly post_sampling_probs?: boolean;
+  /** GBNF grammar; the sitting uses it to open a recall or a reach. */
+  readonly grammar?: string;
 };
 
 export const STOP_TYPES = ["eos", "word", "limit", "none"] as const;

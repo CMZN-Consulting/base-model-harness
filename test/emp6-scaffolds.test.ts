@@ -15,6 +15,7 @@ import {
   emp6LaneHash,
   emp6RegisterOf,
   INTERFACE_HEADER_V1,
+  INTERFACE_HEADER_V2,
   M1_FIVE,
   MODE_FRAMES,
   MODES,
@@ -28,6 +29,29 @@ import {
   WEEK_END,
   WEEK_HEADING,
 } from "../src/scaffolds/emp6/morning.ts";
+import {
+  INDEX_EMPTY,
+  INDEX_END,
+  INDEX_HEADING,
+  INDEX_LINE,
+  INDEX_MONTH,
+  INDEX_YEAR,
+  MIRROR_EMPTY,
+  MIRROR_END,
+  MIRROR_HEADING,
+  MIRROR_NIGHT,
+  ROOM_LETTER,
+  SHELF_EMPTY,
+  SHELF_END,
+  SHELF_HEADING,
+} from "../src/scaffolds/emp6/room.ts";
+import {
+  RECALL_EMPTY,
+  RECALL_END,
+  RECALL_HEAD,
+  RECALL_SEP,
+  RECALL_TAIL,
+} from "../src/scaffolds/emp6/recall.ts";
 import { wallHit } from "../src/scaffolds/wall.ts";
 
 // The EMP-6 texts as approved at review, byte for byte (the specimen's SKEPTICAL turn and the closing
@@ -208,6 +232,26 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
       FACT_HIDDEN_TEXT,
       RESET_LINE,
       M1_FIVE.preamble,
+      INTERFACE_HEADER_V2.text,
+      ROOM_LETTER.text,
+      MIRROR_HEADING,
+      MIRROR_END,
+      MIRROR_EMPTY,
+      MIRROR_NIGHT,
+      SHELF_HEADING,
+      SHELF_END,
+      SHELF_EMPTY,
+      INDEX_HEADING,
+      INDEX_END,
+      INDEX_EMPTY,
+      INDEX_YEAR,
+      INDEX_MONTH,
+      INDEX_LINE,
+      RECALL_HEAD,
+      RECALL_TAIL,
+      RECALL_END,
+      RECALL_EMPTY,
+      RECALL_SEP,
     ];
     for (const text of texts)
       expect({ text: text.slice(0, 40), hit: wallHit(text) }).toEqual({

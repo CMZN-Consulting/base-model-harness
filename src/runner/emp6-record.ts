@@ -1,7 +1,8 @@
 /**
  * The single write path of EMP-6: every entry is stamped with the EMP-6 lane (X6 as in EMP-5),
  * checked against the shapes EMP-6 writes, signed, and appended. EMP-6 departs from EMP-5 X7 by
- * design (spec EMP6 §D.5, §J.3, §K.2): it writes `consolidation` entries (MM's edits and dumps).
+ * design (spec EMP6 §D.5, §J.3, §K.2): it writes `consolidation` entries (MM's edits and dumps)
+ * and `recall` entries (Reach: named recall of what the record already holds).
  */
 import type { KeyObject } from "node:crypto";
 import type { Entry, EntryDraft, EntryKind, Hash } from "../record/entry.ts";
@@ -10,7 +11,13 @@ import { bodyFields, LANE } from "./emp5-record.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export const EMP6 = "EMP-6";
-export const EMP6_KINDS: readonly EntryKind[] = ["experiment", "consolidation", "turn", "stop"];
+export const EMP6_KINDS: readonly EntryKind[] = [
+  "experiment",
+  "consolidation",
+  "turn",
+  "stop",
+  "recall",
+];
 
 /** The experiment-entry types EMP-6 writes, and the provenance each must carry. */
 export const EXPERIMENT_TYPES: Readonly<Record<string, readonly string[]>> = {
@@ -53,6 +60,9 @@ export function assertEmp6Draft(draft: EntryDraft): void {
   }
   if (draft.kind === "consolidation" && draft.provenance !== "DERIVED") {
     refuse("X4", "an MM consolidation is DERIVED");
+  }
+  if (draft.kind === "recall" && draft.provenance !== "DERIVED") {
+    refuse("X4", "a recall is DERIVED");
   }
   if (draft.kind === "experiment") {
     const allowed = EXPERIMENT_TYPES[String(fields["type"])];

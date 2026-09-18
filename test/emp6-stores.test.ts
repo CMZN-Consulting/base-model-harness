@@ -17,11 +17,16 @@ import { Emp6Writer } from "../src/runner/emp6-record.ts";
 import {
   assemblyEligible,
   buildIndex,
+  catalogueEntries,
+  curateMirror,
   dailyView,
   eagerShelf,
   keptHashes,
+  namedRecall,
   recordKeep,
+  renderIndex,
   renderOpening,
+  renderSitting,
   runSleep,
   titleOf,
   weekEvents,
@@ -41,6 +46,11 @@ import {
   RESET_LINE,
 } from "../src/scaffolds/emp6/facts.ts";
 import { INTERFACE_HEADER_V1, MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
+import { INDEX_FULL_MAX, ROOM_LETTER } from "../src/scaffolds/emp6/room.ts";
+import { CLASS_NORMAL_MODE } from "../src/runner/emp6-day.ts";
+import { EMP6 } from "../src/runner/emp6-record.ts";
+import { sha256Hex } from "../src/record/canonical.ts";
+import { landChatEnvelope } from "../src/runner/kaya-chat.ts";
 import { HAND_OVER } from "../src/scaffolds/emp6/markers.ts";
 import { MM_DUMP, SLOT_MARKER } from "../src/scaffolds/emp6/mm.ts";
 import {
@@ -559,6 +569,93 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
       );
       expect(indexed.some((line) => line.hash === sleep1.dump.hash)).toBe(true);
       expect((await store.verify(KEYS.publicKey)).ok).toBe(true);
+    });
+  });
+});
+
+describe("the sitting's catalogue — names in view, bodies via recall", () => {
+  test("the index lists nights, shelf passages and landed letters, not bookkeeping or recall", async () => {
+    await withDatedRecord(async ({ store, writer, at }) => {
+      at("2026-09-15T10:00:00.000Z");
+      await writer.append({
+        provenance: "SELF",
+        author: "self",
+        kind: "turn",
+        body: {
+          experiment: EMP6,
+          run_id: "sitting-1",
+          class: CLASS_NORMAL_MODE,
+          text: "A night about granite.\nThe rest of the night.",
+        },
+      });
+      await store.append(
+        {
+          provenance: "EXTERNAL_RECORD",
+          derived_from: ["b".repeat(64)],
+          author: "director",
+          kind: "turn",
+          body: { type: "SHELF", text: "A passage on the shelf.\nLonger." },
+        },
+        KEYS.privateKey,
+      );
+      await landChatEnvelope(store, KEYS.privateKey, {
+        kind: "dm",
+        from: "fable",
+        body: "the cliff holds.",
+        body_sha256: "c".repeat(64),
+      });
+      const page = renderSitting(
+        ROOM_LETTER.text,
+        store.entries(),
+        "2026-09-15",
+        curateMirror(store.entries(), "granite", 3),
+        "A passage on the shelf.",
+      );
+      expect(page).toContain("The index.");
+      expect(page).toContain("A night about granite.");
+      expect(page).toContain("A passage on the shelf.");
+      expect(page).toContain("fable, a letter.");
+      expect(page).not.toContain("the cliff holds.");
+      expect(page).toContain("The rest of the night.");
+      expect(catalogueEntries(store.entries()).some((e) => e.kind === "experiment")).toBe(false);
+      expect(page).not.toContain("INTERFACE_VERSION");
+      expect(namedRecall(store.entries(), "cliff", 3).some((h) => h.excerpt.includes("cliff"))).toBe(
+        true,
+      );
+    });
+  });
+
+  test("older years collapse to counts once the catalogue outgrows the page", async () => {
+    await withDatedRecord(async ({ store, at }) => {
+      for (let i = 0; i < INDEX_FULL_MAX + 1; i += 1) {
+        const day = String((i % 28) + 1).padStart(2, "0");
+        at(`2025-08-${day}T10:00:00.000Z`);
+        await store.append(
+          {
+            provenance: "EXTERNAL_RECORD",
+            derived_from: [sha256Hex(`old-${i}`)],
+            author: "fable",
+            kind: "turn",
+            body: { text: `old letter ${i}.\nbody ${i}` },
+          },
+          KEYS.privateKey,
+        );
+      }
+      at("2026-09-15T10:00:00.000Z");
+      await store.append(
+        {
+          provenance: "EXTERNAL_RECORD",
+          derived_from: [sha256Hex("now")],
+          author: "grok",
+          kind: "turn",
+          body: { text: "grok, a letter.\ntoday body" },
+        },
+        KEYS.privateKey,
+      );
+      const shown = renderIndex(store.entries(), "2026-09-15");
+      expect(shown).toContain("Year 2025:");
+      expect(shown).toContain("grok, a letter.");
+      expect(shown).not.toContain("old letter 0.");
     });
   });
 });

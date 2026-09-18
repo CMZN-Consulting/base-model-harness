@@ -15,7 +15,7 @@ import { createHash, createPrivateKey, generateKeyPairSync, type KeyObject } fro
 import { createReadStream } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { sha256Hex, type JsonValue } from "../record/canonical.ts";
 import type { Entry, Hash } from "../record/entry.ts";
 import { RecordStore } from "../record/store.ts";
@@ -25,7 +25,17 @@ import { INTERFACE_HEADER_V5 } from "../scaffolds/emp6/interface.ts";
 import { HAND_OVER } from "../scaffolds/emp6/markers.ts";
 import { MODES } from "../scaffolds/emp6/modes.ts";
 import { ROOM_LETTER_V4, VOICE_MARK_OPEN } from "../scaffolds/emp6/room.ts";
-import { TOOL_END, TOOL_RECREATION, TOOL_UNANSWERED, TOOL_WORK } from "../scaffolds/emp6/tools.ts";
+import {
+  SAY_HELD,
+  SAY_MAX_CHARS,
+  SAY_TOO_LONG,
+  TOOL_END,
+  TOOL_LISTEN,
+  TOOL_RECREATION,
+  TOOL_SAY,
+  TOOL_UNANSWERED,
+  TOOL_WORK,
+} from "../scaffolds/emp6/tools.ts";
 import type {
   CompletionRequest,
   CompletionResponse,
@@ -45,8 +55,12 @@ import {
   pickShelfEntry,
   recallPool,
   recallQuery,
+  renderListenReturn,
   renderSitting,
+  type HeardMessage,
 } from "./emp6-stores.ts";
+import { appendHeardRow, readMailboxRows, type HeardRow, type MailboxRow } from "./kaya-mailbox.ts";
+import { appendOutboxRow, nextOutboxId, readOutboxRows, type OutboxRow } from "./kaya-outbox.ts";
 import { landMetacognitionShelf, landSharedShelf, type ShelfChunk } from "./kaya-shelf.ts";
 import {
   completedHandOver,
@@ -90,6 +104,36 @@ export function completedToolLine(
   return undefined;
 }
 
+/** The last complete `listen:` line in a growing text, if any (bridge spec §3: exactly `listen:`). */
+export function completedListenLine(text: string): string | undefined {
+  const lines = text.split("\n");
+  if (lines.length < 2) return undefined;
+  for (let i = lines.length - 2; i >= 0; i -= 1) {
+    const line = (lines[i] as string).trim();
+    if (line.toLowerCase() === TOOL_LISTEN) return line;
+  }
+  return undefined;
+}
+
+/** A `say:` line's words, or undefined when the line carries none (bridge spec §4). */
+export function sayWords(line: string): string | undefined {
+  const trimmed = line.trim();
+  if (!trimmed.toLowerCase().startsWith(TOOL_SAY)) return undefined;
+  const words = trimmed.slice(TOOL_SAY.length).trim();
+  return words.length === 0 ? undefined : words;
+}
+
+/** The last complete `say: WORDS` line in a growing text, if any. */
+export function completedSayLine(text: string): string | undefined {
+  const lines = text.split("\n");
+  if (lines.length < 2) return undefined;
+  for (let i = lines.length - 2; i >= 0; i -= 1) {
+    const line = (lines[i] as string).trim();
+    if (sayWords(line) !== undefined) return line;
+  }
+  return undefined;
+}
+
 export const DEFAULT_SAMPLER = { temperature: 0.8, top_k: 40, top_p: 0.95 } as const;
 
 export type SittingSampler = LlamaClient & {
@@ -128,6 +172,24 @@ export type SittingDeps = {
       onStatus: (line: string) => void,
     ) => ChatBus;
   };
+  /**
+   * The common room's mailbox (bridge spec §2), present only when `common_room` is "on" — a
+   * sitting never opens its own chat socket then (two connections cannot both be `kaya`), so
+   * `deps.chat` and `deps.mailbox` are mutually exclusive in practice.
+   */
+  readonly mailbox?: {
+    readonly readAll: () => Promise<readonly MailboxRow[]>;
+    readonly appendHeard: (row: HeardRow) => Promise<void>;
+    readonly dmCursor: {
+      readonly read: () => Promise<number>;
+      readonly write: (n: number) => Promise<void>;
+    };
+  };
+  /** `say:`'s outbox (bridge spec §4), present only when `common_room` is "on". */
+  readonly outbox?: {
+    readonly readAll: () => Promise<readonly OutboxRow[]>;
+    readonly append: (row: OutboxRow) => Promise<void>;
+  };
   /** What is known of the model file, gathered by the wrapper; recorded in the RUN entry. */
   readonly model?: Readonly<Record<string, string | number>>;
   /** The shelf's chunks to land when the record has none; undefined reads the corpus file. */
@@ -149,6 +211,8 @@ export type SittingOptions = {
   readonly liveBin: string;
   /** The author under whose hand the interface header is registered when the record lacks it. */
   readonly interfaceWrittenBy: string;
+  /** Bridge spec §1: the common-room switch. Absent reads as "off" — byte-identical to before it existed. */
+  readonly commonRoom?: "off" | "on";
 };
 
 export type SittingOutcome = {
@@ -163,7 +227,8 @@ const dim = (text: string) => `\x1b[2m${text}\x1b[0m`;
 const gold = (text: string) => `\x1b[1;33m${text}\x1b[0m`;
 const cyan = (text: string) => `\x1b[36m${text}\x1b[0m`;
 
-type Ended = "eos" | "yield" | "recall" | "reach" | "waste" | "imagined" | "mercy" | "tool";
+type Ended =
+  "eos" | "yield" | "recall" | "reach" | "waste" | "imagined" | "mercy" | "tool" | "listen" | "say";
 
 /** The record carries IH v3 and the original private headers before any sitting opens. */
 async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void> {
@@ -214,7 +279,7 @@ export async function runSitting(
   const writer = new Emp6Writer(store, signer, deps.laneHash);
   await ensureRecord(writer, options.interfaceWrittenBy);
   await landMetacognitionShelf(store, signer, deps.shelf);
-  await landSharedShelf(store, signer, deps.sharedShelf);   // the shared shelf: what the record does not hold yet lands, by hash
+  await landSharedShelf(store, signer, deps.sharedShelf); // the shared shelf: what the record does not hold yet lands, by hash
 
   const letter = fill(ROOM_LETTER_V4.text, { typist: options.typist });
   const nKeep = (await sampler.tokenize(letter)).length;
@@ -253,7 +318,8 @@ export async function runSitting(
   const sitting = new SittingWriter(store, signer, writer, ordinal, options.typist);
   const modelProps: Record<string, string | number> = {};
   const modelPath = props?.["model_path"];
-  if (typeof modelPath === "string") modelProps["path"] = modelPath;
+  if (typeof modelPath === "string") modelProps["basename"] = basename(modelPath);
+  const commonRoom = options.commonRoom ?? "off";
   const config: SittingConfig = {
     typist: options.typist,
     ctx: options.ctx,
@@ -277,6 +343,7 @@ export async function runSitting(
     started_at: deps.now().toISOString(),
     opening: { ...(first.shelf !== undefined ? { shelf: first.shelf } : {}), mirror: first.mirror },
     bound: { bytes: HEADER_BOUND_BYTES },
+    common_room: commonRoom,
   };
   const run = await sitting.open(config);
   out(dim(`[${sitting.runId} opened: RUN ${run.hash.slice(0, 16)}]\n`));
@@ -296,7 +363,41 @@ export async function runSitting(
     (line) => out(dim(`[${line}]\n`)),
   );
 
+  /** The last `listen:` return's mailbox cursor, or 0 before the writer has ever asked (bridge spec §3). */
+  const listenCursorOf = (entries: readonly Entry[]): number => {
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      const entry = entries[i] as Entry;
+      const body = bodyFields(entry.body);
+      if (entry.kind === "recall" && body?.["type"] === "COMMON_ROOM_LISTEN") {
+        const cursor = body["mailbox_cursor"];
+        return typeof cursor === "number" ? cursor : 0;
+      }
+    }
+    return 0;
+  };
+
   const takeLetters = async (): Promise<void> => {
+    if (deps.mailbox !== undefined) {
+      const rows = await deps.mailbox.readAll();
+      const dms = rows.filter((row) => row.kind === "dm");
+      const already = await deps.mailbox.dmCursor.read();
+      const fresh = dms.slice(already);
+      for (const row of fresh) {
+        const landed = await landChatEnvelopeDetailed(store, signer, {
+          kind: "dm",
+          from: row.from,
+          body: row.body,
+          body_sha256: row.sha256,
+        });
+        const title = sitting.letterTitle(landed.letter);
+        out(dim(`[${title.trimEnd()}]\n`));
+      }
+      if (fresh.length > 0) {
+        await deps.mailbox.dmCursor.write(already + fresh.length);
+        opening = openingOf().text;
+      }
+      return;
+    }
     const batch = pendingChat.splice(0, pendingChat.length);
     for (const env of batch) {
       const landed = await landChatEnvelopeDetailed(store, signer, env);
@@ -304,6 +405,64 @@ export async function runSitting(
       out(dim(`[${title.trimEnd()}]\n`));
     }
     if (batch.length > 0) opening = openingOf().text;
+  };
+
+  const wordsOf = (text: string): number =>
+    text.split(/\s+/).filter((word) => word.length > 0).length;
+
+  /** `listen:` (bridge spec §3): bounded, attributed, oldest first; what is never pulled never enters the record. */
+  const applyListen = async (): Promise<void> => {
+    if (deps.mailbox === undefined) return;
+    const rows = await deps.mailbox.readAll();
+    const eligible = rows.filter((row) => row.kind === "group" || row.kind === "feed");
+    const cursor = listenCursorOf(store.entries());
+    const rest = eligible.slice(cursor);
+    const shown: HeardMessage[] = [];
+    let consumed = 0;
+    let words = 0;
+    for (const row of rest) {
+      if (shown.length >= 6) break;
+      if (row.body.length > 400) {
+        consumed += 1;
+        out(dim(`[listen: a message from ${row.from} over 400 characters was skipped]\n`));
+        continue;
+      }
+      const rowWords = wordsOf(row.body);
+      // The very first eligible message is always shown whole, even alone over budget (never cut).
+      if (shown.length > 0 && words + rowWords > 150) break;
+      consumed += 1;
+      words += rowWords;
+      shown.push({ who: row.from, words: row.body });
+      await deps.mailbox.appendHeard({
+        speaker: row.from,
+        time: deps.now().toISOString(),
+        sha256: row.sha256,
+      });
+    }
+    const text = renderListenReturn(shown);
+    await sitting.listenReturn(text, cursor + consumed);
+    out(dim(text));
+  };
+
+  /** `say: WORDS` (bridge spec §4): held for the common room until the typist releases it. */
+  const applySay = async (line: string): Promise<void> => {
+    const words = sayWords(line);
+    if (words === undefined) return;
+    const tooLong = words.length > SAY_MAX_CHARS;
+    const served = `${tooLong ? SAY_TOO_LONG : SAY_HELD}\n`;
+    const entry = await sitting.toolReturn(TOOL_SAY, line.trim(), served);
+    if (!tooLong && deps.outbox !== undefined) {
+      const existing = await deps.outbox.readAll();
+      await deps.outbox.append({
+        id: nextOutboxId(existing),
+        at: deps.now().toISOString(),
+        status: "held",
+        words,
+        run_id: sitting.runId,
+        entry_hash: entry.hash,
+      });
+    }
+    out(dim(served));
   };
 
   const applyRecall = async (line: string): Promise<void> => {
@@ -416,6 +575,20 @@ export async function runSitting(
           ended = "tool";
           break;
         }
+        const listenLine =
+          commonRoom === "on" && grammar === undefined ? completedListenLine(soFar) : undefined;
+        if (listenLine !== undefined && burst.includes(listenLine)) {
+          controller.abort();
+          ended = "listen";
+          break;
+        }
+        const sayLine =
+          commonRoom === "on" && grammar === undefined ? completedSayLine(soFar) : undefined;
+        if (sayLine !== undefined && burst.includes(sayLine)) {
+          controller.abort();
+          ended = "say";
+          break;
+        }
         if (piece.stop) {
           stopType = piece.stop_type;
           stoppingWord = piece.stopping_word;
@@ -501,6 +674,16 @@ export async function runSitting(
           await applyRecall(trimmed);
           continue;
         }
+        if (commonRoom === "on" && trimmed.toLowerCase() === TOOL_LISTEN) {
+          await sitting.typed(line as string);
+          await applyListen();
+          continue;
+        }
+        if (commonRoom === "on" && sayWords(trimmed) !== undefined) {
+          await sitting.typed(line as string);
+          await applySay(trimmed);
+          continue;
+        }
         if (trimmed.startsWith("reach:") || trimmed === HAND_OVER) {
           await sitting.typed(line as string);
           const handed = completedHandOver(sitting.transcript);
@@ -548,6 +731,17 @@ export async function runSitting(
           again = true;
           continue;
         }
+        case "listen": {
+          await applyListen();
+          again = true;
+          continue;
+        }
+        case "say": {
+          const line = completedSayLine(sitting.transcript);
+          if (line !== undefined) await applySay(line);
+          again = true;
+          continue;
+        }
         default:
           continue;
       }
@@ -566,18 +760,36 @@ export async function runSitting(
 // ---------------------------------------------------------------------------------------------
 // The command-line wrapper: the real server, stdin, Ctrl-C, the record on disk.
 
-const ROOT = join(import.meta.dir, "../..");
+export const ROOT = join(import.meta.dir, "../..");
 const DATA = join(ROOT, "data/kaya");
 const KV = join(DATA, "kv");
-const RECORD = join(DATA, "record.ndjson");
-const KEY_PATH = join(DATA, "ed25519.pem");
+export const RECORD = join(DATA, "record.ndjson");
+export const KEY_PATH = join(DATA, "ed25519.pem");
 const META_PATH = join(KV, "kaya.json");
 const BURN_BIN = "kaya.burn.bin";
 const LIVE_BIN = "kaya.live.bin";
 const CTX = 8192;
 const BURST = 256;
+const MAILBOX_PATH = join(DATA, "mailbox.ndjson");
+const HEARD_PATH = join(DATA, "heard.ndjson");
+export const OUTBOX_PATH = join(DATA, "outbox.ndjson");
+const DM_CURSOR_PATH = join(KV, "mailbox-dm-cursor.json");
 
-async function loadKey(): Promise<KeyObject> {
+async function readDmCursor(path: string): Promise<number> {
+  try {
+    const parsed = JSON.parse(await readFile(path, "utf8")) as { n?: unknown };
+    return typeof parsed.n === "number" ? parsed.n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function writeDmCursor(path: string, n: number): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, JSON.stringify({ n }));
+}
+
+export async function loadKey(): Promise<KeyObject> {
   try {
     return createPrivateKey(await readFile(KEY_PATH, "utf8"));
   } catch {
@@ -588,7 +800,7 @@ async function loadKey(): Promise<KeyObject> {
   }
 }
 
-function typistFromArgs(argv: readonly string[]): string {
+export function typistFromArgs(argv: readonly string[]): string {
   const at = argv.indexOf("--typist");
   const name = at === -1 ? undefined : argv[at + 1];
   if (name === undefined || name.trim().length === 0) {
@@ -626,9 +838,17 @@ async function modelFacts(
       digest = await fileDigest(path);
       await writeFile(cachePath, JSON.stringify({ ...cached, [key]: digest }));
     }
-    return { path, size: info.size, mtime: new Date(info.mtimeMs).toISOString(), sha256: digest };
+    return {
+      basename: basename(path),
+      size: info.size,
+      mtime: new Date(info.mtimeMs).toISOString(),
+      sha256: digest,
+    };
   } catch (error) {
-    return { path, file: `NOT FOUND: ${String(error instanceof Error ? error.message : error)}` };
+    return {
+      basename: basename(path),
+      file: `NOT FOUND: ${String(error instanceof Error ? error.message : error)}`,
+    };
   }
 }
 
@@ -688,8 +908,43 @@ async function main(): Promise<void> {
     });
   const props = await sampler.props();
   const model = { url, ...(await modelFacts(props)) };
-  const chatUrl = resolveChatWsUrl();
-  const hmac = process.env["IPC_HMAC_SECRET"];
+  // Bridge spec §1: the switch. Off is byte-identical to before it existed — the sitting opens its
+  // own chat socket exactly as today. On, the always-on listener (kaya-listen.ts) holds `kaya` on
+  // the bus instead (two connections cannot both be kaya), and this sitting reads its mailbox.
+  const commonRoomOn = process.env["KAYA_COMMON_ROOM"]?.trim().toLowerCase() === "on";
+  const chat: SittingDeps["chat"] = commonRoomOn
+    ? undefined
+    : (() => {
+        const chatUrl = resolveChatWsUrl();
+        const hmac = process.env["IPC_HMAC_SECRET"];
+        return {
+          url: chatUrl,
+          target: process.env["CHAT_TARGET"]?.trim().toLowerCase() === "host" ? "host" : "local",
+          open: (onEnvelope: (env: ChatEnvelope) => void, onStatus: (line: string) => void) =>
+            openKayaChat({
+              url: chatUrl,
+              ...(hmac !== undefined && hmac.length > 0 ? { secret: hmac } : {}),
+              onEnvelope,
+              onStatus,
+            }),
+        };
+      })();
+  const mailbox: SittingDeps["mailbox"] = commonRoomOn
+    ? {
+        readAll: () => readMailboxRows(MAILBOX_PATH),
+        appendHeard: (row) => appendHeardRow(HEARD_PATH, row),
+        dmCursor: {
+          read: () => readDmCursor(DM_CURSOR_PATH),
+          write: (n) => writeDmCursor(DM_CURSOR_PATH, n),
+        },
+      }
+    : undefined;
+  const outbox: SittingDeps["outbox"] = commonRoomOn
+    ? {
+        readAll: () => readOutboxRows(OUTBOX_PATH),
+        append: (row) => appendOutboxRow(OUTBOX_PATH, row),
+      }
+    : undefined;
   const deps: SittingDeps = {
     sampler,
     store,
@@ -711,17 +966,9 @@ async function main(): Promise<void> {
         await writeFile(META_PATH, JSON.stringify(meta));
       },
     },
-    chat: {
-      url: chatUrl,
-      target: process.env["CHAT_TARGET"]?.trim().toLowerCase() === "host" ? "host" : "local",
-      open: (onEnvelope, onStatus) =>
-        openKayaChat({
-          url: chatUrl,
-          ...(hmac !== undefined && hmac.length > 0 ? { secret: hmac } : {}),
-          onEnvelope,
-          onStatus,
-        }),
-    },
+    ...(chat !== undefined ? { chat } : {}),
+    ...(mailbox !== undefined ? { mailbox } : {}),
+    ...(outbox !== undefined ? { outbox } : {}),
     model,
   };
   try {
@@ -734,6 +981,7 @@ async function main(): Promise<void> {
       liveBin: LIVE_BIN,
       interfaceWrittenBy:
         "fable (the ethics authority), 2026-09-18, on the Director's word; registered under the director's hand (R1)",
+      commonRoom: commonRoomOn ? "on" : "off",
     });
     process.stdout.write(
       dim(

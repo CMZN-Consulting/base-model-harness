@@ -26,6 +26,30 @@ export const TOOL_LINES: readonly string[] = [
   TOOL_RECALL,
 ];
 
+/**
+ * The common room's two lines (the Director, 2026-09-18, bridge spec §3-4): active only when the
+ * harness's `common_room` switch is "on" — never part of `TOOL_LINES`, and never taught by the
+ * interface header in this build.
+ *
+ *   listen:       what has arrived since the writer last asked comes back, oldest first, bounded
+ *   say: WORDS    the writer's words, held for the common room until the typist releases them
+ */
+export const TOOL_LISTEN = "listen:";
+export const TOOL_SAY = "say:";
+
+/** `listen:`'s served strings, byte for byte as given (bridge spec §3): one line per message. */
+export const LISTEN_HEAD = "[from the common room; others' words, not the writer's]";
+export const LISTEN_LINE = "{{who}}: {{words}}";
+export const LISTEN_END = "[end of the common room]";
+export const LISTEN_EMPTY = "[from the common room; nobody has spoken there since]";
+
+/** `say:`'s two served lines, byte for byte as given (bridge spec §4). */
+export const SAY_HELD =
+  "[kept for the common room; it is said there once the typist has read this page]";
+export const SAY_TOO_LONG = "[kept here; the common room takes shorter lines]";
+/** §4: the words a `say:` line may carry. */
+export const SAY_MAX_CHARS = 400;
+
 /** The harness's answer under a line set for later. `{{tool}}` is the line as written, e.g. `work:`. */
 export const TOOL_UNANSWERED = "[{{tool}} nothing answers this yet]";
 

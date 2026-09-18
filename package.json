@@ -15,7 +15,9 @@
     "fmt:check": "prettier --check .",
     "kaya": "bun src/runner/kaya-session.ts",
     "kaya:annotate": "bun src/runner/kaya-annotate-run.ts",
-    "kaya:pages": "bun src/runner/kaya-pages-cli.ts"
+    "kaya:pages": "bun src/runner/kaya-pages-cli.ts",
+    "kaya-listen": "bun src/runner/kaya-listen.ts",
+    "kaya-say": "bun src/runner/kaya-say.ts"
   },
   "devDependencies": {
     "@types/bun": "1.4.2",

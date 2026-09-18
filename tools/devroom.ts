@@ -1,13 +1,18 @@
 /**
- * Relay for Kaya/Esda's dev chat bus (Mycelium WS): `listen` prints incoming envelopes, `post`
- * sends one feed message as a given non-reserved id. For the desk lead to hand-copy into
+ * Relay for the panel's dev chat bus (Mycelium WS): `listen` prints incoming envelopes, `post`
+ * sends one feed message as a given panel id. For the desk lead to hand-copy into
  * ~/Workspace/sim/tools/devroom.ts — not wired into this repo. Uses the feed, not a group,
  * because a group's id is runtime-minted and unnameable across independent process runs.
+ * The secret is read from a name of its own, never the fleet's IPC bus secret: the panel must
+ * never hold that one, so the relay is built unable to use it, and starts working the day the
+ * chat bus has a secret of its own.
  */
 import { createHmac } from "node:crypto";
 
 const PINNED_CHAT_URL = "ws://127.0.0.1:9210/chat/ws"; // hard pin — excludes the prod bus (9110) too
-const RESERVED_IDS = new Set(["esda", "kaya"]); // reserved seats; this script never impersonates either
+// Allowlist, not a denylist: only the panel may post, under its own seats — arda, opus, fable,
+// grok, esda and kaya are all refused by construction, by never being in this set.
+const ALLOWED_POST_IDS = new Set(["l0", "l1", "r0", "r1", "manager"]);
 const OBSERVER_ID = "devroom"; // listen's hello id — an observer seat, not a speaker
 const ACK_TIMEOUT_MS = 5000; // a few seconds is plenty for a same-host dev bus round-trip
 const MAX_TEXT_CHARS = 400;
@@ -46,7 +51,8 @@ function connect(): Promise<WebSocket> {
   if (url !== PINNED_CHAT_URL) {
     throw new Error(`devroom: refused — only ${PINNED_CHAT_URL} is allowed, got "${url}"`);
   }
-  const socket = new WebSocket(signChatWsUrl(url, process.env["IPC_HMAC_SECRET"]));
+  const secretEnvName = process.env["DEVROOM_SECRET_ENV"] ?? "CHAT_HMAC_SECRET";
+  const socket = new WebSocket(signChatWsUrl(url, process.env[secretEnvName]));
   return new Promise((resolve, reject) => {
     socket.addEventListener("open", () => resolve(socket));
     socket.addEventListener("error", () => reject(new Error("devroom: socket failed to open")));
@@ -130,11 +136,8 @@ async function post(argv: readonly string[]): Promise<number> {
   const text = flagValue(argv, "--text");
   if (id === undefined) throw new Error("devroom post: --as ID is required");
   if (text === undefined) throw new Error('devroom post: --text "WORDS" is required');
-  if (id !== id.toLowerCase()) {
-    throw new Error(`devroom post: id must be all-lowercase, got "${id}"`);
-  }
-  if (RESERVED_IDS.has(id)) {
-    throw new Error(`devroom post: id "${id}" is a reserved seat and may not be impersonated`);
+  if (!ALLOWED_POST_IDS.has(id)) {
+    throw new Error(`devroom post: id "${id}" is not a panel seat (l0, l1, r0, r1, manager only)`);
   }
   if (text.length > MAX_TEXT_CHARS) {
     throw new Error(

@@ -113,6 +113,8 @@ function connectOnce(deps: ListenerDeps): Promise<void> {
             continue;
           }
           socket.send(JSON.stringify({ type: "feed", body: row.words }));
+          // No ack correlation: feed_post's reply carries no request id, so this marks "released"
+          // the moment the frame is sent, not once mycelium has actually accepted it.
           await appendOutboxRow(deps.outboxPath, {
             ...row,
             at: deps.now().toISOString(),

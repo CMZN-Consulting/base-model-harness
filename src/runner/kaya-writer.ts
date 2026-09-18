@@ -55,10 +55,19 @@ export type SittingConfig = {
   readonly model: Readonly<Record<string, string | number>>;
   readonly chat: Readonly<Record<string, string>> | "none";
   readonly started_at: string;
-  /** What stood in the opening: the shelf passage's entry and the mirror's pages, by hash. */
-  readonly opening: { readonly shelf?: Hash; readonly mirror: readonly Hash[] };
+  /**
+   * What stood in the opening: the shelf passage's entry and the mirror's pages, by hash; and the
+   * pages the example-pages switch stood on the shelf, when it stood any (kaya-examples.ts).
+   */
+  readonly opening: {
+    readonly shelf?: Hash;
+    readonly mirror: readonly Hash[];
+    readonly examples?: readonly Hash[];
+  };
   /** R6: the size bound a rewritten page of method must keep, stated. */
   readonly bound: { readonly bytes: number };
+  /** The example-pages switch, recorded when it is not `off` (under `off` the RUN is as before). */
+  readonly example_pages?: Readonly<Record<string, JsonValue>>;
 };
 
 export type BurstMeta = {
@@ -196,9 +205,15 @@ export class SittingWriter {
         opening: {
           ...(config.opening.shelf !== undefined ? { shelf: config.opening.shelf } : {}),
           mirror: [...config.opening.mirror],
+          ...(config.opening.examples !== undefined
+            ? { examples: [...config.opening.examples] }
+            : {}),
         },
         bound: { bytes: config.bound.bytes },
         reach_unbounded: REACH_UNBOUNDED,
+        ...(config.example_pages !== undefined
+          ? { example_pages: { ...config.example_pages } }
+          : {}),
       },
     });
     return this.run;
@@ -267,8 +282,11 @@ export class SittingWriter {
     return entry;
   }
 
-  /** A recall return as it stood on the page; recorded as DERIVED over its hits (I3). */
-  async recallReturn(query: string, hits: readonly RecallHit[]): Promise<Entry> {
+  /**
+   * A recall return as it stood on the page; recorded as DERIVED over its hits (I3). `lookup` names
+   * the line for outside material when that line, not recall:, brought the hits (kaya-examples.ts).
+   */
+  async recallReturn(query: string, hits: readonly RecallHit[], lookup?: string): Promise<Entry> {
     this.assertOpen();
     const text = renderRecallReturn(query, hits);
     const entry = await this.writer.append({
@@ -281,6 +299,7 @@ export class SittingWriter {
         type: "NAMED_RECALL",
         run_id: this.runId,
         query,
+        ...(lookup !== undefined ? { lookup } : {}),
         hashes: hits.map((hit) => hit.hash),
         excerpts: hits.map((hit) => hit.excerpt),
         text,

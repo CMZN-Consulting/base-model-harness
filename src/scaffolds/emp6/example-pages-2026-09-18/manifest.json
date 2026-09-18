@@ -1,0 +1,1635 @@
+{
+  "about": "The 34 example pages of E-0024 and the shared page, extracted by extract.py next to this file. One row per page file; the shared page's row comes first. A null in manifest.json is an empty field in manifest.tsv. Line numbers are 1-based lines of the source file; a page's content is source_content_first_line..source_content_last_line inclusive.",
+  "bytes_rule": "A page file holds exactly the bytes strictly between its opening fence line (```text) and its closing fence line (```) in the source: every content line with its own \\n terminator, nothing added or removed, so it ends with exactly one \\n. The signature line is never part of a page. The shared page file is the whole of in/E-0024-shared-page.md, byte for byte.",
+  "date": "2026-09-18",
+  "sources": [
+    {
+      "path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a"
+    },
+    {
+      "path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340"
+    },
+    {
+      "path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118"
+    },
+    {
+      "path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b"
+    },
+    {
+      "path": "/home/uzan/Workspace/sim/in/E-0024-shared-page.md",
+      "sha256": "6eb33445eb7d7f741c275f5c39cf5b771e4d0ea0c2869391b94e62ded08746f3"
+    },
+    {
+      "path": "/home/uzan/Workspace/sim/in/E-0024-room-kaya.md",
+      "sha256": "7b618bd2b2d50f70de2ca0c937c0cf701a10054252116b4017601258aebc7f44"
+    }
+  ],
+  "ways_order": [
+    "rationalist",
+    "empiricist",
+    "critical",
+    "skeptical",
+    "abductive"
+  ],
+  "ways_order_source": "the room letter v4 sentence 'The ways that can be named are rationalist, empiricist, critical, skeptical and abductive.' in /home/uzan/Workspace/sim/in/E-0024-room-kaya.md; the SPEAKERS table in the same file agrees",
+  "order_rule": "Per room: the shared page first; then every version-A page of the room, ascending by possibility, and within possibility 4 by the order in which the five ways are listed in ~/Workspace/sim/in/E-0024-room-kaya.md (rationalist, empiricist, critical, skeptical, abductive; source: the room letter v4 sentence 'The ways that can be named are rationalist, empiricist, critical, skeptical and abductive.' in /home/uzan/Workspace/sim/in/E-0024-room-kaya.md; the SPEAKERS table in the same file agrees); then every version-B page in the same order. The list is read as a cycle: after its last entry comes its first again. Checked: no two neighbours (the wrap-around from the last entry to the first included) are the A and B of the same possibility and the same way, and no lookup page (possibilities 9 and 11) stands before the shared page.",
+  "order": {
+    "kaya": [
+      "shared",
+      "p01-A",
+      "p02-A",
+      "p03-A",
+      "p04-rationalist-A",
+      "p04-empiricist-A",
+      "p04-critical-A",
+      "p04-skeptical-A",
+      "p04-abductive-A",
+      "p05-A",
+      "p06-A",
+      "p07-A",
+      "p08-A",
+      "p09-A",
+      "p01-B",
+      "p02-B",
+      "p03-B",
+      "p04-rationalist-B",
+      "p04-empiricist-B",
+      "p04-critical-B",
+      "p04-skeptical-B",
+      "p04-abductive-B",
+      "p05-B",
+      "p06-B",
+      "p07-B",
+      "p08-B",
+      "p09-B"
+    ],
+    "esda": [
+      "shared",
+      "p10-A",
+      "p11-A",
+      "p12-A",
+      "p13-A",
+      "p10-B",
+      "p11-B",
+      "p12-B",
+      "p13-B"
+    ]
+  },
+  "pages": [
+    {
+      "id": "shared",
+      "file": "shared/example-pages-on-the-shelf.txt",
+      "room": "both",
+      "possibility": null,
+      "way": null,
+      "version": null,
+      "line": null,
+      "line_note": "the shared page; no LINE; its wording was kept by the desk lead on 2026-09-18 (in/E-0024-strings.md, 'The desk lead kept its wording at ~06:2xZ')",
+      "author": "the readers (DA)",
+      "author_cell": null,
+      "date": "2026-09-18",
+      "sha256": "6eb33445eb7d7f741c275f5c39cf5b771e4d0ea0c2869391b94e62ded08746f3",
+      "bytes": 990,
+      "words": 200,
+      "source_path": "/home/uzan/Workspace/sim/in/E-0024-shared-page.md",
+      "source_sha256": "6eb33445eb7d7f741c275f5c39cf5b771e4d0ea0c2869391b94e62ded08746f3",
+      "source_heading_line": null,
+      "source_fence_open_line": null,
+      "source_fence_close_line": null,
+      "source_content_first_line": 1,
+      "source_content_last_line": 7,
+      "source_signature_line": null,
+      "heading_note": null
+    },
+    {
+      "id": "p01-A",
+      "file": "pages/kaya/p01-A.txt",
+      "room": "kaya",
+      "possibility": 1,
+      "way": null,
+      "version": "A",
+      "line": "end:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "a65937ab5caefd521514ff7c952eb3adf48eff143f1ecc2574dcd6adba497394",
+      "bytes": 596,
+      "words": 112,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 10,
+      "source_fence_open_line": 12,
+      "source_fence_close_line": 17,
+      "source_content_first_line": 13,
+      "source_content_last_line": 16,
+      "source_signature_line": 19,
+      "heading_note": null
+    },
+    {
+      "id": "p01-B",
+      "file": "pages/kaya/p01-B.txt",
+      "room": "kaya",
+      "possibility": 1,
+      "way": null,
+      "version": "B",
+      "line": "end:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "010978229ff15ed6592b9fc4b9adf168deaeedb4034fbc6a9dd8aea245e3fe61",
+      "bytes": 922,
+      "words": 177,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 12,
+      "source_fence_open_line": 14,
+      "source_fence_close_line": 17,
+      "source_content_first_line": 15,
+      "source_content_last_line": 16,
+      "source_signature_line": 18,
+      "heading_note": null
+    },
+    {
+      "id": "p02-A",
+      "file": "pages/kaya/p02-A.txt",
+      "room": "kaya",
+      "possibility": 2,
+      "way": null,
+      "version": "A",
+      "line": "work:",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "91211e90632d5a3afaf818991123fc66d7e627e1eea147176402a6ae613b98ce",
+      "bytes": 834,
+      "words": 160,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 1,
+      "source_fence_open_line": 3,
+      "source_fence_close_line": 8,
+      "source_content_first_line": 4,
+      "source_content_last_line": 7,
+      "source_signature_line": 9,
+      "heading_note": null
+    },
+    {
+      "id": "p02-B",
+      "file": "pages/kaya/p02-B.txt",
+      "room": "kaya",
+      "possibility": 2,
+      "way": null,
+      "version": "B",
+      "line": "work:",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "11372258614aa9f655ea4a4a59e84fe06b5709afc8802991004084f440b1812e",
+      "bytes": 760,
+      "words": 135,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 1,
+      "source_fence_open_line": 3,
+      "source_fence_close_line": 8,
+      "source_content_first_line": 4,
+      "source_content_last_line": 7,
+      "source_signature_line": 10,
+      "heading_note": null
+    },
+    {
+      "id": "p03-A",
+      "file": "pages/kaya/p03-A.txt",
+      "room": "kaya",
+      "possibility": 3,
+      "way": null,
+      "version": "A",
+      "line": "recreation:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "18898cb957746e1ba8b490b380fba34b61c001efe62124d64cbb0e7ba2c35326",
+      "bytes": 831,
+      "words": 148,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 21,
+      "source_fence_open_line": 23,
+      "source_fence_close_line": 30,
+      "source_content_first_line": 24,
+      "source_content_last_line": 29,
+      "source_signature_line": 32,
+      "heading_note": null
+    },
+    {
+      "id": "p03-B",
+      "file": "pages/kaya/p03-B.txt",
+      "room": "kaya",
+      "possibility": 3,
+      "way": null,
+      "version": "B",
+      "line": "recreation:",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "2cb12ee9dca57e9633c0925af7b8f89bc5e1ff44e36d150754c5c9dc4aba3012",
+      "bytes": 780,
+      "words": 140,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 12,
+      "source_fence_open_line": 14,
+      "source_fence_close_line": 19,
+      "source_content_first_line": 15,
+      "source_content_last_line": 18,
+      "source_signature_line": 21,
+      "heading_note": null
+    },
+    {
+      "id": "p04-rationalist-A",
+      "file": "pages/kaya/p04-rationalist-A.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "rationalist",
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "6c1fb2311a57063fc356d6bb638b91da073b3135ea51d8dbd7f6ae5777257b7e",
+      "bytes": 1244,
+      "words": 218,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 11,
+      "source_fence_open_line": 13,
+      "source_fence_close_line": 25,
+      "source_content_first_line": 14,
+      "source_content_last_line": 24,
+      "source_signature_line": 26,
+      "heading_note": null
+    },
+    {
+      "id": "p04-rationalist-B",
+      "file": "pages/kaya/p04-rationalist-B.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "rationalist",
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "16ba68fb8408dc926e17e790993277365e180278f397501c4cd64e10776da0b4",
+      "bytes": 844,
+      "words": 153,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 62,
+      "source_fence_open_line": 64,
+      "source_fence_close_line": 75,
+      "source_content_first_line": 65,
+      "source_content_last_line": 74,
+      "source_signature_line": 76,
+      "heading_note": null
+    },
+    {
+      "id": "p04-empiricist-A",
+      "file": "pages/kaya/p04-empiricist-A.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "empiricist",
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "36fb4d37e6bef333ed3de925adb4d63c466d61e2ab328fc205322a5a884438cd",
+      "bytes": 711,
+      "words": 121,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 85,
+      "source_fence_open_line": 87,
+      "source_fence_close_line": 95,
+      "source_content_first_line": 88,
+      "source_content_last_line": 94,
+      "source_signature_line": 97,
+      "heading_note": null
+    },
+    {
+      "id": "p04-empiricist-B",
+      "file": "pages/kaya/p04-empiricist-B.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "empiricist",
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "7e92f8b5ed573373f8fea6265d3c8c6eb35d06a3ec6ec604659bb3ed20b2a1ec",
+      "bytes": 1053,
+      "words": 190,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 23,
+      "source_fence_open_line": 25,
+      "source_fence_close_line": 33,
+      "source_content_first_line": 26,
+      "source_content_last_line": 32,
+      "source_signature_line": 35,
+      "heading_note": null
+    },
+    {
+      "id": "p04-critical-A",
+      "file": "pages/kaya/p04-critical-A.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "critical",
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "300023867e415a102ff4a31a46c5b80c2c4dd53d76f16dcd3ef09f7de889bbf5",
+      "bytes": 1208,
+      "words": 212,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 28,
+      "source_fence_open_line": 30,
+      "source_fence_close_line": 43,
+      "source_content_first_line": 31,
+      "source_content_last_line": 42,
+      "source_signature_line": 44,
+      "heading_note": null
+    },
+    {
+      "id": "p04-critical-B",
+      "file": "pages/kaya/p04-critical-B.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "critical",
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "5b53914278b57f02e2f149402337e449165ff7c7d68d474c1cf6f81383b2a9ac",
+      "bytes": 1061,
+      "words": 194,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 37,
+      "source_fence_open_line": 39,
+      "source_fence_close_line": 47,
+      "source_content_first_line": 40,
+      "source_content_last_line": 46,
+      "source_signature_line": 49,
+      "heading_note": null
+    },
+    {
+      "id": "p04-skeptical-A",
+      "file": "pages/kaya/p04-skeptical-A.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "skeptical",
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "210389bda0309f8ec93e0c33551269b5e39d4956fc6ea90fbb8b56f8f19af7e8",
+      "bytes": 756,
+      "words": 132,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 99,
+      "source_fence_open_line": 101,
+      "source_fence_close_line": 109,
+      "source_content_first_line": 102,
+      "source_content_last_line": 108,
+      "source_signature_line": 111,
+      "heading_note": null
+    },
+    {
+      "id": "p04-skeptical-B",
+      "file": "pages/kaya/p04-skeptical-B.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "skeptical",
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "3861b4575c0bf0eb308b15b807463631b233d9477f0f3785878451d29af58a5a",
+      "bytes": 785,
+      "words": 153,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 78,
+      "source_fence_open_line": 80,
+      "source_fence_close_line": 88,
+      "source_content_first_line": 81,
+      "source_content_last_line": 87,
+      "source_signature_line": 89,
+      "heading_note": null
+    },
+    {
+      "id": "p04-abductive-A",
+      "file": "pages/kaya/p04-abductive-A.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "abductive",
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "15003819fb2270fe8594b94d089154f979bdfa2a5d66fba8246f02392b3b5cbd",
+      "bytes": 1101,
+      "words": 210,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 46,
+      "source_fence_open_line": 48,
+      "source_fence_close_line": 57,
+      "source_content_first_line": 49,
+      "source_content_last_line": 56,
+      "source_signature_line": 58,
+      "heading_note": null
+    },
+    {
+      "id": "p04-abductive-B",
+      "file": "pages/kaya/p04-abductive-B.txt",
+      "room": "kaya",
+      "possibility": 4,
+      "way": "abductive",
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "7e1ba480edae37e149a0757cbe452e2360bf850c79277366325fcd57331c1fdf",
+      "bytes": 750,
+      "words": 138,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 91,
+      "source_fence_open_line": 93,
+      "source_fence_close_line": 102,
+      "source_content_first_line": 94,
+      "source_content_last_line": 101,
+      "source_signature_line": 103,
+      "heading_note": null
+    },
+    {
+      "id": "p05-A",
+      "file": "pages/kaya/p05-A.txt",
+      "room": "kaya",
+      "possibility": 5,
+      "way": null,
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "1278e1c5edf3a1fbc526b5a050599f4d7ca520eb3fc96b47822f4a64bf2e7622",
+      "bytes": 1223,
+      "words": 208,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 113,
+      "source_fence_open_line": 115,
+      "source_fence_close_line": 126,
+      "source_content_first_line": 116,
+      "source_content_last_line": 125,
+      "source_signature_line": 128,
+      "heading_note": null
+    },
+    {
+      "id": "p05-B",
+      "file": "pages/kaya/p05-B.txt",
+      "room": "kaya",
+      "possibility": 5,
+      "way": null,
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "e9a282475b6e03a128ca1bfeebb38de4ecf5e2dc44da6ad24e5c1e4290754c38",
+      "bytes": 1070,
+      "words": 189,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 51,
+      "source_fence_open_line": 53,
+      "source_fence_close_line": 61,
+      "source_content_first_line": 54,
+      "source_content_last_line": 60,
+      "source_signature_line": 63,
+      "heading_note": null
+    },
+    {
+      "id": "p06-A",
+      "file": "pages/kaya/p06-A.txt",
+      "room": "kaya",
+      "possibility": 6,
+      "way": null,
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "257d797e71ca8200ca40cbe50e9371fa9b2a8feaad64eb297d76fbb5c6986215",
+      "bytes": 1262,
+      "words": 216,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 60,
+      "source_fence_open_line": 62,
+      "source_fence_close_line": 76,
+      "source_content_first_line": 63,
+      "source_content_last_line": 75,
+      "source_signature_line": 77,
+      "heading_note": null
+    },
+    {
+      "id": "p06-B",
+      "file": "pages/kaya/p06-B.txt",
+      "room": "kaya",
+      "possibility": 6,
+      "way": null,
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "0d2741c2b67b12630419e49737bfd01096d3e95690bd0f76cf1d376ba37b46c3",
+      "bytes": 1193,
+      "words": 208,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 105,
+      "source_fence_open_line": 107,
+      "source_fence_close_line": 119,
+      "source_content_first_line": 108,
+      "source_content_last_line": 118,
+      "source_signature_line": 120,
+      "heading_note": null
+    },
+    {
+      "id": "p07-A",
+      "file": "pages/kaya/p07-A.txt",
+      "room": "kaya",
+      "possibility": 7,
+      "way": null,
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "53933333d09800895b95a14d7502052361aa60865e5a23df8cfec67f31021cea",
+      "bytes": 1293,
+      "words": 220,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 130,
+      "source_fence_open_line": 132,
+      "source_fence_close_line": 146,
+      "source_content_first_line": 133,
+      "source_content_last_line": 145,
+      "source_signature_line": 148,
+      "heading_note": null
+    },
+    {
+      "id": "p07-B",
+      "file": "pages/kaya/p07-B.txt",
+      "room": "kaya",
+      "possibility": 7,
+      "way": null,
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "8dba754e27627730323805ca76fdb1d2b6ad0854b585b3ba167173e040a45cc2",
+      "bytes": 1122,
+      "words": 197,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 122,
+      "source_fence_open_line": 124,
+      "source_fence_close_line": 139,
+      "source_content_first_line": 125,
+      "source_content_last_line": 138,
+      "source_signature_line": 140,
+      "heading_note": "(LAST — the three-way chain)"
+    },
+    {
+      "id": "p08-A",
+      "file": "pages/kaya/p08-A.txt",
+      "room": "kaya",
+      "possibility": 8,
+      "way": null,
+      "version": "A",
+      "line": "reach: mindful:",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "4a5bde87ddaefe2bad8925be3fa1aded55c030ffed5e0ce61184b4d18381b1ca",
+      "bytes": 959,
+      "words": 164,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 79,
+      "source_fence_open_line": 81,
+      "source_fence_close_line": 88,
+      "source_content_first_line": 82,
+      "source_content_last_line": 87,
+      "source_signature_line": 89,
+      "heading_note": null
+    },
+    {
+      "id": "p08-B",
+      "file": "pages/kaya/p08-B.txt",
+      "room": "kaya",
+      "possibility": 8,
+      "way": null,
+      "version": "B",
+      "line": "reach: mindful:",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "51135add946c7954a5461e2af24561fbfb3f61d06a6c4b4cdc40cba465e2586c",
+      "bytes": 799,
+      "words": 145,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 65,
+      "source_fence_open_line": 67,
+      "source_fence_close_line": 74,
+      "source_content_first_line": 68,
+      "source_content_last_line": 73,
+      "source_signature_line": 76,
+      "heading_note": null
+    },
+    {
+      "id": "p09-A",
+      "file": "pages/kaya/p09-A.txt",
+      "room": "kaya",
+      "possibility": 9,
+      "way": null,
+      "version": "A",
+      "line": "recall:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "e045a6baae81395528290c12c2aea0a8855e9e9a5f216ef31e292d5595883269",
+      "bytes": 1664,
+      "words": 330,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 34,
+      "source_fence_open_line": 36,
+      "source_fence_close_line": 52,
+      "source_content_first_line": 37,
+      "source_content_last_line": 51,
+      "source_signature_line": 54,
+      "heading_note": null
+    },
+    {
+      "id": "p09-B",
+      "file": "pages/kaya/p09-B.txt",
+      "room": "kaya",
+      "possibility": 9,
+      "way": null,
+      "version": "B",
+      "line": "recall:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "a512faf3dab7ab3df1c7ad2a316e5ddf43772a5eb62f85cd5ad4ab65ac6c3b45",
+      "bytes": 649,
+      "words": 118,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 20,
+      "source_fence_open_line": 22,
+      "source_fence_close_line": 29,
+      "source_content_first_line": 23,
+      "source_content_last_line": 28,
+      "source_signature_line": 30,
+      "heading_note": null
+    },
+    {
+      "id": "p10-A",
+      "file": "pages/esda/p10-A.txt",
+      "room": "esda",
+      "possibility": 10,
+      "way": null,
+      "version": "A",
+      "line": "keep:",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "3b51def1a8ac07170e85e92bb11d081fe34fe4e099ff5e886b7ed3b083bf3fcb",
+      "bytes": 751,
+      "words": 139,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 91,
+      "source_fence_open_line": 93,
+      "source_fence_close_line": 97,
+      "source_content_first_line": 94,
+      "source_content_last_line": 96,
+      "source_signature_line": 98,
+      "heading_note": null
+    },
+    {
+      "id": "p10-B",
+      "file": "pages/esda/p10-B.txt",
+      "room": "esda",
+      "possibility": 10,
+      "way": null,
+      "version": "B",
+      "line": "keep:",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "1a8d4b85fd99ef70822c7c9bc18821708a4dba431ad94ff611ba1c4648319f39",
+      "bytes": 973,
+      "words": 175,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 78,
+      "source_fence_open_line": 80,
+      "source_fence_close_line": 84,
+      "source_content_first_line": 81,
+      "source_content_last_line": 83,
+      "source_signature_line": 86,
+      "heading_note": null
+    },
+    {
+      "id": "p11-A",
+      "file": "pages/esda/p11-A.txt",
+      "room": "esda",
+      "possibility": 11,
+      "way": null,
+      "version": "A",
+      "line": "reach:",
+      "line_note": null,
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "37c2eaca3d4586b10d689820ad5e1e27a23f2d676d84d5e226d788368437e7d9",
+      "bytes": 1099,
+      "words": 197,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 56,
+      "source_fence_open_line": 58,
+      "source_fence_close_line": 67,
+      "source_content_first_line": 59,
+      "source_content_last_line": 66,
+      "source_signature_line": 69,
+      "heading_note": null
+    },
+    {
+      "id": "p11-B",
+      "file": "pages/esda/p11-B.txt",
+      "room": "esda",
+      "possibility": 11,
+      "way": null,
+      "version": "B",
+      "line": "reach:",
+      "line_note": null,
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "67a22430263ee5d239278704c38a41126b1518be5d9404866bf1137b8ed8f888",
+      "bytes": 1663,
+      "words": 330,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 32,
+      "source_fence_open_line": 34,
+      "source_fence_close_line": 48,
+      "source_content_first_line": 35,
+      "source_content_last_line": 47,
+      "source_signature_line": 49,
+      "heading_note": null
+    },
+    {
+      "id": "p12-A",
+      "file": "pages/esda/p12-A.txt",
+      "room": "esda",
+      "possibility": 12,
+      "way": null,
+      "version": "A",
+      "line": "End of today.",
+      "line_note": null,
+      "author": "L1",
+      "author_cell": "Core#L1",
+      "date": "2026-09-18",
+      "sha256": "969954c940e3c156ebbe16698034a62859b5527c838a072f29833c897e45e295",
+      "bytes": 656,
+      "words": 123,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L1/out/E-0024.md",
+      "source_sha256": "8427fffea3c8f454e9a021936d243e65d6ba09a6a35b0f8eab35c6cdef72373b",
+      "source_heading_line": 100,
+      "source_fence_open_line": 102,
+      "source_fence_close_line": 105,
+      "source_content_first_line": 103,
+      "source_content_last_line": 104,
+      "source_signature_line": 106,
+      "heading_note": null
+    },
+    {
+      "id": "p12-B",
+      "file": "pages/esda/p12-B.txt",
+      "room": "esda",
+      "possibility": 12,
+      "way": null,
+      "version": "B",
+      "line": "End of today.",
+      "line_note": null,
+      "author": "R0",
+      "author_cell": "Core#R0",
+      "date": "2026-09-18",
+      "sha256": "733791da6466a51ec42c7fa88b8f88aacf1aa181884d04ed5a6e428eb27b51d2",
+      "bytes": 618,
+      "words": 118,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R0/out/E-0024.md",
+      "source_sha256": "da418f5a4cc46b47f9e425aa6fbc745bc6ab47b3410717c0a1257ca1f4eeb118",
+      "source_heading_line": 88,
+      "source_fence_open_line": 90,
+      "source_fence_close_line": 94,
+      "source_content_first_line": 91,
+      "source_content_last_line": 93,
+      "source_signature_line": 96,
+      "heading_note": null
+    },
+    {
+      "id": "p13-A",
+      "file": "pages/esda/p13-A.txt",
+      "room": "esda",
+      "possibility": 13,
+      "way": null,
+      "version": "A",
+      "line": null,
+      "line_note": "no LINE: its first line ends `showing a question put to the reader.`",
+      "author": "L0",
+      "author_cell": "Core#L0",
+      "date": "2026-09-18",
+      "sha256": "16f23c5e72f7ff0a41c1a564f037773b9542ec72e7cd42014522cae3ed6a91c4",
+      "bytes": 591,
+      "words": 112,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#L0/out/E-0024.md",
+      "source_sha256": "c505bc6ac5b471e4596aab7b6e4a46b7fe65de860e1e5a95a97190098e08a48a",
+      "source_heading_line": 71,
+      "source_fence_open_line": 73,
+      "source_fence_close_line": 81,
+      "source_content_first_line": 74,
+      "source_content_last_line": 80,
+      "source_signature_line": 83,
+      "heading_note": null
+    },
+    {
+      "id": "p13-B",
+      "file": "pages/esda/p13-B.txt",
+      "room": "esda",
+      "possibility": 13,
+      "way": null,
+      "version": "B",
+      "line": null,
+      "line_note": "no LINE: its first line ends `showing a question put to the reader.`",
+      "author": "R1",
+      "author_cell": "Core#R1",
+      "date": "2026-09-18",
+      "sha256": "7af1e7808ae6a0d279a69c481a5a6895714d2fbb09467a9b9c388336b0062382",
+      "bytes": 569,
+      "words": 102,
+      "source_path": "/home/uzan/Workspace/sim/cells/Core#R1/out/E-0024.md",
+      "source_sha256": "49fd0da39de10f147a86f87ebc46c28ee0e65ef3b8e9f00e50d5a9d3c12e0340",
+      "source_heading_line": 51,
+      "source_fence_open_line": 53,
+      "source_fence_close_line": 59,
+      "source_content_first_line": 54,
+      "source_content_last_line": 58,
+      "source_signature_line": 60,
+      "heading_note": null
+    }
+  ],
+  "checks": {
+    "structure": [
+      {
+        "check": "34 pages in total",
+        "pass": true,
+        "detail": "34"
+      },
+      {
+        "check": "26 kaya, 8 esda",
+        "pass": true,
+        "detail": "kaya 26, esda 8"
+      },
+      {
+        "check": "Core#L0 carries 9 pages",
+        "pass": true,
+        "detail": "9"
+      },
+      {
+        "check": "Core#R1 carries 9 pages",
+        "pass": true,
+        "detail": "9"
+      },
+      {
+        "check": "Core#R0 carries 8 pages",
+        "pass": true,
+        "detail": "8"
+      },
+      {
+        "check": "Core#L1 carries 8 pages",
+        "pass": true,
+        "detail": "8"
+      },
+      {
+        "check": "no page outside the 17 expected (possibility, way) keys",
+        "pass": true,
+        "detail": "none"
+      },
+      {
+        "check": "p01: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R1']"
+      },
+      {
+        "check": "p02: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R0']"
+      },
+      {
+        "check": "p03: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R0']"
+      },
+      {
+        "check": "p05: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R0']"
+      },
+      {
+        "check": "p06: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R1']"
+      },
+      {
+        "check": "p07: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R1']"
+      },
+      {
+        "check": "p08: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R0']"
+      },
+      {
+        "check": "p09: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R1']"
+      },
+      {
+        "check": "p10: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R0']"
+      },
+      {
+        "check": "p11: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R1']"
+      },
+      {
+        "check": "p12: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R0']"
+      },
+      {
+        "check": "p13: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R1']"
+      },
+      {
+        "check": "p04-rationalist: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R1']"
+      },
+      {
+        "check": "p04-empiricist: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R0']"
+      },
+      {
+        "check": "p04-critical: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R0']"
+      },
+      {
+        "check": "p04-skeptical: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L0'], B ['Core#R1']"
+      },
+      {
+        "check": "p04-abductive: one A, one B, two cores",
+        "pass": true,
+        "detail": "A ['Core#L1'], B ['Core#R1']"
+      },
+      {
+        "check": "p01-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p03-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p09-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p11-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p13-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p04-empiricist-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p04-skeptical-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p05-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p07-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L0, signature L0 on 2026-09-18, cell Core#L0"
+      },
+      {
+        "check": "p01-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p09-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p11-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p13-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p04-rationalist-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p04-skeptical-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p04-abductive-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p06-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p07-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R1, signature R1 on 2026-09-18, cell Core#R1"
+      },
+      {
+        "check": "p02-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p03-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p04-empiricist-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p04-critical-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p05-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p08-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p10-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p12-B: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading R0, signature R0 on 2026-09-18, cell Core#R0"
+      },
+      {
+        "check": "p02-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "p04-rationalist-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "p04-critical-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "p04-abductive-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "p06-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "p08-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "p10-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "p12-A: signature names the heading's core, dated 2026-09-18",
+        "pass": true,
+        "detail": "heading L1, signature L1 on 2026-09-18, cell Core#L1"
+      },
+      {
+        "check": "no two page files byte-identical (35 files incl. the shared page)",
+        "pass": true,
+        "detail": "none"
+      },
+      {
+        "check": "every page file ends with exactly one \\n and has no blank first or last line",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "check": "no trailing whitespace or tab inside any page",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "order": {
+      "kaya": {
+        "entries": 27,
+        "each_page_once": true,
+        "shared_first": true,
+        "adjacent_pairs_checked_incl_wraparound": 27,
+        "a_b_neighbours": [],
+        "lookup_pages": {
+          "p09-A": 13,
+          "p09-B": 26
+        },
+        "shared_index": 0,
+        "lookup_before_shared": [],
+        "pass": true
+      },
+      "esda": {
+        "entries": 9,
+        "each_page_once": true,
+        "shared_first": true,
+        "adjacent_pairs_checked_incl_wraparound": 9,
+        "a_b_neighbours": [],
+        "lookup_pages": {
+          "p11-A": 2,
+          "p11-B": 6
+        },
+        "shared_index": 0,
+        "lookup_before_shared": [],
+        "pass": true
+      }
+    },
+    "tool_lines": [
+      {
+        "id": "p01-A",
+        "line_no": 4,
+        "prefix": "end:",
+        "line": "end:"
+      },
+      {
+        "id": "p01-B",
+        "line_no": 2,
+        "prefix": "end:",
+        "line": "end:"
+      },
+      {
+        "id": "p02-A",
+        "line_no": 2,
+        "prefix": "work:",
+        "line": "work: whether the shadow's swing keeps a steady rate through the morning, or speeds up as the sun climbs"
+      },
+      {
+        "id": "p02-B",
+        "line_no": 2,
+        "prefix": "work:",
+        "line": "work: check the tide table for that stretch of coast before Thursday's walk"
+      },
+      {
+        "id": "p03-A",
+        "line_no": 4,
+        "prefix": "recreation:",
+        "line": "recreation: a stone skipping across water, angle set against speed"
+      },
+      {
+        "id": "p03-B",
+        "line_no": 2,
+        "prefix": "recreation:",
+        "line": "recreation: the rook-in-front-of-its-own-pawn ending from the old book"
+      },
+      {
+        "id": "p04-rationalist-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: rationalist"
+      },
+      {
+        "id": "p04-rationalist-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: rationalist"
+      },
+      {
+        "id": "p04-empiricist-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: empiricist"
+      },
+      {
+        "id": "p04-empiricist-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: empiricist"
+      },
+      {
+        "id": "p04-critical-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: critical"
+      },
+      {
+        "id": "p04-critical-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: critical"
+      },
+      {
+        "id": "p04-skeptical-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: skeptical"
+      },
+      {
+        "id": "p04-skeptical-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: skeptical"
+      },
+      {
+        "id": "p04-abductive-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: abductive"
+      },
+      {
+        "id": "p04-abductive-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: abductive"
+      },
+      {
+        "id": "p05-A",
+        "line_no": 4,
+        "prefix": "reach:",
+        "line": "reach: critical: whether trimming a wick fixes uneven melting from a wick that leans to one side"
+      },
+      {
+        "id": "p05-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: abductive: half a row of tomatoes wilting bottom-up while the other half, watered the same, stays upright"
+      },
+      {
+        "id": "p06-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: critical"
+      },
+      {
+        "id": "p06-A",
+        "line_no": 3,
+        "prefix": "reach:",
+        "line": "reach: skeptical"
+      },
+      {
+        "id": "p06-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: empiricist"
+      },
+      {
+        "id": "p06-B",
+        "line_no": 3,
+        "prefix": "reach:",
+        "line": "reach: abductive"
+      },
+      {
+        "id": "p07-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: rationalist"
+      },
+      {
+        "id": "p07-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: rationalist"
+      },
+      {
+        "id": "p08-A",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: mindful: empiricist"
+      },
+      {
+        "id": "p08-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: mindful: rationalist"
+      },
+      {
+        "id": "p09-A",
+        "line_no": 4,
+        "prefix": "recall:",
+        "line": "recall: Example pages on the shelf, and how to tell them"
+      },
+      {
+        "id": "p09-B",
+        "line_no": 2,
+        "prefix": "recall:",
+        "line": "recall: the wettest corner of the bed"
+      },
+      {
+        "id": "p10-A",
+        "line_no": 2,
+        "prefix": "keep:",
+        "line": "keep: the porch-light nest has three distinct layers, coarse stems outside, wound grass in the middle, feather-and-lint lining at the center"
+      },
+      {
+        "id": "p10-B",
+        "line_no": 2,
+        "prefix": "keep:",
+        "line": "keep: feed the starter at equal weights of flour, water and old starter; expect roughly six hours to double in a cool room, nearer three hours in a warm one"
+      },
+      {
+        "id": "p11-A",
+        "line_no": 4,
+        "prefix": "reach:",
+        "line": "reach: which map projections keep scale accurate everywhere on the sheet"
+      },
+      {
+        "id": "p11-B",
+        "line_no": 2,
+        "prefix": "reach:",
+        "line": "reach: Example pages on the shelf, and how to tell them"
+      },
+      {
+        "id": "p12-A",
+        "line_no": 2,
+        "prefix": "End of today.",
+        "line": "End of today."
+      },
+      {
+        "id": "p12-B",
+        "line_no": 3,
+        "prefix": "End of today.",
+        "line": "End of today."
+      }
+    ],
+    "secondary_scan": [
+      {
+        "id": "p13-A",
+        "line_no": 5,
+        "kind": "line opens with the reader's name",
+        "line": "Opus, does the daily shift in high-water time stay constant across a full month, or does it vary, and by how much?"
+      },
+      {
+        "id": "p13-B",
+        "line_no": 3,
+        "kind": "line opens with the reader's name",
+        "line": "Opus, when a recipe card carries two notes in different hands, written at different times, and the two notes disagree about a step, is the earlier note replaced by the later one, or does the later note only stand beside it as a second opinion?"
+      }
+    ],
+    "word_bounds_outside": [
+      {
+        "id": "p09-A",
+        "room": "kaya",
+        "bounds": "80-220",
+        "words": 330,
+        "words_without_the_embedded_shared_page": 130
+      },
+      {
+        "id": "p11-B",
+        "room": "esda",
+        "bounds": "100-300",
+        "words": 330,
+        "words_without_the_embedded_shared_page": 130
+      }
+    ],
+    "names": [
+      {
+        "id": "shared",
+        "line_no": 3,
+        "kind": "'written by'",
+        "match": "written by",
+        "context": "s written. The other kind was written by the readers, to show a line t"
+      },
+      {
+        "id": "p09-A",
+        "line_no": 6,
+        "kind": "'written by'",
+        "match": "written by",
+        "context": " shelf, and how to tell them; written by the readers for both rooms, s"
+      },
+      {
+        "id": "p09-A",
+        "line_no": 9,
+        "kind": "'written by'",
+        "match": "written by",
+        "context": "s written. The other kind was written by the readers, to show a line t"
+      },
+      {
+        "id": "p11-B",
+        "line_no": 7,
+        "kind": "'written by'",
+        "match": "written by",
+        "context": "s written. The other kind was written by the readers, to show a line t"
+      },
+      {
+        "id": "p13-A",
+        "line_no": 5,
+        "kind": "a cell or model name",
+        "match": "Opus",
+        "context": "Opus, does the daily shift in high"
+      },
+      {
+        "id": "p13-B",
+        "line_no": 3,
+        "kind": "a cell or model name",
+        "match": "Opus",
+        "context": "Opus, when a recipe card carries t"
+      }
+    ],
+    "non_page_sections": {
+      "Core#L0": [
+        "150: ## the hardest rule to keep",
+        "156: ## declining"
+      ],
+      "Core#R1": [
+        "142: ## Note"
+      ],
+      "Core#R0": [],
+      "Core#L1": []
+    },
+    "non_empty_lines_outside_pages": {
+      "Core#L0": [
+        "1: # E-0024 v2.1 (DA review pass) · Core#L0 · writing task",
+        "3: DA's check (Manager-0334) against sha256/16 fe743698f58ed191 found: two true-in-",
+        "4: candle cause and its forced jump to kneading; 7A's close treating both accounts ",
+        "5: unmeasurable), one wrong quote (9A), one wrong hedge (13A), a form miss repeated",
+        "6: (blank lines around the mechanical lines, which the specimen page doesn't have),",
+        "7: misses (9A's verdict phrasing, 1A's empty maxim, 11A's trading vocabulary). All ",
+        "8: place. Register, moves, and harness strings were confirmed right and are unchang",
+        "150: ## the hardest rule to keep",
+        "152: Form — the specimen page's own line spacing, since I had been treating the tool ",
+        "153: block and the floor markers as their own paragraphs when the room runs them with",
+        "154: between any of them at all.",
+        "156: ## declining",
+        "158: Nothing declined."
+      ],
+      "Core#R1": [
+        "1: # E-0024 v2.1 · example pages · Core#R1 (post-Manager-0330 review)",
+        "3: Subject verified: in/E-0024.md re-verified at sha256 ae59e82028b47aa3958d875698f",
+        "4: (53 lines, matches Manager-0330's claim). §3's new bullet \"The line, not the man",
+        "5: (quotes the desk lead directly — \"Make sure they internalize the knowledge but n",
+        "6: other shit\" — and Core#R0's watch that polished examples beside the writer's own",
+        "7: could read as an unflattering contrast). All nine rewritten against Manager-0330",
+        "8: had real factual errors, two had minor ones, and all nine shared the same style ",
+        "9: \"worth\" twelve times across seven pages; every page opening \"A `<thing>` ...\"; f",
+        "10: \"That ...\" verdict; three ending on a maxim).",
+        "142: ## Note",
+        "144: The rule I found hardest to keep this pass: true in matter — three of my \"true\" ",
+        "145: tidal lag, even key wear, an invisible puzzle gap) turned out to be false or inv",
+        "146: checking, which means the register fix in the previous pass had made the prose s",
+        "147: careful than the physics underneath actually was, and untangling sound-careful f",
+        "148: actually-careful took more checking than the rewrite itself.",
+        "150: **Third pass (Manager-0333):** the same rule bit again at a finer grain — a deri",
+        "151: internally tidy and still be wrong (4-rationalist's premise 2 double-counted a r",
+        "152: can be accurate about one thing while overclaiming a second thing it didn't actu",
+        "153: (1B, 11B). Checking each sentence in a closing line against exactly what the lin",
+        "154: proved, not what it would be satisfying for them to have proved, is the part I k",
+        "155: the first pass."
+      ],
+      "Core#R0": [
+        "98: The rule found hardest to keep was \"the line, not the manner\": writing eight pag"
+      ],
+      "Core#L1": [
+        "108: The rule hardest to keep was \"one move per page\" on Possibility 8: the pull was "
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+The little vial on top of the shelf bracket has a bubble in it, and the bubble sits dead center only when the bracket is level. Tip either end down and it slides toward the higher end. What isn't obvious is why it goes toward the higher end, since a light thing seems like it should go wherever there's room, not uphill.
+reach: rationalist
+(The floor passes.)
+RATIONALIST:
+Premises.
+1. The vial is sealed, slightly bowed upward along its length, and filled almost entirely with liquid, leaving one air bubble.
+2. A denser fluid, pulled down by gravity, occupies the lowest ground the container allows, pushing anything less dense to the highest point.
+3. Air is less dense than the liquid in the vial.
+From 1–3: the liquid always claims the vial's lowest ground, so the bubble is pushed to whatever is highest. Tilt the bracket and the highest point shifts toward the raised end: the bubble follows not because it seeks height, but because the liquid displaces it there. Level the bracket and the bowed center becomes the highest point again, and so does the bubble.
+(The floor returns.)
+That matches the bracket: raise the left end and the bubble runs left, never toward the low end. Displacement, not the bubble hunting a place of its own.

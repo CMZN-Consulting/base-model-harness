@@ -1,0 +1,13 @@
+Thrown any number of ways, a particular paper airplane always veers toward the same side.
+reach: rationalist
+(The floor passes.)
+RATIONALIST:
+Premises.
+1. A wing slightly larger, or angled differently, than its opposite produces more lift on its own side.
+2. More lift on one side turns flight toward the other side, the way a boat turns away from its stronger oar.
+3. A fold that is not perfectly symmetric leaves exactly this kind of difference between the two wings.
+So the veer follows from an asymmetric fold, and it should be the same regardless of who throws the plane, since the asymmetry travels with the paper rather than the hand.
+ABDUCTIVE:
+Supposition. Suppose the fold looks symmetric but is not: a crease pressed slightly harder on one side would stiffen that wing without changing its visible size. That difference would also produce a constant veer across every thrower, exactly as observed, yet no amount of looking at the wings from above would reveal it, since nothing there looks uneven.
+(The floor returns.)
+Both accounts predict the same constant veer, so the throws alone cannot choose between them; a wing that is larger or differently angled could be checked by measuring the wings directly, but a crease pressed harder on one side would not show up that way at all.

@@ -69,6 +69,7 @@ import {
   attributionOf,
   CLASS_JOINED,
   hasStoodInRoom,
+  isExamplePage,
   isJoined,
   isLegacyNight,
   isPart,
@@ -263,6 +264,8 @@ export function weekEvents(entries: readonly Entry[], today: string): readonly W
 /** How one entry reads in the week, or undefined when it is not an event. */
 function eventLine(entry: Entry): string | undefined {
   const body = fieldsOf(entry);
+  // An example page is the readers', set on the shelf; it is never an event of the writer's week.
+  if (isExamplePage(entry)) return undefined;
   if (body["class"] === CLASS_DERIVED_OVER_SELF) {
     // An accepted rewrite of a page of method (the mindful way, or MM at sleep) is an event too.
     if (entry.kind === "consolidation" && body["type"] === "HEADER_VERSION") {
@@ -348,11 +351,36 @@ export function roomNights(entries: readonly Entry[]): readonly Entry[] {
 /** The room letter version from which a page may stand in the mirror (`emp6-room/3`). */
 export const MIRROR_FROM_ROOM_VERSION = 3;
 
+/**
+ * The sittings whose page brought an example page back by recall: (kaya-examples.ts), by run id.
+ * An example page never enters the mirror, not even inside a page of the room that recalled it; a
+ * record that holds no example page holds no such sitting.
+ */
+function sittingsThatRecalledExamples(entries: readonly Entry[]): ReadonlySet<string> {
+  const examples = new Set(entries.filter(isExamplePage).map((entry) => entry.hash));
+  const runs = new Set<string>();
+  if (examples.size === 0) return runs;
+  for (const entry of entries) {
+    if (entry.kind !== "recall") continue;
+    const body = fieldsOf(entry);
+    const hashes = body["hashes"];
+    if (typeof body["run_id"] !== "string" || !Array.isArray(hashes)) continue;
+    if (hashes.some((h) => typeof h === "string" && examples.has(h))) runs.add(body["run_id"]);
+  }
+  return runs;
+}
+
 /** The pages the mirror may show: written under the room letter that says so, v3 or later. */
 export function mirrorPages(entries: readonly Entry[]): readonly SittingPage[] {
+  const carriers = sittingsThatRecalledExamples(entries);
   return sittingPages(entries).filter((page) => {
     const n = roomVersionNumber(page.roomVersion);
-    return n !== undefined && n >= MIRROR_FROM_ROOM_VERSION && page.text.trim().length > 0;
+    return (
+      n !== undefined &&
+      n >= MIRROR_FROM_ROOM_VERSION &&
+      page.text.trim().length > 0 &&
+      !carriers.has(page.runId)
+    );
   });
 }
 
@@ -428,14 +456,19 @@ export type ShelfPassage = {
 export function pickShelfEntry(entries: readonly Entry[], query: string): ShelfPassage | undefined {
   const text = pickShelfPassage(entries, query);
   if (text === undefined) return undefined;
-  const entry = entries.find((each) => isShelf(each) && shelfText(each) === text);
+  const entry = entries.find(
+    (each) => isShelf(each) && !isExamplePage(each) && shelfText(each) === text,
+  );
   if (entry === undefined) return undefined;
   return { entry, text, attribution: fill(ATTRIBUTION_SHELF, { source: shelfSourceOf(entry) }) };
 }
 
 /** One passage from the shelf, by the words of the last page; a standing query when there is none. */
 export function pickShelfPassage(entries: readonly Entry[], query: string): string | undefined {
-  const shelves = entries.filter((entry) => shelfText(entry) !== undefined);
+  // The ordinary selection never serves an example page: those stand only by the switch's rotation.
+  const shelves = entries.filter(
+    (entry) => shelfText(entry) !== undefined && !isExamplePage(entry),
+  );
   if (shelves.length === 0) return undefined;
   const q = query.trim().length > 0 ? query : SHELF_FALLBACK_QUERY;
   const hits = new RecordHippocampus(() => shelves).recall({ pattern: q, limit: 4 });
@@ -451,8 +484,29 @@ export function pickShelfPassage(entries: readonly Entry[], query: string): stri
   return shelfText(shelves[0]!);
 }
 
-/** The shelf as it stands in the room: always in view. */
-export function renderShelf(passage: string | ShelfPassage | undefined): string {
+/**
+ * The shelf as it stands in the room: always in view. `examples` are the pages the example-pages
+ * switch stands (kaya-examples.ts): each after the ordinary passage, if one stands, under its own
+ * attribution line, a blank line between passages as between the mirror's pages, and the shelf's
+ * own end line after the last. With none, the shelf is exactly what it was before the switch.
+ */
+export function renderShelf(
+  passage: string | ShelfPassage | undefined,
+  examples: readonly ShelfPassage[] = [],
+): string {
+  if (examples.length > 0) {
+    const standing: (string | ShelfPassage)[] = [];
+    if (passage !== undefined && (typeof passage !== "string" || passage.trim().length > 0)) {
+      standing.push(passage);
+    }
+    standing.push(...examples);
+    const blocks = standing.map((each) =>
+      typeof each === "string"
+        ? each.trim() + "\n"
+        : each.attribution + "\n" + each.text.trim() + "\n",
+    );
+    return SHELF_HEADING + blocks.join("\n") + SHELF_END;
+  }
   if (passage === undefined) return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
   if (typeof passage === "string") {
     if (passage.trim().length === 0) return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
@@ -567,11 +621,12 @@ export function renderSitting(
   today: string,
   mirror: readonly MirrorFragment[],
   shelf: string | ShelfPassage | undefined,
+  examples: readonly ShelfPassage[] = [],
 ): string {
   return (
     roomText +
     renderMirror(mirror) +
-    renderShelf(shelf) +
+    renderShelf(shelf, examples) +
     renderIndex(entries, today) +
     renderOpening("", entries, today)
   );

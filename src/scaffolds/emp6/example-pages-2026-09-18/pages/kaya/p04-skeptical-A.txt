@@ -1,0 +1,7 @@
+Stirring a cup one way rather than the other is sometimes said to dissolve sugar faster.
+reach: skeptical
+(The floor passes.)
+SKEPTICAL:
+First, it is not settled that anyone has actually timed both directions in the same cup, at the same temperature, with the same spoon and the same amount of sugar; a claim repeated often enough can sound tested even when it never was.
+(The floor returns.)
+That doubt fits what is already known about dissolving: the rate depends on how much moving water contacts each grain of sugar, not on which way the water happens to be moving. A fair test would need two cups stirred at matched speed in opposite directions, timed the same way, more than once each, before the direction claim could be taken seriously either way.

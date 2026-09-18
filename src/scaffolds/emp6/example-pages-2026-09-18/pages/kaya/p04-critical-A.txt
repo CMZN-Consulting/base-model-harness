@@ -1,0 +1,12 @@
+The box on this hole-punch says it takes twenty sheets, but the tenth sheet already made the lever stiff, and the circles on the bottom sheet came out ragged. Either the box is wrong, or "takes twenty sheets" means something narrower than "punches cleanly, every time."
+reach: critical
+(The floor passes.)
+CRITICAL:
+I. The premises.
+The box's figure is a rating, presumably tested on fresh paper, a new blade and a full, even stroke. This stack is copier paper of unstated weight, the punch has done hundreds of sheets already, and the stroke let up once it felt hard.
+II. What the premises warrant.
+None of those conditions were held fixed when ten sheets were compared against a rating of twenty. A worn blade and a hesitant stroke each weaken the result alone; heavier paper would too. The ragged sheet shows the punch struggling, not which of the three caused it.
+III. What would warrant more.
+A fresh stack, one firm stroke, against the box's own stated weight, would isolate the blade from the paper and the stroke. Short of that, both explanations stay open, and only one is about the box.
+(The floor returns.)
+The first thing to try: ten more sheets of the same paper, pressed harder, in one motion.

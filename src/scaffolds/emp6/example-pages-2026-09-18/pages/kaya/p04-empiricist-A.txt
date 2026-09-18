@@ -1,0 +1,7 @@
+Some mornings a garden gate creaks; other mornings, opened the same way, it does not.
+reach: empiricist
+(The floor passes.)
+EMPIRICIST:
+Case 1. On three dry mornings, the gate opened silently. On two mornings after rain, it creaked from the first push. On one morning that was dry but cold enough for frost, it also creaked.
+(The floor returns.)
+Dryness alone does not explain the pattern, since the cold, dry morning also creaked; what the noisy mornings share is more likely moisture reaching the hinge, whether from standing rain or from frost forming and then thawing before anyone is there to notice. A cold morning without frost would be the case that decides between cold and moisture as the real cause.

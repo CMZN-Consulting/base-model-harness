@@ -1,0 +1,6 @@
+The empiricist way's last case reported a rain-gauge total as though it were one night's fall, when the gauge had actually gone uncollected for over a week: two inches called simply "two inches," with no mention that the interval was eleven days, not one. A total without its interval isn't wrong exactly, but it isn't an observation about any single night either, and reading it as one is exactly what caused the mix-up over whether the most recent night was unusually wet.
+reach: mindful: empiricist
+(The floor passes.)
+(The empiricist page of method was rewritten; whether it stands is decided outside the page, and the week will say.)
+(The floor returns.)
+What the rewrite asked for: that a gauge case name the interval it covers whenever the interval isn't a single day, the depth given alongside it rather than in place of it. Whether the next case actually gets written that way isn't something this page can settle; that's for whatever reads it next.

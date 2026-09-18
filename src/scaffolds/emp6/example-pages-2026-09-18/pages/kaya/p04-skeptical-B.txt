@@ -1,0 +1,7 @@
+Finding a gap in a finished jigsaw puzzle settles that a piece did not go into its place, but not why. The gap could mean the piece was never in the box to begin with, that it was in the box and is now lost somewhere in the room, or that it fell to the floor unnoticed while the puzzle was being built.
+reach: skeptical
+(The floor passes.)
+SKEPTICAL:
+First, the finished puzzle by itself cannot settle which of the three happened: all three end in the identical gap, so the gap is not evidence for one cause over another. A search of the room and the floor beneath the table would narrow it faster than the gap alone ever could.
+(The floor returns.)
+So the gap, on its own, answers less than it seems to: it fixes that one piece is not in place, and nothing about when or why it left.

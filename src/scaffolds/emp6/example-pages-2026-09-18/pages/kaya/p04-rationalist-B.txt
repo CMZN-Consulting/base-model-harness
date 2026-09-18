@@ -1,0 +1,10 @@
+When two gears mesh, one with twice as many teeth as the other, which one turns faster, and by how much?
+reach: rationalist
+(The floor passes.)
+RATIONALIST:
+Premises.
+1. Two meshed gears move at the same speed where their teeth touch, since neither gear can slip past the other without the teeth jamming.
+2. The number of teeth passing that meeting point in a given time equals a gear's turning rate multiplied by its number of teeth.
+3. Since both gears' teeth must pass the meeting point at the same rate, and one has twice the teeth of the other, its turning rate must be half the other's for the two products to match.
+(The floor returns.)
+The derivation gives a ratio tied only to the tooth count, not to which gear is driving which; reversing which gear turns the other changes nothing about that ratio, only which one is doing the work.

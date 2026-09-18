@@ -1,0 +1,7 @@
+Half of a row of tomato plants wilted within two days, the lower leaves going first on each one before it spread upward, while the other half of the row, watered the same way, stayed upright. Both halves get the same light, so whatever differs sits at the roots or in the soil, not the weather above them.
+reach: abductive: half a row of tomatoes wilting bottom-up while the other half, watered the same, stays upright
+(The floor passes.)
+ABDUCTIVE:
+Supposition. A soil-borne wilt in that half of the bed, left over from an earlier crop, is blocking the plants' own vessels from within, so the lower leaves starve first no matter how much water reaches the soil. If that held, splitting a stem near the base on the wilting half should show discoloured tissue inside it, where the same done to the healthy half would show none.
+(The floor returns.)
+Discoloured tissue there wouldn't name which wilt it is, only that something inside the plant is blocking it, not something in the ground keeping water from reaching it at all: that distinction is the one to settle first.

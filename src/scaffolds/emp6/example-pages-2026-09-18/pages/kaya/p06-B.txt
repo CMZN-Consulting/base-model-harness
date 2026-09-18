@@ -1,0 +1,11 @@
+Folding a paper along the same crease a second time takes less effort than the first fold did, even after the paper has been smoothed flat in between. What is observed and what would explain it are different questions, taken up in turn below.
+reach: empiricist
+reach: abductive
+(The floor passes.)
+EMPIRICIST:
+Case 1. A sheet folded once, smoothed flat, then folded again on the same line takes the second fold with noticeably less pressure and a crisper edge than the first fold needed.
+Case 2. The same sheet folded a third time on a line at a different angle needs the same pressure as the very first fold, not the lighter pressure of the second.
+ABDUCTIVE:
+Supposition. The fibers of the paper are bent, not merely creased, the first time a line is pressed into them, and a bent fiber offers less resistance to bending again at the same place, while an unbent fiber elsewhere offers full resistance regardless of how many folds came before it.
+(The floor returns.)
+Put together, that explains why smoothing the paper flat again does not undo the ease of the second fold: smoothing only changes the paper's shape, not whatever changed inside the fibers the first time the line was pressed.

@@ -296,6 +296,14 @@ export function isShelf(entry: Entry): boolean {
   return entry.kind === "turn" && fieldsOf(entry)["type"] === "SHELF";
 }
 
+/**
+ * An example page of E-0024 on the shelf (kaya-examples.ts): a shelf entry that names its page id.
+ * The readers', never the writer's; it lands only on the day it first stands.
+ */
+export function isExamplePage(entry: Entry): boolean {
+  return isShelf(entry) && typeof fieldsOf(entry)["example_page"] === "string";
+}
+
 /** A letter that arrived: foreign, not the shelf, not a typed line. */
 export function isLetter(entry: Entry): boolean {
   const body = fieldsOf(entry);
@@ -366,6 +374,11 @@ export function seenHashes(entries: readonly Entry[]): ReadonlySet<Hash> {
       if (typeof opening === "object" && opening !== null) {
         const shelf = (opening as Record<string, unknown>)["shelf"];
         if (typeof shelf === "string") seen.add(shelf);
+        // The pages the example-pages switch stood in the opening (kaya-examples.ts).
+        const examples = (opening as Record<string, unknown>)["examples"];
+        if (Array.isArray(examples)) {
+          for (const h of examples) if (typeof h === "string") seen.add(h);
+        }
       }
     }
     if (entry.kind === "recall" && Array.isArray(body["hashes"])) {

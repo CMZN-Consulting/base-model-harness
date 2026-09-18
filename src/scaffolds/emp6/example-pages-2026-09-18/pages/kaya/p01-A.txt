@@ -1,0 +1,4 @@
+A spinning top wobbles more as it slows, even though nothing about how it was set spinning has changed.
+
+The wobble comes from gravity pulling on a top that isn't perfectly upright, which turns into a slow circling of the spin axis rather than a fall, as long as the top is spinning fast enough. That circling speeds up as the spin itself slows, because the same pull from gravity has a larger effect on a smaller store of spin; there is less spin left to resist it. Once the spin drops far enough, the circling grows wide enough to look like a wobble, and shortly after that the top falls.
+end:

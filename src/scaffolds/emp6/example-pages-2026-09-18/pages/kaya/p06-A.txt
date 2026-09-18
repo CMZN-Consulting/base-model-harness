@@ -1,0 +1,13 @@
+After what looked like an ordinary shuffle, the top five cards came up all the same suit. That could mean the shuffle didn't mix well, or it could mean nothing unusual: this can happen even from a fair shuffle.
+reach: critical
+reach: skeptical
+(The floor passes.)
+CRITICAL:
+I. The premises.
+A standard deck has thirteen cards of each suit in fifty-two, and this one came fresh from the box, still sorted by suit. A shuffle that mixed it at random would still produce five of one suit on top occasionally, at a low rate; under-mixing would leave those same suits bunched, far more often.
+II. What the premises warrant.
+One run of five leans toward the weak-shuffle account, which predicts it far more often, but it doesn't separate them outright. Only the rate across many shuffles tells them apart, not one hand.
+SKEPTICAL:
+First, was the shuffle watched closely enough to call it ordinary? A fast riffle can look thorough while leaving whole blocks together, especially if the same two halves keep meeting the same way. Either way, this single hand doesn't settle it.
+(The floor returns.)
+Twenty separate trials, each from a deck freshly sorted by suit, shuffled once, counting same-suit runs of five or more, would settle this better than one hand ever could.

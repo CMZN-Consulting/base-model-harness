@@ -1,0 +1,8 @@
+Left on the counter, the same glass of ice water beads up fast and drips within a minute on some days, and other days it barely beads at all for the first several minutes. The ice and the glass are the same each time; something about the day itself is the difference.
+reach: abductive
+(The floor passes.)
+ABDUCTIVE:
+Supposition. The beads are water already in the air, condensing on the glass once its surface drops below the air's dew point. A humid day's air has a higher dew point, since it already carries more water vapor, so the same cold glass sits further below it, and there is more vapor on hand once it does.
+If that holds, a humid day should bead the glass sooner and heavier, a dry day slower and lighter. It also predicts little or no beading on a dry day if the glass stays below the dew point only briefly or not at all, as it warms while the ice melts.
+(The floor returns.)
+If it holds, the fast days should be the ones after rain, and the slow ones dry and windy. A dew-point reading against the bead time tests it directly, not a bare humidity number, or going by how the day felt.

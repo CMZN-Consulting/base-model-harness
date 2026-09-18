@@ -1,0 +1,7 @@
+This copy of an old hiking map's scale bar came off a photocopier, and photocopiers don't always hold an original's true size: some shrink slightly to fit the paper. If the bar was copied along with the map in the same pass, a distance measured against it should stay true regardless of the copy's size; if the bar were added separately, at its own fixed size, it wouldn't be.
+reach: critical
+(The floor passes.)
+CRITICAL:
+I. The premises. A bar copied in the same pass as the map shrinks or grows exactly as the map does, so a measurement against it stays true regardless of copy size; a bar added afterward, at its own size, would not. II. What the copy shows. This bar sits inside the map's own border, in the corner where the original artwork runs, not stamped over it or boxed off apart, closer to the first case than the second.
+(The floor returns.)
+So the measuring can go ahead on the strength of where the bar sits, not on hope. The premises alone don't settle which case applies here; what the copy itself shows, checked directly, is what decides it.

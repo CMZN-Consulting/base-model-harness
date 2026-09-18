@@ -26,6 +26,7 @@ import { MODES } from "../scaffolds/emp6/modes.ts";
 import { ROOM_LETTER_V4, VOICE_MARK_OPEN } from "../scaffolds/emp6/room.ts";
 import { TOOL_END, TOOL_RECREATION, TOOL_UNANSWERED, TOOL_WORK } from "../scaffolds/emp6/tools.ts";
 import { RECALL_LINE } from "../scaffolds/emp6/recall.ts";
+import type { ExamplePages } from "../scaffolds/emp6/example-pages.ts";
 import type {
   CompletionRequest,
   CompletionResponse,
@@ -62,6 +63,18 @@ import {
   type ChatEnvelope,
 } from "./kaya-chat.ts";
 import { lastPageText, nextSittingNumber, runIdOf } from "./kaya-pages.ts";
+import {
+  exampleRunRecord,
+  hideExamplePages,
+  isWritersOwn,
+  loadExampleSet,
+  resolveExampleSetting,
+  rotates,
+  rotationFor,
+  standExamplePages,
+  type Rotation,
+} from "./kaya-examples.ts";
+import type { ShelfPassage } from "./emp6-stores.ts";
 import { SittingWriter, type SittingConfig } from "./kaya-writer.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
@@ -167,6 +180,8 @@ export type SittingDeps = {
   readonly shelf?: readonly ShelfChunk[];
   /** The shared shelf's pages, given in tests; the sitting reads SHARED_SHELF_DIR when absent. */
   readonly sharedShelf?: readonly ShelfChunk[];
+  /** The example pages' directory, given in tests; EXAMPLE_PAGES_DIR when absent. */
+  readonly examplePagesDir?: string;
 };
 
 export type SittingOptions = {
@@ -182,6 +197,19 @@ export type SittingOptions = {
   readonly liveBin: string;
   /** The author under whose hand the interface header is registered when the record lacks it. */
   readonly interfaceWrittenBy: string;
+  /**
+   * The example-pages switch of this room (kaya-examples.ts): `off` when absent. Set by the seat's
+   * hand, never by anything written on a page; an invalid value refuses the sitting.
+   */
+  readonly example_pages?: ExamplePages;
+  /** How many pages stand a day by rotation under `beside` or `instead`: 1 when absent. */
+  readonly example_pages_per_day?: number;
+  /**
+   * The line for outside material under the switch (spec §5 as amended, ruling D29): the shelf,
+   * letters and typed lines come back through it and never through `recall:`. Still to be named by
+   * the DA; unset, nothing brings them back. Ignored under `off`.
+   */
+  readonly example_pages_lookup?: string;
 };
 
 export type SittingOutcome = {
@@ -196,7 +224,8 @@ const dim = (text: string) => `\x1b[2m${text}\x1b[0m`;
 const gold = (text: string) => `\x1b[1;33m${text}\x1b[0m`;
 const cyan = (text: string) => `\x1b[36m${text}\x1b[0m`;
 
-type Ended = "eos" | "yield" | "recall" | "reach" | "waste" | "imagined" | "mercy" | "tool";
+type Ended =
+  "eos" | "yield" | "recall" | "reach" | "waste" | "imagined" | "mercy" | "tool" | "lookup";
 
 /** The record carries IH v3 and the original private headers before any sitting opens. */
 async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void> {
@@ -233,6 +262,28 @@ export async function runSitting(
   options: SittingOptions,
 ): Promise<SittingOutcome> {
   const { sampler, store, signer, out } = deps;
+  // The switch is checked, and its pages verified against the manifest, before anything is
+  // assembled or written; under `off` no page is read.
+  const examples = resolveExampleSetting(
+    options.example_pages,
+    options.example_pages_per_day,
+    options.example_pages_lookup,
+  );
+  const exampleSet =
+    examples.value === "off" ? undefined : await loadExampleSet(deps.examplePagesDir);
+  if (exampleSet !== undefined && examples.perDay > exampleSet.rotation.length) {
+    throw new TypeError(
+      `example_pages_per_day ${examples.perDay} is more than the ${exampleSet.rotation.length} pages of the rotation`,
+    );
+  }
+  /** Under the switch recall: returns only the writer's own words (ruling D29). */
+  const splitPools = examples.value !== "off";
+  /** The line for outside material; it exists only under the switch, and only once named. */
+  const lookupVerb = splitPools ? examples.lookup : undefined;
+  // The verb is a word and a colon (checked above), so it needs no escaping in a pattern.
+  const lookupLine =
+    lookupVerb === undefined ? undefined : new RegExp(`^${lookupVerb}\\s*(.+?)\\s*$`, "i");
+  const isLookupLine = (line: string): boolean => lookupLine?.test(line) === true;
   const health = await sampler.health();
   if (health.status !== "ok") {
     throw new Error(`the model server is ${health.status}${health.detail ?? ""}`);
@@ -265,19 +316,32 @@ export async function runSitting(
   }
 
   const today = deps.now().toISOString().slice(0, 10);
+  // Today's pages by rotation, landed on the day they first stand (beside, instead).
+  let rotation: Rotation | undefined;
+  let standing: readonly ShelfPassage[] = [];
+  if (exampleSet !== undefined && rotates(examples.value)) {
+    rotation = rotationFor(exampleSet.rotation, store.entries(), today, examples.perDay);
+    standing = await standExamplePages(store, signer, exampleSet, rotation.ids);
+  }
   const openingOf = (): {
     readonly text: string;
     readonly shelf: string | undefined;
     readonly mirror: readonly string[];
+    readonly examples: readonly string[];
   } => {
     const entries = store.entries();
+    const visible = examples.value === "off" ? hideExamplePages(entries) : entries;
     const query = lastPageText(entries);
     const mirror = curateMirror(entries, query, 3);
-    const shelf = pickShelfEntry(entries, query);
+    // Under `instead` the rotation's pages take the ordinary passage's place.
+    const shelf = examples.value === "instead" ? undefined : pickShelfEntry(entries, query);
+    // The shared page stands once, when the ordinary selection has already stood it today.
+    const shown = standing.filter((passage) => passage.entry.hash !== shelf?.entry.hash);
     return {
-      text: renderSitting(letter, entries, today, mirror, shelf),
+      text: renderSitting(letter, visible, today, mirror, shelf, shown),
       shelf: shelf?.entry.hash,
       mirror: mirror.map((frag) => frag.hash).filter((h): h is string => typeof h === "string"),
+      examples: standing.map((passage) => passage.entry.hash),
     };
   };
   const first = openingOf();
@@ -308,8 +372,15 @@ export async function runSitting(
         ? "none"
         : { target: deps.chat.target, port: new URL(deps.chat.url).port },
     started_at: deps.now().toISOString(),
-    opening: { ...(first.shelf !== undefined ? { shelf: first.shelf } : {}), mirror: first.mirror },
+    opening: {
+      ...(first.shelf !== undefined ? { shelf: first.shelf } : {}),
+      mirror: first.mirror,
+      ...(rotation !== undefined ? { examples: first.examples } : {}),
+    },
     bound: { bytes: HEADER_BOUND_BYTES },
+    ...(exampleSet !== undefined
+      ? { example_pages: exampleRunRecord(examples, exampleSet, rotation) }
+      : {}),
   };
   const run = await sitting.open(config);
   out(dim(`[${sitting.runId} opened: RUN ${run.hash.slice(0, 16)}]\n`));
@@ -343,9 +414,26 @@ export async function runSitting(
     const q = recallQuery(line);
     if (q === undefined) return;
     // The page in front of the writer is not what recall: searches: the sitting's own entries stay out.
-    const pool = recallPool(store.entries()).filter((entry) => runIdOf(entry) !== sitting.runId);
+    const entries = examples.value === "off" ? hideExamplePages(store.entries()) : store.entries();
+    // Under the switch recall: returns only what the writer itself wrote (ruling D29).
+    const pool = recallPool(entries).filter(
+      (entry) => runIdOf(entry) !== sitting.runId && (!splitPools || isWritersOwn(entry)),
+    );
     const hits = namedRecall(pool, q, 3);
     const entry = await sitting.recallReturn(q, hits);
+    out(dim(String(bodyFields(entry.body)?.["text"] ?? "")));
+  };
+
+  /** The lookup for outside material: what has stood here and is not the writer's own. */
+  const applyLookup = async (line: string): Promise<void> => {
+    if (lookupLine === undefined || lookupVerb === undefined) return;
+    const q = lookupLine.exec(line.trim())?.[1]?.trim();
+    if (q === undefined || q.length === 0) return;
+    const pool = recallPool(store.entries()).filter(
+      (entry) => runIdOf(entry) !== sitting.runId && !isWritersOwn(entry),
+    );
+    const hits = namedRecall(pool, q, 3);
+    const entry = await sitting.recallReturn(q, hits, lookupVerb);
     out(dim(String(bodyFields(entry.body)?.["text"] ?? "")));
   };
 
@@ -448,6 +536,14 @@ export async function runSitting(
           ended = "reach";
           break;
         }
+        if (
+          grammar === undefined &&
+          writersLineFrom(view, burstStart, isLookupLine) !== undefined
+        ) {
+          controller.abort();
+          ended = "lookup";
+          break;
+        }
         if (grammar === undefined && writersLineFrom(view, burstStart, isToolLine) !== undefined) {
           controller.abort();
           ended = "tool";
@@ -542,6 +638,11 @@ export async function runSitting(
           await applyRecall(trimmed);
           continue;
         }
+        if (isLookupLine(trimmed)) {
+          await sitting.typed(line as string);
+          await applyLookup(trimmed);
+          continue;
+        }
         // A typed reach: or floor line is the typist's, marked on the page, and runs nothing: a line
         // is acted on only in the writer's burst that wrote it (ruling 4). Before, it re-ran whatever
         // block last stood above a floor line on the page, a returned one included.
@@ -583,6 +684,13 @@ export async function runSitting(
           again = true;
           continue;
         }
+        case "lookup": {
+          const view = sitting.writersView;
+          const at = writersLineFrom(view, 0, isLookupLine);
+          if (at !== undefined) await applyLookup(view.slice(at, view.indexOf("\n", at)));
+          again = true;
+          continue;
+        }
         default:
           continue;
       }
@@ -611,6 +719,14 @@ const BURN_BIN = "kaya.burn.bin";
 const LIVE_BIN = "kaya.live.bin";
 const CTX = 8192;
 const BURST = 256;
+/**
+ * The example-pages switch of this room (the DA's spec of 2026-09-18): `off` until the flip, which is
+ * the seat's hand (Arda's, at a week start). The per-day count is decided at the flip.
+ */
+const EXAMPLE_PAGES: ExamplePages = "off";
+const EXAMPLE_PAGES_PER_DAY = 1;
+/** The line for outside material: to be named by the DA (spec §5 as amended); unset until then. */
+const EXAMPLE_PAGES_LOOKUP: string | undefined = undefined;
 
 async function loadKey(): Promise<KeyObject> {
   try {
@@ -767,6 +883,9 @@ async function main(): Promise<void> {
       sampler: { ...DEFAULT_SAMPLER },
       burnBin: BURN_BIN,
       liveBin: LIVE_BIN,
+      example_pages: EXAMPLE_PAGES,
+      example_pages_per_day: EXAMPLE_PAGES_PER_DAY,
+      ...(EXAMPLE_PAGES_LOOKUP !== undefined ? { example_pages_lookup: EXAMPLE_PAGES_LOOKUP } : {}),
       interfaceWrittenBy:
         "fable (the ethics authority), 2026-09-18, on the Director's word; registered under the director's hand (R1)",
     });

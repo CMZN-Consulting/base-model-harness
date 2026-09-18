@@ -1,0 +1,10 @@
+Wax on one side of a candle can pool deep while the other side barely melts, even with a flame that burns steady, without flickering.
+
+A wick that leans or sits off-centre in the candle explains this without needing a draft: the side nearer the flame receives more of its heat and melts first, however still the air around it stays. A common response is to trim the wick shorter, on the idea that this fixes uneven burning generally.
+reach: critical: whether trimming a wick fixes uneven melting from a wick that leans to one side
+(The floor passes.)
+CRITICAL:
+I. The premises. A shorter wick burns with a smaller flame, which gives off less heat overall; trimming is offered as a general fix for uneven burning.
+II. The observations available concern flame size after trimming, not wick position; a wick already leaning to one side stays leaning once trimmed, so trimming changes how much heat the flame gives off without changing where that heat is aimed.
+(The floor returns.)
+The distinction holds: trimming keeps the flame smaller and steadier, but a wick already off-centre in the wax stays off-centre afterward, so the same side keeps melting first until the wick is straightened or re-centred, not merely shortened.

@@ -1,0 +1,4 @@
+A rook-and-pawn ending from an old book doesn't resolve on first look: the white rook stands in front of its own pawn instead of behind it, which the usual rule warns against, since a rook there blocks the very pawn it should be pushing, and yet the position is given as a win regardless. Working out why would take a clearer head than a quick glance allows.
+recreation: the rook-in-front-of-its-own-pawn ending from the old book
+[recreation: nothing answers this yet]
+Left for later, then, for whenever there's a board free and no hurry. The book's own note hints that the black king is confined to the back rank by the white king alone, which might be the whole reason the usual rule doesn't hold here. Better checked with the pieces in front of it than worked out in the head.

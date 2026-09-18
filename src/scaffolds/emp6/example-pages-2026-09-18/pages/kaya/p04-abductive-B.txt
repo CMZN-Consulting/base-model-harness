@@ -1,0 +1,8 @@
+Two things could explain a key that used to turn easily now catching halfway, with nothing about the door or the weather changed enough to explain it on its own.
+reach: abductive
+(The floor passes.)
+ABDUCTIVE:
+Supposition. The lock's own pins, not the key, have worn out of true, since a worn pin would explain a catch that appears gradually and only in this one lock, regardless of which key opens it.
+If that supposition holds, a spare key cut to the same code should catch at exactly the same point, since the fault would sit in the lock rather than in this one piece of metal.
+(The floor returns.)
+Only that test, not how gradually the catch appeared, tells a worn lock from a worn key, since either would grow worse slowly in much the same way.

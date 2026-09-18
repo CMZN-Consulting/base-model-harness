@@ -26,7 +26,7 @@ import type { RecallHit } from "../memory/hippocampus.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { VOICE_MARK } from "../scaffolds/emp6/room.ts";
 import { bodyFields, CLASS_CAP, CLASS_IMAGINED, CLASS_SCAFFOLD_FRAMED } from "./emp5-record.ts";
-import { REACH_HOPS } from "../scaffolds/emp6/tools.ts";
+import { REACH_UNBOUNDED } from "../scaffolds/emp6/tools.ts";
 import { CLASS_NORMAL_MODE, CLASS_SLEEP } from "./emp6-day.ts";
 import { currentHeader, MODES } from "./emp6-headers.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
@@ -175,7 +175,7 @@ export class SittingWriter {
           mirror: [...config.opening.mirror],
         },
         bound: { bytes: config.bound.bytes },
-        reach_hops: REACH_HOPS,
+        reach_unbounded: REACH_UNBOUNDED,
       },
     });
     return this.run;

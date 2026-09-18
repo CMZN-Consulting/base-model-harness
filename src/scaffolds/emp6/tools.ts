@@ -48,5 +48,9 @@ export const WAY_MINDFUL = "mindful";
 /** The harness's answer to `reach: mindful` with no page named. */
 export const MINDFUL_NEEDS_PAGE =
   "(The mindful way needs a page to rewrite: reach: mindful: rationalist, empiricist, critical, skeptical or abductive.)";
-/** How many turns may follow one hand-over: the reach and two switches. */
-export const REACH_HOPS = 3;
+/**
+ * No bound on the chain of hand-overs (the Director, 2026-09-18: "no arbitrary bs"): a way that names
+ * another hands on, and the turns follow one another for as long as ways are named. What ends an
+ * endless chain is the typist at the sitting, never the harness.
+ */
+export const REACH_UNBOUNDED = true;

@@ -14,7 +14,7 @@ import {
   FACT_TAKEN_UP,
   RESET_LINE,
 } from "../src/scaffolds/emp6/facts.ts";
-import { INTERFACE_HEADER_V4 } from "../src/scaffolds/emp6/interface.ts";
+import { INTERFACE_HEADER_V5 } from "../src/scaffolds/emp6/interface.ts";
 import { MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
 import { HAND_OVER, RETURN_LINE, SPEAKERS } from "../src/scaffolds/emp6/markers.ts";
 import { MM_EDIT, SLOT_MARKER } from "../src/scaffolds/emp6/mm.ts";
@@ -24,7 +24,6 @@ import {
   ATTRIBUTION_SHELF,
   ATTRIBUTION_TYPED,
   MINDFUL_NEEDS_PAGE,
-  REACH_HOPS,
   TOOL_UNANSWERED,
 } from "../src/scaffolds/emp6/tools.ts";
 import {
@@ -110,7 +109,7 @@ async function withRecord(
   try {
     const store = await RecordStore.open(join(dir, "record.ndjson"));
     const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
-    await writeInterfaceHeader(writer, { author: "director", text: INTERFACE_HEADER_V4.text });
+    await writeInterfaceHeader(writer, { author: "director", text: INTERFACE_HEADER_V5.text });
     for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
     await body({ store, writer, dir });
   } finally {
@@ -164,32 +163,39 @@ describe("reach lines: a way, a subject, the mindful way", () => {
     });
   });
 
-  test("a way that names another at its end hands its words on in a fresh turn, at most REACH_HOPS turns", async () => {
+  test("a way that names another at its end hands its words on in a fresh turn; nothing bounds the chain", async () => {
     await withRecord(async ({ store }) => {
-      // Every way ends by naming another; the chain must stop at the bound.
+      // Six ways in a row end by naming another; the seventh ends by itself. The harness stops
+      // nothing before that (the Director, 2026-09-18: "no arbitrary bs"); the old bound was three.
+      let spoken = 0;
       const client = new ReachScript({
-        pass: (mode) => ({
-          content: `${mode} said this.`,
-          stop: true,
-          stop_type: "word",
-          stopping_word: NESTED_STOP,
-        }),
+        pass: (mode) => {
+          spoken += 1;
+          return spoken <= 6
+            ? {
+                content: `${mode} said this.`,
+                stop: true,
+                stop_type: "word",
+                stopping_word: NESTED_STOP,
+              }
+            : { content: `${mode} said this.`, stop: true, stop_type: "eos" };
+        },
         handOver: "empiricist",
       });
       const out = await speakReachedWaysDetailed(
         { client, entries: () => store.entries() },
         "a question\nreach: rationalist",
       );
-      expect(out.passes.map((p) => p.mode)).toEqual(["rationalist", "empiricist", "empiricist"]);
-      expect(out.passes.map((p) => p.hop)).toEqual([0, 1, 2]);
+      expect(out.passes.map((p) => p.mode)).toEqual(["rationalist", ...Array(6).fill("empiricist")]);
+      expect(out.passes.map((p) => p.hop)).toEqual([0, 1, 2, 3, 4, 5, 6]);
       expect(out.passes[0]?.handed_to).toBe("empiricist");
-      expect(out.passes.length).toBe(REACH_HOPS);
+      expect(out.passes.length).toBe(7);
       // The second way heard the first: its subject carries the first's words.
       const secondPrompt = client.prompts.find(
         (p, i) => i > 0 && p.includes(ORIGINAL_HEADERS.empiricist.head),
       );
       expect(secondPrompt).toContain("rationalist said this.");
-      expect(out.joined.split(SPEAKERS.empiricist).length - 1).toBe(2);
+      expect(out.joined.split(SPEAKERS.empiricist).length - 1).toBe(6);
     });
   });
 
@@ -295,8 +301,8 @@ describe("recall: only what has stood in this room, each part under its attribut
       filled_sha256: "b".repeat(64),
     },
     interface: {
-      version: INTERFACE_HEADER_V4.version,
-      sha256: sha256Hex(INTERFACE_HEADER_V4.text),
+      version: INTERFACE_HEADER_V5.version,
+      sha256: sha256Hex(INTERFACE_HEADER_V5.text),
     },
     model: { url: "fixture" },
     chat: "none",

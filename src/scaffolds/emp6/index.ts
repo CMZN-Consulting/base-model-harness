@@ -23,6 +23,7 @@ import {
   INTERFACE_HEADER_V2,
   INTERFACE_HEADER_V3,
   INTERFACE_HEADER_V4,
+  INTERFACE_HEADER_V5,
 } from "./interface.ts";
 import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "./markers.ts";
 import { M1_FIVE } from "./m1-five.ts";
@@ -67,7 +68,7 @@ import {
   TOOL_UNANSWERED,
   TOOL_WORK,
   MINDFUL_NEEDS_PAGE,
-  REACH_HOPS,
+  REACH_UNBOUNDED,
   WAY_MINDFUL,
 } from "./tools.ts";
 
@@ -77,6 +78,7 @@ export {
   INTERFACE_HEADER_V2,
   INTERFACE_HEADER_V3,
   INTERFACE_HEADER_V4,
+  INTERFACE_HEADER_V5,
   M1_FIVE,
   MODES,
   ROOM_LETTER,
@@ -117,6 +119,11 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
       id: "IH:v4",
       version: INTERFACE_HEADER_V4.version,
       hash: sha256Hex(INTERFACE_HEADER_V4.text),
+    },
+    {
+      id: "IH:v5",
+      version: INTERFACE_HEADER_V5.version,
+      hash: sha256Hex(INTERFACE_HEADER_V5.text),
     },
     ...MODES.map((mode) => ({
       id: `PH:${mode}`,
@@ -254,7 +261,7 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
     },
     {
       id: "TOOLS",
-      version: "emp6-tools/1",
+      version: "emp6-tools/2",
       hash: hashOf({
         TOOL_END,
         TOOL_WORK,
@@ -271,7 +278,7 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
         ATTRIBUTION_UNKNOWN,
         WAY_MINDFUL,
         MINDFUL_NEEDS_PAGE,
-        REACH_HOPS,
+        REACH_UNBOUNDED,
       }),
     },
     ...[...E_FRAMES, S0_CONTROL].map((frame) => ({
@@ -303,6 +310,11 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
     id: "IH:v4",
     version: "emp6-ih/4",
     hash: "58d92450ee780dbbd060f8d4ce1893161619fe9ff083f75e1821994cf011eef2",
+  },
+  {
+    id: "IH:v5",
+    version: "emp6-ih/5",
+    hash: "3be0338dd22035202125f6ba570a34ace4c025b3d04e11a64c9a68b5b90b5afb",
   },
   {
     id: "PH:rationalist",
@@ -421,8 +433,8 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
   },
   {
     id: "TOOLS",
-    version: "emp6-tools/1",
-    hash: "0e02fd2ab069cd39a8140c7e14cb47d855c644700066a6d962c73f0091c772b8",
+    version: "emp6-tools/2",
+    hash: "64069004968c3a404258d04c826a866878a0d701427b22a570fec38827d4f5b8",
   },
   {
     id: "EMP5:E1",

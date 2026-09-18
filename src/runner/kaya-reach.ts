@@ -1,11 +1,12 @@
 /**
- * Sitting-scale reach: the named-way mic-pass (EMP-6's function), as the room letter v4 and IH v4
+ * Sitting-scale reach: the named-way mic-pass (EMP-6's function), as the room letter v4 and IH v5
  * say it. `reach:` lines plus (The floor passes.) hand the floor. Each named way speaks once in a
- * fresh prompt (IH v4, the way's private header, the subject: what was written after a second
+ * fresh prompt (IH v5, the way's private header, the subject: what was written after a second
  * colon, or the page so far). A turn ends on (The floor returns.), on the way's own form (its
  * interlocutor tag: the tail past it is kept apart as imagined), on the turn's room, or by naming
  * another way with a `reach:` line at the end of its stretch, which hands its words on to that way
- * in a fresh turn; at most REACH_HOPS turns follow one hand-over. The mindful way, named with one of
+ * in a fresh turn; the turns follow one another for as long as ways are named, and nothing bounds
+ * the chain but the typist (REACH_UNBOUNDED). The mindful way, named with one of
  * the five after a colon, rewrites that way's page of method through R1–R6 (proposeEdit) instead of
  * speaking; a rewrite that passes stands only once the director keeps it (headerInForce); the public
  * header is never its to rewrite. (The floor returns.) joins everything.
@@ -16,12 +17,12 @@ import type { Entry } from "../record/entry.ts";
 import type { LlamaClient } from "../sampler/llama-client.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { FACT_REWRITE_NOT_TAKEN_UP, FACT_REWRITTEN } from "../scaffolds/emp6/facts.ts";
-import { INTERFACE_HEADER_V4 } from "../scaffolds/emp6/interface.ts";
+import { INTERFACE_HEADER_V5 } from "../scaffolds/emp6/interface.ts";
 import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "../scaffolds/emp6/markers.ts";
 import { END_OF_PAGE_STOP, MM_EDIT, SLOT_MARKER } from "../scaffolds/emp6/mm.ts";
 import { MODES, type Mode } from "../scaffolds/emp6/modes.ts";
 import { ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
-import { MINDFUL_NEEDS_PAGE, REACH_HOPS, WAY_MINDFUL } from "../scaffolds/emp6/tools.ts";
+import { MINDFUL_NEEDS_PAGE, WAY_MINDFUL } from "../scaffolds/emp6/tools.ts";
 import { opener, passPrompt } from "./emp6-day.ts";
 import {
   headerInForce,
@@ -170,7 +171,7 @@ async function speakOnce(
   const entries = deps.entries();
   const version = headerFor(entries, mode);
   const header = version.header;
-  const prompt = passPrompt(INTERFACE_HEADER_V4.text, header, subject);
+  const prompt = passPrompt(INTERFACE_HEADER_V5.text, header, subject);
   const tokens = await deps.client.tokenize(prompt);
   const room = Math.max(1, Math.min(PASS_BURST, (deps.ctx ?? 8192) - tokens.length - 1));
   const response = await deps.client.complete({
@@ -205,7 +206,7 @@ async function speakOnce(
     hop,
     subject_sha256: sha256Hex(subject),
     prompt_sha256: sha256Hex(prompt),
-    interface_version: INTERFACE_HEADER_V4.version,
+    interface_version: INTERFACE_HEADER_V5.version,
   };
 }
 
@@ -222,7 +223,7 @@ async function nextHandOver(
 ): Promise<ReachRequest | undefined> {
   const entries = deps.entries();
   const header = headerFor(entries, mode).header;
-  const prompt = passPrompt(INTERFACE_HEADER_V4.text, header, subject) + kept + NESTED_STOP;
+  const prompt = passPrompt(INTERFACE_HEADER_V5.text, header, subject) + kept + NESTED_STOP;
   const response = await deps.client.complete({
     prompt,
     n_predict: 24,
@@ -294,7 +295,7 @@ export async function speakReachedWaysDetailed(
     seen.add(key);
     let current: ReachRequest | undefined = request;
     let subject = request.subject ?? content;
-    for (let hop = 0; hop < REACH_HOPS && current !== undefined; hop += 1) {
+    for (let hop = 0; current !== undefined; hop += 1) {
       if (current.mindful) {
         const page = (current.subject ?? "").trim().toLowerCase();
         if (!(MODES as readonly string[]).includes(page)) {
@@ -314,7 +315,7 @@ export async function speakReachedWaysDetailed(
       const pass = await speakOnce(deps, current.mode, subject, hop);
       const header = headerFor(deps.entries(), current.mode).header;
       blocks.push(`${SPEAKERS[current.mode]}\n${opener(header)}${pass.kept}\n`);
-      if (pass.stopping_word !== NESTED_STOP || hop === REACH_HOPS - 1) {
+      if (pass.stopping_word !== NESTED_STOP) {
         passes.push(pass);
         break;
       }

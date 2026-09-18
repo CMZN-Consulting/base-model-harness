@@ -21,7 +21,7 @@ import type { Entry, Hash } from "../record/entry.ts";
 import { RecordStore } from "../record/store.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { emp6LaneHash, ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
-import { INTERFACE_HEADER_V4 } from "../scaffolds/emp6/interface.ts";
+import { INTERFACE_HEADER_V5 } from "../scaffolds/emp6/interface.ts";
 import { HAND_OVER } from "../scaffolds/emp6/markers.ts";
 import { MODES } from "../scaffolds/emp6/modes.ts";
 import { ROOM_LETTER_V4, VOICE_MARK_OPEN } from "../scaffolds/emp6/room.ts";
@@ -170,12 +170,12 @@ async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void
     const body = bodyFields(entry.body);
     return body?.["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION";
   });
-  const wanted = sha256Hex(INTERFACE_HEADER_V4.text);
+  const wanted = sha256Hex(INTERFACE_HEADER_V5.text);
   if (latest === undefined || bodyFields(latest.body)?.["hash"] !== wanted) {
     const written = await writeInterfaceHeader(writer, {
       author: "director",
-      text: INTERFACE_HEADER_V4.text,
-      version: INTERFACE_HEADER_V4.version,
+      text: INTERFACE_HEADER_V5.text,
+      version: INTERFACE_HEADER_V5.version,
       written_by: writtenBy,
     });
     if (written.status !== "accepted") {
@@ -263,8 +263,8 @@ export async function runSitting(
       filled_sha256: letterHash,
     },
     interface: {
-      version: INTERFACE_HEADER_V4.version,
-      sha256: sha256Hex(INTERFACE_HEADER_V4.text),
+      version: INTERFACE_HEADER_V5.version,
+      sha256: sha256Hex(INTERFACE_HEADER_V5.text),
     },
     model: { ...modelProps, ...(deps.model ?? {}) },
     chat:

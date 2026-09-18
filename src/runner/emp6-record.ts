@@ -28,6 +28,8 @@ export const EXPERIMENT_TYPES: Readonly<Record<string, readonly string[]>> = {
   HEADER_DECISION: ["SELF"],
   HISTORY_REFUSAL: ["SELF"],
   FRAME_TEST: ["SELF"],
+  /** An annotation of earlier entries, by addition only: DERIVED from what it annotates (2026-09-18). */
+  ANNOTATION: ["DERIVED"],
 };
 
 export function assertEmp6Draft(draft: EntryDraft): void {
@@ -49,7 +51,9 @@ export function assertEmp6Draft(draft: EntryDraft): void {
       (["SELF: scaffold-framed", "SELF: imagined", "SELF: keep", "SELF: unkeep"].includes(
         String(cls),
       ) &&
-        draft.provenance === "SELF");
+        draft.provenance === "SELF") ||
+      // A sitting's joined block: the writer's passes as the harness framed them on the page.
+      (cls === "SELF: joined" && draft.provenance === "DERIVED");
     if (!ok) refuse("X4", `EMP-6 writes no ${draft.provenance} turn of class ${String(cls)}`);
   }
   if (

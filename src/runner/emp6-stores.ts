@@ -27,6 +27,7 @@ import {
   FACT_BROKE,
   FACT_CLOSED,
   FACT_HIDDEN_TEXT,
+  FACT_REPETITION,
   FACT_REWRITE_NOT_TAKEN_UP,
   RESET_LINE,
 } from "../scaffolds/emp6/facts.ts";
@@ -44,6 +45,7 @@ import {
   MIRROR_END,
   MIRROR_HEADING,
   MIRROR_NIGHT,
+  MIRROR_PAGE,
   SHELF_EMPTY,
   SHELF_END,
   SHELF_HEADING,
@@ -62,6 +64,19 @@ import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import { Emp5Refusal } from "./refusal.ts";
 import { RecordHippocampus, type RecallHit } from "../memory/hippocampus.ts";
 import {
+  CLASS_JOINED,
+  isJoined,
+  isLegacyNight,
+  isPart,
+  isTyped,
+  pageName,
+  roomVersionNumber,
+  sittingPages,
+  TYPE_ANNOTATION,
+  TYPE_TYPED,
+  type SittingPage,
+} from "./kaya-pages.ts";
+import {
   RECALL_EMPTY,
   RECALL_END,
   RECALL_HEAD,
@@ -70,6 +85,7 @@ import {
   RECALL_TAIL,
 } from "../scaffolds/emp6/recall.ts";
 
+export { CLASS_JOINED };
 export const CLASS_KEEP = "SELF: keep";
 export const CLASS_UNKEEP = "SELF: unkeep";
 
@@ -112,12 +128,15 @@ export function titleOf(entry: Entry): string {
   return title.split("\n")[0] as string;
 }
 
-export function buildIndex(entries: readonly Entry[]): readonly IndexYear[] {
+export function buildIndex(
+  entries: readonly Entry[],
+  title: (entry: Entry) => string = titleOf,
+): readonly IndexYear[] {
   const byDay = new Map<string, IndexLine[]>();
   for (const entry of entries) {
     const date = dateOf(entry);
     const line: IndexLine = {
-      title: titleOf(entry),
+      title: title(entry),
       hash: entry.hash,
       date,
       provenance_class: String(fieldsOf(entry)["class"] ?? entry.provenance),
@@ -238,8 +257,12 @@ function eventLine(entry: Entry): string | undefined {
   const body = fieldsOf(entry);
   if (body["class"] === CLASS_DERIVED_OVER_SELF) return undefined;
   if (entry.kind === "stop" && body["class"] === "cap") {
-    return body["cap_class"] === "error" ? FACT_BROKE : FACT_CLOSED;
+    if (body["cap_class"] === "error") return FACT_BROKE;
+    if (body["cap_class"] === "repetition") return FACT_REPETITION;
+    return FACT_CLOSED;
   }
+  // A typed line stands on the page it was typed on, marked; it is not an event of the week.
+  if (body["type"] === TYPE_TYPED) return undefined;
   if (
     entry.kind === "experiment" &&
     body["type"] === "HEADER_REFUSAL" &&
@@ -299,36 +322,61 @@ export function roomNights(entries: readonly Entry[]): readonly Entry[] {
   return entries.filter((entry) => nightText(entry) !== undefined);
 }
 
+/** The room letter version from which a page may stand in the mirror (`emp6-room/3`). */
+export const MIRROR_FROM_ROOM_VERSION = 3;
+
+/** The pages the mirror may show: written under the room letter that says so, v3 or later. */
+export function mirrorPages(entries: readonly Entry[]): readonly SittingPage[] {
+  return sittingPages(entries).filter((page) => {
+    const n = roomVersionNumber(page.roomVersion);
+    return n !== undefined && n >= MIRROR_FROM_ROOM_VERSION && page.text.trim().length > 0;
+  });
+}
+
 /**
- * The mirror is a curation: a few nights from this room, by meaning of `query` (last night's
- * writing), never the whole store. With no query, the most recent nights, still capped.
+ * The mirror is a curation: a few pages written in this room under the letter, chosen by the words
+ * they share with `query` (the last page, whole), never the whole store. With no query, the most
+ * recent pages, still capped. Legacy nights (one entry a sitting, mixed provenance) never stand here;
+ * they come back through recall:, marked.
  */
 export function curateMirror(
   entries: readonly Entry[],
   query: string,
   k = 3,
 ): readonly MirrorFragment[] {
-  const nights = roomNights(entries).filter((entry) => fieldsOf(entry)["stop"] !== "waste");
-  if (nights.length === 0) return [];
-  const hits =
-    query.trim().length === 0
-      ? nights
-          .slice(-k)
-          .reverse()
-          .map((entry) => ({
-            hash: entry.hash,
-            seq: entry.seq,
-            provenance: entry.provenance,
-            excerpt: nightText(entry) as string,
-          }))
-      : new RecordHippocampus(() => nights).recall({ pattern: query, limit: k });
-  return hits.map((hit) => ({ label: "a night from this room", text: hit.excerpt }));
+  const pages = mirrorPages(entries);
+  if (pages.length === 0) return [];
+  const chosen =
+    query.trim().length === 0 ? pages.slice(-k).reverse() : rankByShared(pages, query).slice(0, k);
+  return chosen.map((page) => ({ label: "a page from this room", text: page.text }));
+}
+
+const WORDS = /[a-z0-9]+/g;
+
+/** Pages ranked by how many of the query's distinct words they share, ties by record order. */
+function rankByShared(pages: readonly SittingPage[], query: string): readonly SittingPage[] {
+  const needles = new Set(query.toLowerCase().match(WORDS) ?? []);
+  return pages
+    .map((page) => {
+      const hay = new Set(page.text.toLowerCase().match(WORDS) ?? []);
+      let shared = 0;
+      for (const word of needles) if (hay.has(word)) shared += 1;
+      return { page, shared };
+    })
+    .filter((row) => row.shared > 0)
+    .sort((a, b) => b.shared - a.shared || a.page.named.seq - b.page.named.seq)
+    .map((row) => row.page);
 }
 
 /** The mirror as it stands in the room: always in view, even when it holds nothing yet. */
 export function renderMirror(fragments: readonly MirrorFragment[]): string {
   if (fragments.length === 0) return MIRROR_HEADING + MIRROR_EMPTY + MIRROR_END;
-  const body = fragments.map((frag) => `${MIRROR_NIGHT}${frag.text.trim()}\n`).join("\n");
+  const body = fragments
+    .map(
+      (frag) =>
+        `${frag.label === "a night from this room" ? MIRROR_NIGHT : MIRROR_PAGE}${frag.text.trim()}\n`,
+    )
+    .join("\n");
   return MIRROR_HEADING + body + "\n" + MIRROR_END;
 }
 
@@ -377,15 +425,19 @@ const BOOKKEEPING_TYPES = new Set([
   "FRAME_TEST",
   "RUN",
   "NAMED_RECALL",
+  TYPE_ANNOTATION,
 ]);
 
 /** Names the sitting can seek: nights, shelf passages, and letters that arrived. */
 export function isCatalogueEntry(entry: Entry): boolean {
-  if (entry.kind === "recall") return false;
+  if (entry.kind === "recall" || entry.kind === "stop" || entry.kind === "strip_log") return false;
   const body = fieldsOf(entry);
   if (body["class"] === CLASS_KEEP || body["class"] === CLASS_UNKEEP) return false;
   if (typeof body["type"] === "string" && BOOKKEEPING_TYPES.has(body["type"])) return false;
-  if (nightText(entry) !== undefined) return true;
+  // A page is named once, by the writer's first part; typed lines and joined blocks stand on it.
+  if (isTyped(entry) || isJoined(entry)) return false;
+  if (isPart(entry)) return body["part"] === 0;
+  if (isLegacyNight(entry)) return true;
   if (body["type"] === "SHELF") return true;
   if (entry.provenance === "EXTERNAL_RECORD" && body["experiment"] === undefined) return true;
   return false;
@@ -393,6 +445,29 @@ export function isCatalogueEntry(entry: Entry): boolean {
 
 export function catalogueEntries(entries: readonly Entry[]): readonly Entry[] {
   return entries.filter(isCatalogueEntry);
+}
+
+/**
+ * What recall: searches: every named thing, and every part, typed line and joined block of a page,
+ * each coming back under its own mark. Bookkeeping, returns, stops and annotations never come back.
+ */
+export function recallPool(entries: readonly Entry[]): readonly Entry[] {
+  return entries.filter(
+    (entry) =>
+      isCatalogueEntry(entry) ||
+      (isPart(entry) && fieldsOf(entry)["part"] !== 0) ||
+      isTyped(entry) ||
+      isJoined(entry),
+  );
+}
+
+/** A page's index name: the first line of the writer's own words. */
+export function catalogueTitle(entry: Entry, entries: readonly Entry[]): string {
+  if (isPart(entry)) {
+    const page = sittingPages(entries).find((each) => each.named.hash === entry.hash);
+    if (page !== undefined) return pageName(page);
+  }
+  return titleOf(entry);
 }
 
 function indexLineText(line: IndexLine): string {
@@ -411,7 +486,7 @@ function indexLineText(line: IndexLine): string {
 export function renderIndex(entries: readonly Entry[], today: string): string {
   const catalogue = catalogueEntries(entries);
   if (catalogue.length === 0) return INDEX_HEADING + INDEX_EMPTY + INDEX_END;
-  const index = buildIndex(catalogue);
+  const index = buildIndex(catalogue, (entry) => catalogueTitle(entry, entries));
   const todayDate = today.slice(0, 10);
   const todayYear = todayDate.slice(0, 4);
   const todayMonth = todayDate.slice(0, 7);
@@ -540,7 +615,16 @@ export function namedRecall(
   query: string,
   limit = 3,
 ): readonly RecallHit[] {
-  return new RecordHippocampus(() => entries).recall({ pattern: query, limit });
+  const wanted = query.trim().toLowerCase();
+  const hippocampus = new RecordHippocampus(() => entries);
+  const ranked = hippocampus.recall({ pattern: query, limit: Math.max(limit, entries.length) });
+  // A name comes back by its name: an entry whose first line is the query ranks first.
+  const named = ranked.filter((hit) => {
+    const first = hit.excerpt.split("\n").find((line) => line.trim().length > 0) ?? "";
+    return first.trim().toLowerCase() === wanted;
+  });
+  const rest = ranked.filter((hit) => !named.includes(hit));
+  return [...named, ...rest].slice(0, limit);
 }
 
 /** How a Reach return reads on the page: data with provenance, not an instruction. */
@@ -577,6 +661,7 @@ export async function recordNamedRecall(
       query: recall.query,
       hashes: recall.hits.map((hit) => hit.hash),
       excerpts: recall.hits.map((hit) => hit.excerpt),
+      text: renderRecallReturn(recall.query, recall.hits),
     },
   });
 }

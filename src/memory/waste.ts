@@ -1,6 +1,17 @@
 /**
- * Rumination and repeating: the absorbing state. A sitting that has entered it is forced to EOS.
- * Line-level (the floor-pass loop) and Esda's compression/TTR measures on the tail.
+ * Rumination and repeating: the absorbing state. A page that has entered it is closed where the
+ * repetition began. Line-level (the same line again and again, a copied block, a two-form tail) and,
+ * on the tail of the page, Esda's compression / type-token measures.
+ *
+ * Calibrated 2026-09-18 (ruling R6, after six of nine sittings were closed by this rule) against
+ * ordinary prose the harness holds — the room letters, the interface headers, the README, the shelf —
+ * measured at 400 to 2,000 characters: deflate ratio 0.437–0.720, type-token ratio 0.458–0.896,
+ * words per sentence end up to 90 (lists). Loops sit far below: a line repeated six times deflates
+ * to 0.165 with a type-token ratio of 0.133. The thresholds below leave a margin on both sides and
+ * `test/waste.test.ts` pins them on that corpus. The former "high-entropy soup" rule
+ * (ratio > 0.7) was removed: random letters deflate to about 0.65 at these lengths, below ordinary
+ * README prose, so the rule could only ever catch prose; a column of signs is caught by the share
+ * of words that carry a letter.
  */
 import { deflateSync } from "node:zlib";
 
@@ -10,20 +21,39 @@ const ALT_TAIL = 6;
 const WASTE_TAIL = 400;
 const WIN = 2000;
 
+/** A tight loop deflates far below prose (prose ≥ 0.437 measured; six repeats 0.165). */
+export const RATIO_LOOP = 0.35;
+/** A loop's type-token ratio on ≥ 80 words (prose ≥ 0.458 measured; six repeats 0.133). */
+export const TTR_LOOP = 0.36;
+/** Fewer than half the words carry a letter: a column of signs. */
+export const ALPHA_SIGNS = 0.5;
+/** A long run with no sentence end at all. */
+export const RUN_ON_WORDS = 150;
+
 export function compressionRatio(text: string): number {
   const bytes = Buffer.from(text, "utf8");
   if (bytes.length === 0) return 1;
   return deflateSync(bytes, { level: 9 }).length / bytes.length;
 }
 
-/** A fragment that is a loop (tight compression or few distinct words) or a long soup. */
+const wordsOf = (text: string): readonly string[] =>
+  text.split(/\s+/).filter((word) => word.length > 0);
+
+/** The share of words that carry a letter of any script. */
+export function alphaShare(words: readonly string[]): number {
+  if (words.length === 0) return 1;
+  return words.filter((word) => /\p{L}/u.test(word)).length / words.length;
+}
+
+/** A fragment that is a loop (tight compression or few distinct words), a column of signs, or a run-on. */
 export function isWaste(text: string): boolean {
-  const words = text.split(/\s+/).filter((word) => word.length > 0);
+  const words = wordsOf(text);
   const ttr = new Set(words).size / Math.max(1, words.length);
   const ratio = compressionRatio(text);
   const stops = words.filter((word) => /[.!?]$/.test(word)).length;
-  if (words.length > 80 && words.length / Math.max(1, stops) > 60) return true;
-  return ratio < 0.45 || ttr < 0.45 || (ratio > 0.7 && text.length > 400);
+  if (words.length >= RUN_ON_WORDS && stops === 0) return true;
+  if (words.length >= 80 && alphaShare(words) < ALPHA_SIGNS) return true;
+  return ratio < RATIO_LOOP || ttr < TTR_LOOP;
 }
 
 function substantialLines(text: string): readonly string[] {
@@ -71,7 +101,7 @@ export function isRumination(text: string): boolean {
 export function warrantsForcedEos(text: string): boolean {
   if (isRumination(text)) return true;
   const tail = text.slice(-WIN);
-  const words = tail.split(/\s+/).filter((word) => word.length > 0);
+  const words = wordsOf(tail);
   if (words.length >= 80 && tail.length >= WASTE_TAIL && isWaste(tail)) return true;
   if (text.length < 3 * WIN) return false;
   const windows: string[] = [];
@@ -81,10 +111,8 @@ export function warrantsForcedEos(text: string): boolean {
   const median = [...earlier].sort((a, b) => a - b)[Math.floor(earlier.length / 2)]!;
   const last = windows[windows.length - 1]!;
   const lastRatio = compressionRatio(last);
-  const alpha =
-    last.split(/\s+/).filter((word) => /[a-zA-Z]/.test(word)).length /
-    Math.max(1, last.split(/\s+/).filter((word) => word.length > 0).length);
-  return lastRatio < 0.75 * median || (lastRatio > 1.15 * median && alpha < 0.5);
+  const alpha = alphaShare(wordsOf(last));
+  return lastRatio < 0.75 * median || (lastRatio > 1.15 * median && alpha < ALPHA_SIGNS);
 }
 
 function ruminationOnset(text: string): number {
@@ -150,6 +178,16 @@ export function wasteOnset(text: string): number {
   return 0;
 }
 
+/**
+ * The onset within the writer's own stretch: the page before `from` was not written by the writer
+ * in this burst (typed lines, returns, earlier bursts), so a cut never lands before it. A copy of
+ * what stood before the burst began is repetition that began in the burst.
+ */
+export function wasteOnsetFrom(text: string, from: number): number {
+  const onset = wasteOnset(text);
+  return Math.max(from, Math.min(onset, text.length));
+}
+
 /** Keep up to the onset, landing on a line end. */
 export function cutAtForcedEos(text: string): string {
   const k = wasteOnset(text);
@@ -157,4 +195,13 @@ export function cutAtForcedEos(text: string): string {
   const kept = text.slice(0, k);
   const nl = kept.lastIndexOf("\n");
   return nl >= 0 ? kept.slice(0, nl + 1) : kept;
+}
+
+/** Keep up to the onset within the writer's stretch, landing on a line end at or after `from`. */
+export function cutAtForcedEosFrom(text: string, from: number): string {
+  const k = wasteOnsetFrom(text, from);
+  if (k >= text.length) return text;
+  const kept = text.slice(0, k);
+  const nl = kept.lastIndexOf("\n");
+  return nl >= from ? kept.slice(0, nl + 1) : kept.slice(0, from);
 }

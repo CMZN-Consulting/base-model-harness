@@ -272,7 +272,13 @@ export async function proposeEdit(
 /** R1: the interface header changes only by the director's hand. */
 export async function writeInterfaceHeader(
   writer: Emp6Writer,
-  write: { readonly author: string; readonly text: string },
+  write: {
+    readonly author: string;
+    readonly text: string;
+    /** Whose hand wrote the text the director's hand registers, and on whose word (2026-09-18). */
+    readonly written_by?: string;
+    readonly version?: string;
+  },
 ): Promise<{ readonly status: "accepted" | "refused"; readonly entry: Entry }> {
   if (write.author !== DIRECTOR) {
     const refused = await refusal(
@@ -296,6 +302,8 @@ export async function writeInterfaceHeader(
       text: write.text,
       hash: sha256Hex(write.text),
       author_role: DIRECTOR,
+      ...(write.version !== undefined ? { version: write.version } : {}),
+      ...(write.written_by !== undefined ? { written_by: write.written_by } : {}),
     },
   });
   return { status: "accepted", entry };

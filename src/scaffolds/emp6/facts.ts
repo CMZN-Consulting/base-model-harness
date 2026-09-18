@@ -5,6 +5,8 @@
  */
 export const FACT_CLOSED = "(The page was closed from outside before the thinking came to rest.)";
 export const FACT_BROKE = "(The page broke off.)";
+/** A page closed by the room's rule where its writing turned into repetition (2026-09-18). */
+export const FACT_REPETITION = "(The page was closed where its writing turned into repetition.)";
 export const FACT_REWRITE_NOT_TAKEN_UP = "(A rewriting of the {{mode}} page was not taken up.)";
 export const FACT_HIDDEN_TEXT = "(Hidden text was taken out of something that was read.)";
 /** R5, per mode. */

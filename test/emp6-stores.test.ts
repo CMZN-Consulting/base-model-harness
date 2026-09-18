@@ -616,7 +616,10 @@ describe("the sitting's catalogue — names in view, bodies via recall", () => {
       expect(page).toContain("A passage on the shelf.");
       expect(page).toContain("fable, a letter.");
       expect(page).not.toContain("the cliff holds.");
-      expect(page).toContain("The rest of the night.");
+      // A night of the 2026-09-15 shape (one entry, no RUN, no room version) is named on the index
+      // and within reach of recall:, but never stands in the mirror (room letter v3).
+      expect(page).not.toContain("The rest of the night.");
+      expect(page).toContain("(the mirror holds nothing yet)");
       expect(catalogueEntries(store.entries()).some((e) => e.kind === "experiment")).toBe(false);
       expect(page).not.toContain("INTERFACE_VERSION");
       expect(

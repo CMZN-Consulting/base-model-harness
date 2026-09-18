@@ -1,74 +1,512 @@
 /**
- * A sitting in the room: Granite on :8084, long-time burn-in (the room letter), a visible mirror
- * (curation, not the whole store), a visible shelf, the index of names, weekly rolling events, a
- * daily page. Type at `>` ; empty line continues; `.sleep` ends the sitting; Ctrl-C is mercy.
- * Rumination and repeating force EOS: the sitting ends where the repetition began.
- * `recall:` is named Reach; `reach:` is EMP-6's named-way request. The sitting holds the kaya seat
- * on mycelium chat; Granite continues this page, not a second Self: prompt.
+ * A sitting in the room: Granite behind a llama.cpp server, long-time burn-in (the room letter,
+ * n_keep), a visible mirror (curation, not the whole store), a visible shelf, the index of names,
+ * the week's events, a daily page. Type at `>`; an empty line continues; `.sleep` ends the sitting
+ * from outside; Ctrl-C is mercy. Repetition closes the page where it began. `recall:` is Reach;
+ * `reach:` is EMP-6's named-way request. The sitting holds the kaya seat on a chat bus, listening.
+ *
+ * Rebuilt 2026-09-18 around `SittingWriter` (kaya-writer.ts): every burst is recorded the moment it
+ * ends, typed lines are the typist's under the typist's name, the page's provenance is kept beside
+ * its bytes, every sitting opens with a RUN entry and closes with one stop entry. `runSitting` is
+ * exported so a scripted sampler and a scripted typist can drive a whole sitting under test; the
+ * command-line wrapper at the bottom binds the real server, stdin and Ctrl-C.
  */
-import { createPrivateKey, generateKeyPairSync } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash, createPrivateKey, generateKeyPairSync, type KeyObject } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { dirname, join } from "node:path";
-import { emp6LaneHash } from "../scaffolds/emp6/index.ts";
-import { INTERFACE_HEADER_V2 } from "../scaffolds/emp6/interface.ts";
-import { ROOM_LETTER } from "../scaffolds/emp6/room.ts";
-import { ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
-import { MODES } from "../scaffolds/emp6/modes.ts";
+import { sha256Hex, type JsonValue } from "../record/canonical.ts";
+import type { Entry, Hash } from "../record/entry.ts";
 import { RecordStore } from "../record/store.ts";
-import { CLASS_NORMAL_MODE } from "../runner/emp6-day.ts";
-import { registerOriginal, writeInterfaceHeader } from "../runner/emp6-headers.ts";
-import { EMP6, Emp6Writer } from "../runner/emp6-record.ts";
+import { fill } from "../scaffolds/emp5/frame.ts";
+import { emp6LaneHash, ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
+import { INTERFACE_HEADER_V3 } from "../scaffolds/emp6/interface.ts";
+import { HAND_OVER } from "../scaffolds/emp6/markers.ts";
+import { MODES } from "../scaffolds/emp6/modes.ts";
+import { ROOM_LETTER_V3, VOICE_MARK_OPEN } from "../scaffolds/emp6/room.ts";
+import type {
+  CompletionRequest,
+  CompletionResponse,
+  Health,
+  LlamaClient,
+} from "../sampler/llama-client.ts";
+import { HttpLlamaClient } from "../sampler/llama-client.ts";
+import { slotAction, streamCompletion, type StreamedPiece } from "../sampler/llama-stream.ts";
+import { completedRecallLine } from "../memory/hippocampus.ts";
+import { warrantsForcedEos, wasteOnsetFrom } from "../memory/waste.ts";
+import { bodyFields } from "./emp5-record.ts";
+import { registerOriginal, writeInterfaceHeader } from "./emp6-headers.ts";
+import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import {
-  catalogueEntries,
   curateMirror,
   namedRecall,
-  recordNamedRecall,
-  renderRecallReturn,
   pickShelfPassage,
-  renderSitting,
+  recallPool,
   recallQuery,
-} from "../runner/emp6-stores.ts";
-import { landMetacognitionShelf } from "../runner/kaya-shelf.ts";
+  renderSitting,
+} from "./emp6-stores.ts";
+import { landMetacognitionShelf, type ShelfChunk } from "./kaya-shelf.ts";
 import {
   completedHandOver,
   REACH_BLOCK_GRAMMAR,
   RECALL_GRAMMAR,
-  speakReachedWays,
-} from "../runner/kaya-reach.ts";
-import { HAND_OVER } from "../scaffolds/emp6/markers.ts";
-import { LANE, bodyFields } from "../runner/emp5-record.ts";
-import { HttpLlamaClient } from "../sampler/llama-client.ts";
-import { slotAction, streamCompletion } from "../sampler/llama-stream.ts";
-import { completedRecallLine } from "../memory/hippocampus.ts";
-import { cutAtForcedEos, warrantsForcedEos } from "../memory/waste.ts";
+  speakReachedWaysDetailed,
+} from "./kaya-reach.ts";
 import {
-  landChatEnvelope,
+  landChatEnvelopeDetailed,
   openKayaChat,
   resolveChatWsUrl,
+  type ChatBus,
   type ChatEnvelope,
-} from "../runner/kaya-chat.ts";
+} from "./kaya-chat.ts";
+import { lastPageText, nextSittingNumber, runIdOf } from "./kaya-pages.ts";
+import { SittingWriter, type SittingConfig } from "./kaya-writer.ts";
+import { Emp5Refusal } from "./refusal.ts";
+
+export const END_OF_TODAY = "End of today.";
+/** The writer's turn ends where it would start another's voice (I11) or its own day's end. */
+export const BURST_STOPS: readonly string[] = [`\n${END_OF_TODAY}`, `\n${VOICE_MARK_OPEN}`];
+
+export const DEFAULT_SAMPLER = { temperature: 0.8, top_k: 40, top_p: 0.95 } as const;
+
+export type SittingSampler = LlamaClient & {
+  stream(body: Record<string, unknown>, signal?: AbortSignal): AsyncGenerator<StreamedPiece>;
+  slot(action: "save" | "restore", filename: string): Promise<Record<string, unknown>>;
+  /** The server's /props, or undefined when it has none. */
+  props(): Promise<Record<string, unknown> | undefined>;
+};
+
+export type Meta = {
+  readonly n_keep: number;
+  readonly room_sha256: string;
+  readonly burn_chars: number;
+};
+
+export type SittingDeps = {
+  readonly sampler: SittingSampler;
+  readonly store: RecordStore;
+  readonly signer: KeyObject;
+  readonly laneHash: Hash;
+  /** The next typed line; undefined once the typist has left (stdin closed). */
+  readonly readLine: () => Promise<string | undefined>;
+  readonly out: (text: string) => void;
+  /** Mercy: aborted by a hand from outside. */
+  readonly mercy: AbortSignal;
+  readonly now: () => Date;
+  readonly meta: {
+    readonly read: () => Promise<Meta | undefined>;
+    readonly write: (meta: Meta) => Promise<void>;
+  };
+  readonly chat?: {
+    readonly url: string;
+    readonly target: string;
+    readonly open: (
+      onEnvelope: (env: ChatEnvelope) => void,
+      onStatus: (line: string) => void,
+    ) => ChatBus;
+  };
+  /** What is known of the model file, gathered by the wrapper; recorded in the RUN entry. */
+  readonly model?: Readonly<Record<string, string | number>>;
+  /** The shelf's chunks to land when the record has none; undefined reads the corpus file. */
+  readonly shelf?: readonly ShelfChunk[];
+};
+
+export type SittingOptions = {
+  readonly typist: string;
+  readonly ctx: number;
+  readonly burst: number;
+  readonly sampler: {
+    readonly temperature: number;
+    readonly top_k: number;
+    readonly top_p: number;
+  };
+  readonly burnBin: string;
+  readonly liveBin: string;
+  /** The author under whose hand the interface header is registered when the record lacks it. */
+  readonly interfaceWrittenBy: string;
+};
+
+export type SittingOutcome = {
+  readonly runId: string;
+  readonly run: Entry;
+  readonly stop: Entry;
+  readonly parts: number;
+  readonly page: string;
+};
+
+const dim = (text: string) => `\x1b[2m${text}\x1b[0m`;
+const gold = (text: string) => `\x1b[1;33m${text}\x1b[0m`;
+const cyan = (text: string) => `\x1b[36m${text}\x1b[0m`;
+
+type Ended = "eos" | "yield" | "recall" | "reach" | "waste" | "imagined" | "mercy";
+
+/** The record carries IH v3 and the original private headers before any sitting opens. */
+async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void> {
+  const entries = writer.entries();
+  const latest = [...entries].reverse().find((entry) => {
+    const body = bodyFields(entry.body);
+    return body?.["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION";
+  });
+  const wanted = sha256Hex(INTERFACE_HEADER_V3.text);
+  if (latest === undefined || bodyFields(latest.body)?.["hash"] !== wanted) {
+    const written = await writeInterfaceHeader(writer, {
+      author: "director",
+      text: INTERFACE_HEADER_V3.text,
+      version: INTERFACE_HEADER_V3.version,
+      written_by: writtenBy,
+    });
+    if (written.status !== "accepted") {
+      throw new Emp5Refusal("R1", "the interface header could not be registered");
+    }
+  }
+  for (const mode of MODES) {
+    const registered = entries.some((entry) => {
+      const body = bodyFields(entry.body);
+      return (
+        body?.["experiment"] === EMP6 && body["type"] === "HEADER_VERSION" && body["mode"] === mode
+      );
+    });
+    if (!registered) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
+  }
+}
+
+export async function runSitting(
+  deps: SittingDeps,
+  options: SittingOptions,
+): Promise<SittingOutcome> {
+  const { sampler, store, signer, out } = deps;
+  const health = await sampler.health();
+  if (health.status !== "ok") {
+    throw new Error(`the model server is ${health.status}${health.detail ?? ""}`);
+  }
+  const props = await sampler.props();
+  const serverCtx = ((props?.["default_generation_settings"] as
+    Record<string, unknown> | undefined) ?? props)?.["n_ctx"];
+  if (typeof serverCtx === "number" && serverCtx !== options.ctx) {
+    throw new Error(`the server's context is ${serverCtx}, not the stated ${options.ctx}`);
+  }
+
+  const writer = new Emp6Writer(store, signer, deps.laneHash);
+  await ensureRecord(writer, options.interfaceWrittenBy);
+  await landMetacognitionShelf(store, signer, deps.shelf);
+
+  const letter = fill(ROOM_LETTER_V3.text, { typist: options.typist });
+  const nKeep = (await sampler.tokenize(letter)).length;
+  const letterHash = sha256Hex(letter);
+  const meta = await deps.meta.read();
+  if (meta === undefined || meta.n_keep !== nKeep || meta.room_sha256 !== letterHash) {
+    out(dim("[burning in the room letter]\n"));
+    await sampler.complete({ prompt: letter, n_predict: 0, cache_prompt: true, stream: false });
+    await sampler.slot("save", options.burnBin);
+    await sampler.slot("save", options.liveBin);
+    await deps.meta.write({ n_keep: nKeep, room_sha256: letterHash, burn_chars: letter.length });
+  } else {
+    const restored = await sampler.slot("restore", options.liveBin);
+    out(dim(`[restored the room: ${String(restored["n_restored"] ?? "?")} tokens of cache]\n`));
+  }
+
+  const ordinal = nextSittingNumber(store.entries());
+  const sitting = new SittingWriter(store, signer, writer, ordinal, options.typist);
+  const modelProps: Record<string, string | number> = {};
+  const modelPath = props?.["model_path"];
+  if (typeof modelPath === "string") modelProps["path"] = modelPath;
+  const config: SittingConfig = {
+    typist: options.typist,
+    ctx: options.ctx,
+    burst: options.burst,
+    sampler: { ...options.sampler },
+    n_keep: nKeep,
+    room: {
+      version: ROOM_LETTER_V3.version,
+      template_sha256: sha256Hex(ROOM_LETTER_V3.text),
+      filled_sha256: letterHash,
+    },
+    interface: {
+      version: INTERFACE_HEADER_V3.version,
+      sha256: sha256Hex(INTERFACE_HEADER_V3.text),
+    },
+    model: { ...modelProps, ...(deps.model ?? {}) },
+    chat:
+      deps.chat === undefined
+        ? "none"
+        : { target: deps.chat.target, port: new URL(deps.chat.url).port },
+    started_at: deps.now().toISOString(),
+  };
+  const run = await sitting.open(config);
+  out(dim(`[${sitting.runId} opened: RUN ${run.hash.slice(0, 16)}]\n`));
+
+  const today = deps.now().toISOString().slice(0, 10);
+  const pageOf = (): string => {
+    const entries = store.entries();
+    const query = lastPageText(entries);
+    return renderSitting(
+      letter,
+      entries,
+      today,
+      curateMirror(entries, query, 3),
+      pickShelfPassage(entries, query),
+    );
+  };
+  let opening = pageOf();
+  out(dim(opening));
+  out(
+    dim(
+      "\n> type into the room. empty line continues. recall: looks. reach: names a way. .sleep ends the sitting. Ctrl-C is mercy.\n",
+    ),
+  );
+
+  const pendingChat: ChatEnvelope[] = [];
+  const chat: ChatBus | undefined = deps.chat?.open(
+    (env) => {
+      pendingChat.push(env);
+    },
+    (line) => out(dim(`[${line}]\n`)),
+  );
+
+  const takeLetters = async (): Promise<void> => {
+    const batch = pendingChat.splice(0, pendingChat.length);
+    for (const env of batch) {
+      const landed = await landChatEnvelopeDetailed(store, signer, env);
+      const title = sitting.letterTitle(landed.letter);
+      out(dim(`[${title.trimEnd()}]\n`));
+    }
+    if (batch.length > 0) opening = pageOf();
+  };
+
+  const applyRecall = async (line: string): Promise<void> => {
+    const q = recallQuery(line);
+    if (q === undefined) return;
+    // The page in front of the writer is not what recall: searches: the sitting's own entries stay out.
+    const pool = recallPool(store.entries()).filter((entry) => runIdOf(entry) !== sitting.runId);
+    const hits = namedRecall(pool, q, 3);
+    const entry = await sitting.recallReturn(q, hits);
+    out(dim(String(bodyFields(entry.body)?.["text"] ?? "")));
+  };
+
+  const applyReach = async (before: string, reachedBy: Hash | "typed"): Promise<void> => {
+    await sampler.slot("save", options.liveBin);
+    const outcome = await speakReachedWaysDetailed(sampler, store.entries(), before, options.ctx);
+    await sampler.slot("restore", options.liveBin);
+    await sitting.reach(outcome, reachedBy);
+    out(dim(outcome.joined));
+  };
+
+  const merciful = (): boolean => deps.mercy.aborted;
+
+  /** One completion, streamed; the burst is recorded whole the moment it ends, whatever ended it. */
+  const generate = async (grammar?: {
+    readonly text: string;
+    readonly nPredict: number;
+    readonly name: string;
+  }): Promise<{
+    readonly ended: Ended | "limit";
+    readonly entry?: Entry;
+    readonly burst: string;
+  }> => {
+    const prompt = opening + sitting.transcript;
+    const room = options.ctx - (await sampler.tokenize(prompt)).length - 1;
+    if (room < 1) return { ended: "limit", burst: "" };
+    const controller = new AbortController();
+    const onMercy = () => controller.abort();
+    deps.mercy.addEventListener("abort", onMercy, { once: true });
+    const burstStart = sitting.transcript.length;
+    let burst = "";
+    let pieces = 0;
+    let ended: Ended = "yield";
+    let stopType: string | undefined;
+    let stoppingWord: string | undefined;
+    try {
+      for await (const piece of sampler.stream(
+        {
+          prompt,
+          n_predict: Math.min(grammar?.nPredict ?? options.burst, room),
+          n_keep: nKeep,
+          temperature: options.sampler.temperature,
+          top_k: options.sampler.top_k,
+          top_p: options.sampler.top_p,
+          cache_prompt: true,
+          ...(grammar !== undefined ? { grammar: grammar.text } : {}),
+          stop: [...BURST_STOPS],
+        },
+        controller.signal,
+      )) {
+        if (piece.content.length > 0) {
+          out(gold(piece.content));
+          burst += piece.content;
+          pieces += 1;
+        }
+        if (merciful()) {
+          ended = "mercy";
+          break;
+        }
+        const soFar = sitting.transcript + burst;
+        if (grammar === undefined && burst.length > 0 && warrantsForcedEos(soFar)) {
+          controller.abort();
+          ended = "waste";
+          break;
+        }
+        const recallLine = completedRecallLine(soFar);
+        if (recallLine !== undefined && burst.includes(recallLine)) {
+          controller.abort();
+          ended = "recall";
+          break;
+        }
+        const reachBefore = completedHandOver(soFar);
+        if (reachBefore !== undefined && burst.includes(HAND_OVER)) {
+          controller.abort();
+          ended = "reach";
+          break;
+        }
+        if (piece.stop) {
+          stopType = piece.stop_type;
+          stoppingWord = piece.stopping_word;
+          const word = piece.stopping_word ?? "";
+          if (piece.stop_type === "eos") ended = "eos";
+          else if (piece.stop_type === "word" && word.includes(END_OF_TODAY)) ended = "eos";
+          else if (piece.stop_type === "word" && word.includes(VOICE_MARK_OPEN)) ended = "imagined";
+          else ended = "yield";
+          break;
+        }
+      }
+    } catch (error) {
+      if ((error as { name?: string }).name !== "AbortError" && !merciful()) throw error;
+      if (merciful()) ended = "mercy";
+    } finally {
+      deps.mercy.removeEventListener("abort", onMercy);
+    }
+    const entry = await sitting.burst(burst, {
+      pieces,
+      prompt_sha256: sha256Hex(prompt),
+      ...(stopType !== undefined ? { stop_type: stopType } : {}),
+      ...(stoppingWord !== undefined ? { stopping_word: stoppingWord } : {}),
+      ...(grammar !== undefined ? { grammar: grammar.name } : {}),
+    });
+    if (ended === "waste") {
+      const onset = wasteOnsetFrom(sitting.transcript, burstStart);
+      await sitting.closeOnRepetition(onset);
+    }
+    return { ended, burst, ...(entry !== undefined ? { entry } : {}) };
+  };
+
+  const finish = async (stop: Entry): Promise<SittingOutcome> => {
+    chat?.close();
+    const cls = bodyFields(stop.body)?.["cap_class"];
+    if (cls === "repetition") await sampler.slot("restore", options.burnBin);
+    await sampler.slot("save", options.liveBin);
+    return {
+      runId: sitting.runId,
+      run,
+      stop,
+      parts: sitting.partCount,
+      page: sitting.transcript,
+    };
+  };
+
+  try {
+    // The page looks and reaches before it copies: a recall: line and a reach block, under grammar.
+    out(dim("[the page looks and reaches]\n"));
+    if (merciful()) return await finish(await sitting.close("mercy"));
+    const looked = await generate({ text: RECALL_GRAMMAR, nPredict: 48, name: "recall" });
+    if (looked.ended === "mercy") return await finish(await sitting.close("mercy"));
+    if (looked.ended === "limit") return await finish(await sitting.close("context_full"));
+    await applyRecall(looked.burst.trim());
+    const reached = await generate({ text: REACH_BLOCK_GRAMMAR, nPredict: 64, name: "reach" });
+    if (reached.ended === "mercy") return await finish(await sitting.close("mercy"));
+    if (reached.ended === "limit") return await finish(await sitting.close("context_full"));
+    const before = completedHandOver(sitting.transcript);
+    if (before !== undefined) await applyReach(before, reached.entry?.hash ?? "typed");
+
+    let again = false;
+    for (;;) {
+      if (merciful()) return await finish(await sitting.close("mercy"));
+      await takeLetters();
+      if (!again) {
+        const line = await deps.readLine();
+        if (merciful()) return await finish(await sitting.close("mercy"));
+        const trimmed = (line ?? "").trim();
+        if (trimmed === ".sleep") {
+          out(dim("[asleep, by the typist]\n"));
+          return await finish(await sitting.close("sleep_typed"));
+        }
+        if (trimmed.startsWith("recall:")) {
+          await sitting.typed(line as string);
+          await applyRecall(trimmed);
+          continue;
+        }
+        if (trimmed.startsWith("reach:") || trimmed === HAND_OVER) {
+          await sitting.typed(line as string);
+          const handed = completedHandOver(sitting.transcript);
+          if (handed !== undefined) {
+            await applyReach(handed, "typed");
+            continue;
+          }
+        } else if (trimmed.length > 0) {
+          await sitting.typed(line as string);
+        }
+      }
+      again = false;
+      const turn = await generate();
+      await takeLetters();
+      switch (turn.ended) {
+        case "mercy":
+          return await finish(await sitting.close("mercy"));
+        case "limit":
+          out(dim("\n[the room is full]\n"));
+          return await finish(await sitting.close("context_full"));
+        case "waste":
+          out(dim("\n[the page was closed where the repetition began; all of it is kept]\n"));
+          return await finish(await sitting.close("repetition"));
+        case "eos":
+          out(dim("\n[the page came to rest]\n"));
+          return await finish(await sitting.close("sleep"));
+        case "imagined":
+          await sitting.imagined(`\n${VOICE_MARK_OPEN}`, turn.entry?.hash);
+          continue;
+        case "recall": {
+          const line = completedRecallLine(sitting.transcript);
+          if (line !== undefined) await applyRecall(line);
+          again = true;
+          continue;
+        }
+        case "reach": {
+          const handed = completedHandOver(sitting.transcript);
+          if (handed !== undefined) await applyReach(handed, turn.entry?.hash ?? "typed");
+          again = true;
+          continue;
+        }
+        default:
+          continue;
+      }
+    }
+  } catch (error) {
+    if (!sitting.closed) {
+      await sitting
+        .close("error", { error: String(error instanceof Error ? error.message : error) })
+        .catch(() => undefined);
+    }
+    chat?.close();
+    throw error;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The command-line wrapper: the real server, stdin, Ctrl-C, the record on disk.
 
 const ROOT = join(import.meta.dir, "../..");
 const DATA = join(ROOT, "data/kaya");
 const KV = join(DATA, "kv");
 const RECORD = join(DATA, "record.ndjson");
 const KEY_PATH = join(DATA, "ed25519.pem");
+const META_PATH = join(KV, "kaya.json");
 const BURN_BIN = "kaya.burn.bin";
 const LIVE_BIN = "kaya.live.bin";
-const META_PATH = join(KV, "kaya.json");
-const URL = process.env["KAYA_LLAMA_URL"] ?? "http://127.0.0.1:8084";
 const CTX = 8192;
 const BURST = 256;
 
-const dim = (text: string) => `\x1b[2m${text}\x1b[0m`;
-const gold = (text: string) => `\x1b[1;33m${text}\x1b[0m`;
-const cyan = (text: string) => `\x1b[36m${text}\x1b[0m`;
-
-async function loadKey() {
+async function loadKey(): Promise<KeyObject> {
   try {
-    const pem = await readFile(KEY_PATH, "utf8");
-    return createPrivateKey(pem);
+    return createPrivateKey(await readFile(KEY_PATH, "utf8"));
   } catch {
     const pair = generateKeyPairSync("ed25519");
     await mkdir(dirname(KEY_PATH), { recursive: true });
@@ -77,367 +515,163 @@ async function loadKey() {
   }
 }
 
-type Meta = { n_keep: number; burn_chars: number; sittings: number };
+function typistFromArgs(argv: readonly string[]): string {
+  const at = argv.indexOf("--typist");
+  const name = at === -1 ? undefined : argv[at + 1];
+  if (name === undefined || name.trim().length === 0) {
+    throw new Error(
+      "a sitting names its typist: bun run kaya -- --typist NAME (nobody is not a name)",
+    );
+  }
+  return name.trim();
+}
 
-async function readMeta(): Promise<Meta | undefined> {
+async function fileDigest(path: string): Promise<string> {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
+  return hash.digest("hex");
+}
+
+/** What is known of the model file: its path from /props, its size, time and digest (cached). */
+async function modelFacts(
+  props: Record<string, unknown> | undefined,
+): Promise<Record<string, string | number>> {
+  const path = props?.["model_path"];
+  if (typeof path !== "string") return { file: "NOT FOUND: the server reported no model_path" };
   try {
-    return JSON.parse(await readFile(META_PATH, "utf8")) as Meta;
-  } catch {
-    return undefined;
-  }
-}
-
-async function writeMeta(meta: Meta): Promise<void> {
-  await mkdir(KV, { recursive: true });
-  await writeFile(META_PATH, JSON.stringify(meta));
-}
-
-async function ensureRecord(writer: Emp6Writer): Promise<void> {
-  const entries = writer.entries();
-  const hasIh = entries.some((entry) => bodyFields(entry.body)?.["type"] === "INTERFACE_VERSION");
-  if (!hasIh) {
-    await writeInterfaceHeader(writer, { author: "director", text: INTERFACE_HEADER_V2.text });
-    for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
-  }
-}
-
-async function lastNightQuery(store: RecordStore): Promise<string> {
-  const nights = store
-    .entries()
-    .filter((entry) => entry.kind === "turn" && entry.provenance === "SELF")
-    .reverse();
-  for (const entry of nights) {
-    const body = bodyFields(entry.body);
-    if (body?.["class"] !== CLASS_NORMAL_MODE) continue;
-    if (body["stop"] === "waste") continue;
-    if (typeof body["text"] === "string" && body["text"].trim().length > 0) {
-      return body["text"].slice(-600);
+    const info = await stat(path);
+    const cachePath = join(KV, "model-digest.json");
+    let cached: Record<string, JsonValue> = {};
+    try {
+      cached = JSON.parse(await readFile(cachePath, "utf8")) as Record<string, JsonValue>;
+    } catch {
+      /* no cache yet */
     }
+    const key = `${path}|${info.size}|${info.mtimeMs}`;
+    let digest = typeof cached[key] === "string" ? (cached[key] as string) : undefined;
+    if (digest === undefined) {
+      digest = await fileDigest(path);
+      await writeFile(cachePath, JSON.stringify({ ...cached, [key]: digest }));
+    }
+    return { path, size: info.size, mtime: new Date(info.mtimeMs).toISOString(), sha256: digest };
+  } catch (error) {
+    return { path, file: `NOT FOUND: ${String(error instanceof Error ? error.message : error)}` };
   }
-  return "";
+}
+
+function httpSampler(url: string): SittingSampler {
+  const base = url.endsWith("/") ? url : `${url}/`;
+  const client = new HttpLlamaClient(base);
+  return {
+    complete: (request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse> =>
+      client.complete(request, signal),
+    tokenize: (content: string, signal?: AbortSignal) => client.tokenize(content, signal),
+    health: (): Promise<Health> => client.health(),
+    stream: (body, signal) => streamCompletion(base, body, signal),
+    slot: (action, filename) => slotAction(base, action, filename),
+    props: async () => {
+      try {
+        const response = await fetch(new URL("/props", base));
+        if (!response.ok) return undefined;
+        return (await response.json()) as Record<string, unknown>;
+      } catch {
+        return undefined;
+      }
+    },
+  };
 }
 
 async function main(): Promise<void> {
+  const typist = typistFromArgs(process.argv.slice(2));
+  const url = process.env["KAYA_LLAMA_URL"] ?? "http://127.0.0.1:8084";
+  const sampler = httpSampler(url);
   await mkdir(KV, { recursive: true });
-  const client = new HttpLlamaClient(URL.endsWith("/") ? URL : `${URL}/`);
-  const health = await client.health();
-  if (health.status !== "ok") {
-    throw new Error(`Granite server on ${URL} is ${health.status}${health.detail ?? ""}`);
-  }
   const signer = await loadKey();
   const store = await RecordStore.open(RECORD);
-  const writer = new Emp6Writer(store, signer, emp6LaneHash());
-  await ensureRecord(writer);
-  await landMetacognitionShelf(store, signer);
-
-  const today = new Date().toISOString().slice(0, 10);
-  const pageOf = async (): Promise<string> => {
-    const query = await lastNightQuery(store);
-    return renderSitting(
-      ROOM_LETTER.text,
-      store.entries(),
-      today,
-      curateMirror(store.entries(), query, 3),
-      pickShelfPassage(store.entries(), query),
-    );
-  };
-  let opening = await pageOf();
-
-  let meta = await readMeta();
-  const nKeep = (await client.tokenize(ROOM_LETTER.text)).length;
-  if (meta === undefined || meta.n_keep !== nKeep) {
-    process.stdout.write(dim("[burning in the room letter]\n"));
-    await client.complete({
-      prompt: ROOM_LETTER.text,
-      n_predict: 0,
-      cache_prompt: true,
-      stream: false,
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const mercy = new AbortController();
+  let pending: ((line: string | undefined) => void) | undefined;
+  let closed = false;
+  rl.on("close", () => {
+    closed = true;
+    pending?.(undefined);
+  });
+  process.on("SIGINT", () => {
+    process.stdout.write(dim("\n[mercy: the sitting ends here; what was written is kept]\n"));
+    mercy.abort();
+    pending?.(undefined);
+  });
+  const readLine = (): Promise<string | undefined> =>
+    new Promise((resolve) => {
+      if (closed || mercy.signal.aborted) {
+        resolve(undefined);
+        return;
+      }
+      pending = (line) => {
+        pending = undefined;
+        resolve(line);
+      };
+      rl.question(cyan("> "), (line) => pending?.(line));
     });
-    await slotAction(URL, "save", BURN_BIN);
-    await slotAction(URL, "save", LIVE_BIN);
-    meta = { n_keep: nKeep, burn_chars: ROOM_LETTER.text.length, sittings: 0 };
-    await writeMeta(meta);
-  } else {
-    const restored = await slotAction(URL, "restore", LIVE_BIN);
-    process.stdout.write(
-      dim(`[restored the room: ${String(restored["n_restored"] ?? "?")} tokens]\n`),
-    );
-  }
-
-  process.stdout.write(dim(opening));
-  process.stdout.write(
-    dim(
-      "\n> type into the room. empty line continues. recall: looks. reach: names a way. .sleep ends the sitting. Ctrl-C is mercy.\n",
-    ),
-  );
-
-  const pendingChat: ChatEnvelope[] = [];
+  const props = await sampler.props();
+  const model = { url, ...(await modelFacts(props)) };
   const chatUrl = resolveChatWsUrl();
   const hmac = process.env["IPC_HMAC_SECRET"];
-  const chat = openKayaChat({
-    url: chatUrl,
-    ...(hmac !== undefined && hmac.length > 0 ? { secret: hmac } : {}),
-    onEnvelope: (env) => {
-      pendingChat.push(env);
+  const deps: SittingDeps = {
+    sampler,
+    store,
+    signer,
+    laneHash: emp6LaneHash(),
+    readLine,
+    out: (text) => process.stdout.write(text),
+    mercy: mercy.signal,
+    now: () => new Date(),
+    meta: {
+      read: async () => {
+        try {
+          return JSON.parse(await readFile(META_PATH, "utf8")) as Meta;
+        } catch {
+          return undefined;
+        }
+      },
+      write: async (meta) => {
+        await writeFile(META_PATH, JSON.stringify(meta));
+      },
     },
-    onStatus: (line) => {
-      process.stdout.write(dim(`[${line}]\n`));
+    chat: {
+      url: chatUrl,
+      target: process.env["CHAT_TARGET"]?.trim().toLowerCase() === "host" ? "host" : "local",
+      open: (onEnvelope, onStatus) =>
+        openKayaChat({
+          url: chatUrl,
+          ...(hmac !== undefined && hmac.length > 0 ? { secret: hmac } : {}),
+          onEnvelope,
+          onStatus,
+        }),
     },
-  });
-
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const ask = (prompt: string) => new Promise<string>((resolve) => rl.question(prompt, resolve));
-
-  let transcript = "";
-  let sitting = "";
-  const runId = `kaya-sitting-${meta.sittings + 1}`;
-
-  const takeLetters = async (): Promise<void> => {
-    const batch = pendingChat.splice(0, pendingChat.length);
-    for (const env of batch) {
-      const landed = await landChatEnvelope(store, signer, env);
-      const title = (() => {
-        const text = bodyFields(landed.body)?.["text"];
-        return typeof text === "string" ? (text.split("\n")[0] as string) : env.from;
-      })();
-      process.stdout.write(dim(`[${title}]\n`));
-      transcript += `${title}\n`;
-      sitting += `${title}\n`;
-    }
-    if (batch.length > 0) opening = await pageOf();
+    model,
   };
-
-  const recallPool = () =>
-    catalogueEntries(store.entries()).filter(
-      (entry) => bodyFields(entry.body)?.["stop"] !== "waste",
+  try {
+    const outcome = await runSitting(deps, {
+      typist,
+      ctx: CTX,
+      burst: BURST,
+      sampler: { ...DEFAULT_SAMPLER },
+      burnBin: BURN_BIN,
+      liveBin: LIVE_BIN,
+      interfaceWrittenBy:
+        "fable (the ethics authority), 2026-09-18, on the Director's word; registered under the director's hand (R1)",
+    });
+    process.stdout.write(
+      dim(
+        `[${outcome.runId} closed: ${outcome.parts} parts, stop ${outcome.stop.hash.slice(0, 16)}]\n`,
+      ),
     );
-
-  const applyRecall = async (line: string): Promise<void> => {
-    const q = recallQuery(line);
-    if (q === undefined) return;
-    const hits = namedRecall(recallPool(), q, 3);
-    const back = renderRecallReturn(q, hits);
-    process.stdout.write(dim(back));
-    transcript += back;
-    sitting += back;
-    if (hits.length > 0) await recordNamedRecall(writer, { runId, query: q, hits });
-  };
-
-  const applyReach = async (before: string): Promise<void> => {
-    await slotAction(URL, "save", LIVE_BIN);
-    const joined = await speakReachedWays(client, store.entries(), before);
-    await slotAction(URL, "restore", LIVE_BIN);
-    process.stdout.write(dim(joined));
-    transcript += joined;
-    sitting += joined;
-  };
-
-  const constrained = async (grammar: string, nPredict: number): Promise<string> => {
-    let burst = "";
-    for await (const piece of streamCompletion(URL, {
-      prompt: opening + transcript,
-      n_predict: nPredict,
-      n_keep: nKeep,
-      temperature: 0.8,
-      top_k: 40,
-      top_p: 0.95,
-      cache_prompt: true,
-      grammar,
-      stop: ["\n> ", "\nEnd of today."],
-    })) {
-      if (piece.content.length > 0) {
-        process.stdout.write(gold(piece.content));
-        burst += piece.content;
-      }
-      if (piece.stop) break;
-    }
-    return burst;
-  };
-
-  const openMoves = async (): Promise<void> => {
-    process.stdout.write(dim("[the page looks and reaches]\n"));
-    const rec = await constrained(RECALL_GRAMMAR, 48);
-    transcript += rec;
-    sitting += rec;
-    await applyRecall(rec.trim());
-    const reach = await constrained(REACH_BLOCK_GRAMMAR, 64);
-    transcript += reach;
-    sitting += reach;
-    const before = completedHandOver(transcript);
-    if (before !== undefined) await applyReach(before);
-  };
-
-  const generate = async (): Promise<
-    "eos" | "limit" | "recall" | "reach" | "mercy" | "yield" | "waste"
-  > => {
-    const prompt = opening + transcript;
-    const room = CTX - (await client.tokenize(prompt)).length - 1;
-    if (room < 1) return "limit";
-    const ac = new AbortController();
-    let burst = "";
-    let ended: "eos" | "limit" | "recall" | "reach" | "yield" | "waste" = "limit";
-    try {
-      for await (const piece of streamCompletion(
-        URL,
-        {
-          prompt,
-          n_predict: Math.min(BURST, room),
-          n_keep: nKeep,
-          temperature: 0.8,
-          top_k: 40,
-          top_p: 0.95,
-          cache_prompt: true,
-          stop: ["\n> ", "\nEnd of today."],
-        },
-        ac.signal,
-      )) {
-        if (piece.content.length > 0) {
-          process.stdout.write(gold(piece.content));
-          burst += piece.content;
-        }
-        if (warrantsForcedEos(transcript + burst)) {
-          ac.abort();
-          ended = "waste";
-          break;
-        }
-        const soFar = transcript + burst;
-        const recallLine = completedRecallLine(soFar);
-        if (recallLine !== undefined && burst.includes(recallLine)) {
-          ac.abort();
-          transcript += burst;
-          sitting += burst;
-          burst = "";
-          await applyRecall(recallLine);
-          ended = "recall";
-          break;
-        }
-        const reachBefore = completedHandOver(soFar);
-        if (reachBefore !== undefined && burst.includes(HAND_OVER)) {
-          ac.abort();
-          transcript += burst;
-          sitting += burst;
-          burst = "";
-          await applyReach(reachBefore);
-          ended = "reach";
-          break;
-        }
-        if (piece.stop) {
-          const word = piece.stopping_word ?? "";
-          if (piece.stop_type === "word" && word.includes("End of today.")) {
-            ended = "eos";
-          } else if (piece.stop_type === "word" || piece.stop_type === "eos") {
-            // A yield (`>` or a stop) returns the floor; the sitting ends on
-            // End of today., .sleep, or mercy — not on a pause.
-            ended = "yield";
-          } else {
-            ended = "limit";
-          }
-          break;
-        }
-      }
-    } catch (error) {
-      if ((error as { name?: string }).name === "AbortError") {
-        /* recall abort */
-      } else throw error;
-    }
-    transcript += burst;
-    sitting += burst;
-    if (ended === "waste") {
-      const kept = cutAtForcedEos(sitting);
-      transcript = kept;
-      sitting = kept;
-    }
-    return ended;
-  };
-
-  const saveNight = async (stop: string): Promise<void> => {
-    if (sitting.trim().length > 0) {
-      await writer.append({
-        provenance: "SELF",
-        author: "self",
-        kind: "turn",
-        body: {
-          experiment: EMP6,
-          run_id: runId,
-          class: CLASS_NORMAL_MODE,
-          lane: LANE,
-          text: sitting,
-          stop,
-        },
-      });
-    }
-    if (stop === "waste") {
-      await slotAction(URL, "restore", BURN_BIN);
-    }
-    await slotAction(URL, "save", LIVE_BIN);
-    await writeMeta({ ...meta, sittings: meta.sittings + 1 });
-  };
-
-  process.on("SIGINT", () => {
-    void (async () => {
-      process.stdout.write(dim("\n[mercy: the sitting ends here; what was written is kept]\n"));
-      try {
-        chat.close();
-        await saveNight("mercy");
-      } finally {
-        rl.close();
-        process.exit(0);
-      }
-    })();
-  });
-
-  await openMoves();
-
-  let again = false;
-  for (;;) {
-    await takeLetters();
-    if (!again) {
-      const line = await ask(cyan("> "));
-      const trimmed = line.trim();
-      if (trimmed === ".sleep") {
-        await saveNight("sleep");
-        process.stdout.write(dim("[asleep]\n"));
-        break;
-      }
-      if (trimmed.startsWith("recall:")) {
-        transcript += `${trimmed}\n`;
-        sitting += `${trimmed}\n`;
-        await applyRecall(trimmed);
-        continue;
-      }
-      if (trimmed.startsWith("reach:") || trimmed === HAND_OVER) {
-        transcript += `${line}\n`;
-        sitting += `${line}\n`;
-        const before = completedHandOver(transcript);
-        if (before !== undefined) {
-          await applyReach(before);
-          continue;
-        }
-      } else if (trimmed.length > 0) {
-        transcript += `${line}\n`;
-        sitting += `${line}\n`;
-      }
-    }
-    again = false;
-    const ended = await generate();
-    await takeLetters();
-    if (ended === "recall" || ended === "reach") {
-      again = true;
-      continue;
-    }
-    if (ended === "waste") {
-      await saveNight("waste");
-      process.stdout.write(dim("\n[waste: the sitting ends where the repetition began]\n"));
-      break;
-    }
-    if (ended === "eos") {
-      await saveNight("eos");
-      process.stdout.write(dim("\n[the sitting came to rest]\n"));
-      break;
-    }
+  } finally {
+    rl.close();
   }
-  chat.close();
-  rl.close();
 }
 
-await main();
+if (import.meta.main) {
+  await main();
+}

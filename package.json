@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check .",
-    "kaya": "bun src/runner/kaya-session.ts"
+    "kaya": "bun src/runner/kaya-session.ts",
+    "kaya:annotate": "bun src/runner/kaya-annotate-run.ts"
   },
   "devDependencies": {
     "@types/bun": "1.4.2",

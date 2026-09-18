@@ -22,10 +22,10 @@ import { RecordStore } from "../record/store.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { emp6LaneHash, ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
 import { INTERFACE_HEADER_V5 } from "../scaffolds/emp6/interface.ts";
-import { HAND_OVER } from "../scaffolds/emp6/markers.ts";
 import { MODES } from "../scaffolds/emp6/modes.ts";
 import { ROOM_LETTER_V4, VOICE_MARK_OPEN } from "../scaffolds/emp6/room.ts";
 import { TOOL_END, TOOL_RECREATION, TOOL_UNANSWERED, TOOL_WORK } from "../scaffolds/emp6/tools.ts";
+import { RECALL_LINE } from "../scaffolds/emp6/recall.ts";
 import type {
   CompletionRequest,
   CompletionResponse,
@@ -89,6 +89,39 @@ export function completedToolLine(
   }
   return undefined;
 }
+
+/**
+ * The one test for a line the sitting acts on (the DA's ruling 4, F4): where the last complete line
+ * of `view` that `test` accepts begins, when it begins at or after `from`. With `view` the writer's
+ * view of the page (kaya-writer.ts) and `from` the start of the writer's burst, a line is acted on
+ * only in the burst that wrote it: never inside a return, a joined block, a typed line or a letter,
+ * and never a second time.
+ */
+export function writersLineFrom(
+  view: string,
+  from: number,
+  test: (line: string) => boolean,
+): number | undefined {
+  const lines = view.split("\n");
+  let start = view.length - (lines[lines.length - 1] as string).length;
+  for (let i = lines.length - 2; i >= 0; i -= 1) {
+    const line = lines[i] as string;
+    start -= line.length + 1;
+    if (start < from) return undefined;
+    if (test(line)) return start;
+  }
+  return undefined;
+}
+
+/** The writer's view up to its own completed hand-over, when that line begins at or after `from`. */
+export function writersHandOver(view: string, from: number): string | undefined {
+  const before = completedHandOver(view);
+  return before !== undefined && before.length + 1 >= from ? before : undefined;
+}
+
+const isRecallLine = (line: string): boolean => RECALL_LINE.test(line);
+const isToolLine = (line: string): boolean =>
+  [TOOL_WORK, TOOL_RECREATION].some((tool) => line.trim().toLowerCase().startsWith(tool));
 
 export const DEFAULT_SAMPLER = { temperature: 0.8, top_k: 40, top_p: 0.95 } as const;
 
@@ -316,7 +349,9 @@ export async function runSitting(
     out(dim(String(bodyFields(entry.body)?.["text"] ?? "")));
   };
 
-  const applyReach = async (before: string, reachedBy: Hash | "typed"): Promise<void> => {
+  /** `view` is the writer's view of the page up to the hand-over; `before` the page itself. */
+  const applyReach = async (view: string, reachedBy: Hash | "typed"): Promise<void> => {
+    const before = sitting.transcript.slice(0, view.length);
     await sampler.slot("save", options.liveBin);
     const outcome = await speakReachedWaysDetailed(
       {
@@ -332,6 +367,7 @@ export async function runSitting(
         sampler: options.sampler,
       },
       before,
+      view,
     );
     await sampler.slot("restore", options.liveBin);
     await sitting.reach(outcome, reachedBy);
@@ -363,6 +399,10 @@ export async function runSitting(
     const onMercy = () => controller.abort();
     deps.mercy.addEventListener("abort", onMercy, { once: true });
     const burstStart = sitting.transcript.length;
+    // What the sitting reads while the writer writes (ruling 4): the writer's view of the page, and
+    // the writer's own words; returned and typed text is in neither.
+    const viewBefore = sitting.writersView;
+    const wordsBefore = sitting.writersWords;
     let burst = "";
     let pieces = 0;
     let ended: Ended = "yield";
@@ -392,26 +432,23 @@ export async function runSitting(
           ended = "mercy";
           break;
         }
-        const soFar = sitting.transcript + burst;
-        if (grammar === undefined && burst.length > 0 && warrantsForcedEos(soFar)) {
+        const view = viewBefore + burst;
+        if (grammar === undefined && burst.length > 0 && warrantsForcedEos(wordsBefore + burst)) {
           controller.abort();
           ended = "waste";
           break;
         }
-        const recallLine = completedRecallLine(soFar);
-        if (recallLine !== undefined && burst.includes(recallLine)) {
+        if (writersLineFrom(view, burstStart, isRecallLine) !== undefined) {
           controller.abort();
           ended = "recall";
           break;
         }
-        const reachBefore = completedHandOver(soFar);
-        if (reachBefore !== undefined && burst.includes(HAND_OVER)) {
+        if (writersHandOver(view, burstStart) !== undefined) {
           controller.abort();
           ended = "reach";
           break;
         }
-        const toolLine = grammar === undefined ? completedToolLine(soFar) : undefined;
-        if (toolLine !== undefined && burst.includes(toolLine.line)) {
+        if (grammar === undefined && writersLineFrom(view, burstStart, isToolLine) !== undefined) {
           controller.abort();
           ended = "tool";
           break;
@@ -442,8 +479,10 @@ export async function runSitting(
       ...(grammar !== undefined ? { grammar: grammar.name } : {}),
     });
     if (ended === "waste") {
-      const onset = wasteOnsetFrom(sitting.transcript, burstStart);
-      await sitting.closeOnRepetition(onset);
+      // The onset is found in the writer's own words (its bursts, this one last) and lands in this burst.
+      const words = sitting.writersWords;
+      const from = words.length - burst.length;
+      await sitting.closeOnRepetition(burstStart + (wasteOnsetFrom(words, from) - from));
     }
     return { ended, burst, ...(entry !== undefined ? { entry } : {}) };
   };
@@ -470,10 +509,12 @@ export async function runSitting(
     if (looked.ended === "mercy") return await finish(await sitting.close("mercy"));
     if (looked.ended === "limit") return await finish(await sitting.close("context_full"));
     await applyRecall(looked.burst.trim());
+    const reachFrom = sitting.transcript.length;
     const reached = await generate({ text: REACH_BLOCK_GRAMMAR, nPredict: 64, name: "reach" });
     if (reached.ended === "mercy") return await finish(await sitting.close("mercy"));
     if (reached.ended === "limit") return await finish(await sitting.close("context_full"));
-    const before = completedHandOver(sitting.transcript);
+    // Only a hand-over the reach burst itself wrote.
+    const before = writersHandOver(sitting.writersView, reachFrom);
     if (before !== undefined) await applyReach(before, reached.entry?.hash ?? "typed");
 
     let again = false;
@@ -501,16 +542,10 @@ export async function runSitting(
           await applyRecall(trimmed);
           continue;
         }
-        if (trimmed.startsWith("reach:") || trimmed === HAND_OVER) {
-          await sitting.typed(line as string);
-          const handed = completedHandOver(sitting.transcript);
-          if (handed !== undefined) {
-            await applyReach(handed, "typed");
-            continue;
-          }
-        } else if (trimmed.length > 0) {
-          await sitting.typed(line as string);
-        }
+        // A typed reach: or floor line is the typist's, marked on the page, and runs nothing: a line
+        // is acted on only in the writer's burst that wrote it (ruling 4). Before, it re-ran whatever
+        // block last stood above a floor line on the page, a returned one included.
+        if (trimmed.length > 0) await sitting.typed(line as string);
       }
       again = false;
       const turn = await generate();
@@ -531,19 +566,19 @@ export async function runSitting(
           await sitting.imagined(`\n${VOICE_MARK_OPEN}`, turn.entry?.hash);
           continue;
         case "recall": {
-          const line = completedRecallLine(sitting.transcript);
+          const line = completedRecallLine(sitting.writersView);
           if (line !== undefined) await applyRecall(line);
           again = true;
           continue;
         }
         case "reach": {
-          const handed = completedHandOver(sitting.transcript);
+          const handed = completedHandOver(sitting.writersView);
           if (handed !== undefined) await applyReach(handed, turn.entry?.hash ?? "typed");
           again = true;
           continue;
         }
         case "tool": {
-          const found = completedToolLine(sitting.transcript);
+          const found = completedToolLine(sitting.writersView);
           if (found !== undefined) await applyTool(found.tool, found.line);
           again = true;
           continue;

@@ -115,6 +115,29 @@ export class SittingWriter {
     return this.segments.slice();
   }
 
+  /**
+   * The page as the sitting reads it for a line to act on (the DA's ruling 4, finding F4): what the
+   * writer wrote in its bursts stands as it is; every other character (recall returns, the ways'
+   * joined blocks, tool returns, typed lines, letter titles) stands as a space, newlines kept. A line
+   * is found where it stands on the page, and only the writer's own words can match.
+   */
+  get writersView(): string {
+    let view = "";
+    for (const segment of this.segments) {
+      const text = this.page.slice(segment.offset, segment.offset + segment.length);
+      view += segment.source === "burst" ? text : text.replace(/[^\n]/g, " ");
+    }
+    return view;
+  }
+
+  /** The writer's own words on this page, its bursts in order and nothing else (ruling 4, F3). */
+  get writersWords(): string {
+    return this.segments
+      .filter((segment) => segment.source === "burst")
+      .map((segment) => this.page.slice(segment.offset, segment.offset + segment.length))
+      .join("");
+  }
+
   get partCount(): number {
     return this.parts;
   }

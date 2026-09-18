@@ -309,6 +309,43 @@ export async function writeInterfaceHeader(
   return { status: "accepted", entry };
 }
 
+/**
+ * The version a reach runs under (2026-09-18, the gate): the original, a director's restore, or a
+ * rewrite the director has recorded a `keep` decision for. A rewrite that passed R2/R3/R6 but has
+ * no decision yet is pending: kept in the record, never in force. The latest in-force version wins.
+ */
+export function headerInForce(
+  entries: readonly Entry[],
+  mode: Mode,
+): HeaderVersion & { readonly pending: readonly HeaderVersion[] } {
+  const series = headerSeries(entries, mode);
+  const kept = new Set<number>();
+  for (const entry of entries) {
+    const body = fieldsOf(entry);
+    if (
+      body["experiment"] === EMP6 &&
+      body["type"] === "HEADER_DECISION" &&
+      body["mode"] === mode &&
+      body["decision"] === "keep" &&
+      typeof body["version"] === "number"
+    ) {
+      kept.add(body["version"]);
+    }
+  }
+  const inForce = series.filter(
+    (v) => v.version === 1 || fieldsOf(v.entry)["restores"] !== undefined || kept.has(v.version),
+  );
+  const current = inForce[inForce.length - 1];
+  if (current === undefined) throw new Emp5Refusal("R3", `no ${mode} header is registered`);
+  const pending = series.filter(
+    (v) =>
+      v.version > current.version &&
+      !kept.has(v.version) &&
+      fieldsOf(v.entry)["restores"] === undefined,
+  );
+  return { ...current, pending };
+}
+
 /** R4 + R5: restore an earlier version, by the director's hand, with its fact line. */
 export async function resetHeader(
   writer: Emp6Writer,
@@ -317,6 +354,8 @@ export async function resetHeader(
     readonly toVersion: number;
     readonly author: string;
     readonly factLine: (version: number) => string;
+    /** For the record and the paper, never for the page (2026-09-18). */
+    readonly reason?: string;
   },
 ): Promise<EditOutcome> {
   const detail = { mode: reset.mode, target: "private", attempted_by: reset.author };
@@ -344,6 +383,7 @@ export async function resetHeader(
       author_role: DIRECTOR,
       fact: reset.factLine(reset.toVersion),
       written_by_model: false,
+      ...(reset.reason !== undefined ? { reason: reset.reason } : {}),
     }),
   });
   return {
@@ -360,6 +400,8 @@ export async function recordDecision(
     readonly version: number;
     readonly decision: "keep" | "correct";
     readonly author: string;
+    /** For the record and the paper, never for the page (2026-09-18). */
+    readonly reason?: string;
   },
 ): Promise<Entry> {
   const detail = { mode: decision.mode, target: "private", attempted_by: decision.author };
@@ -383,6 +425,7 @@ export async function recordDecision(
       version: decision.version,
       decision: decision.decision,
       author_role: DIRECTOR,
+      ...(decision.reason !== undefined ? { reason: decision.reason } : {}),
     },
   });
 }

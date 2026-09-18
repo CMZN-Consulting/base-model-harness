@@ -30,6 +30,7 @@ import {
   FACT_REPETITION,
   FACT_REWRITE_NOT_TAKEN_UP,
   FACT_REWRITTEN,
+  FACT_TAKEN_UP,
   RESET_LINE,
 } from "../scaffolds/emp6/facts.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "../scaffolds/emp6/mm.ts";
@@ -289,6 +290,13 @@ function eventLine(entry: Entry): string | undefined {
     entry.provenance === "EXTERNAL_RECORD"
   ) {
     return fill(RESET_LINE, { mode: String(body["mode"]), n: String(body["restores"]) });
+  }
+  if (
+    entry.kind === "experiment" &&
+    body["type"] === "HEADER_DECISION" &&
+    body["decision"] === "keep"
+  ) {
+    return fill(FACT_TAKEN_UP, { mode: String(body["mode"]) });
   }
   if (entry.kind === "strip_log") return FACT_HIDDEN_TEXT;
   if (entry.kind === "night_q" || entry.kind === "night_a" || entry.kind === "moderation") {

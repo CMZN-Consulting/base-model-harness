@@ -15,6 +15,7 @@ import {
   FACT_REPETITION,
   FACT_REWRITE_NOT_TAKEN_UP,
   FACT_REWRITTEN,
+  FACT_TAKEN_UP,
   RESET_LINE,
 } from "./facts.ts";
 import {
@@ -168,6 +169,7 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
         RESET_LINE,
         FACT_REPETITION,
         FACT_REWRITTEN,
+        FACT_TAKEN_UP,
       }),
     },
     { id: "M1_FIVE", version: M1_FIVE.version, hash: frameHash(M1_FIVE) },
@@ -300,7 +302,7 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
   {
     id: "IH:v4",
     version: "emp6-ih/4",
-    hash: "545c765064161ee3c8f99a4cd9f9ea3274d9585aa75272f56d925bfb72810801",
+    hash: "58d92450ee780dbbd060f8d4ce1893161619fe9ff083f75e1821994cf011eef2",
   },
   {
     id: "PH:rationalist",
@@ -360,7 +362,7 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
   {
     id: "FACTS:v3",
     version: "emp6-facts/3",
-    hash: "591b1eae2fd8cf2f7d692643c6d92acaf6cb485aa62704303d50350958a99ce5",
+    hash: "011d30e565cf76bf6181615cb32ebb641d11bc84036d5fd7ba0084ab5aa87cef",
   },
   {
     id: "M1_FIVE",

@@ -7,7 +7,8 @@
  * another way with a `reach:` line at the end of its stretch, which hands its words on to that way
  * in a fresh turn; at most REACH_HOPS turns follow one hand-over. The mindful way, named with one of
  * the five after a colon, rewrites that way's page of method through R1–R6 (proposeEdit) instead of
- * speaking; the public header is never its to rewrite. (The floor returns.) joins everything.
+ * speaking; a rewrite that passes stands only once the director keeps it (headerInForce); the public
+ * header is never its to rewrite. (The floor returns.) joins everything.
  * `recall:` is named lookup on the page, not here.
  */
 import { sha256Hex } from "../record/canonical.ts";
@@ -23,7 +24,7 @@ import { ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
 import { MINDFUL_NEEDS_PAGE, REACH_HOPS, WAY_MINDFUL } from "../scaffolds/emp6/tools.ts";
 import { opener, passPrompt } from "./emp6-day.ts";
 import {
-  currentHeader,
+  headerInForce,
   proposeEdit,
   type EditOutcome,
   type PrivateHeader,
@@ -152,7 +153,7 @@ function headerFor(
   mode: Mode,
 ): { readonly header: PrivateHeader; readonly version: number; readonly hash: string } {
   try {
-    const current = currentHeader(entries, mode);
+    const current = headerInForce(entries, mode);
     return { header: current.header, version: current.version, hash: current.hash };
   } catch {
     return { header: ORIGINAL_HEADERS[mode], version: 1, hash: "" };
@@ -246,7 +247,7 @@ async function rewritePage(
     throw new TypeError("the mindful way needs a writer and a stated size bound");
   }
   const entries = deps.entries();
-  const current = currentHeader(entries, page);
+  const current = headerInForce(entries, page);
   const pageText = current.header.head + SLOT_MARKER + current.header.cue;
   const prompt = fill(MM_EDIT.template, { day: subject, mode: page, page: pageText });
   const tokens = await deps.client.tokenize(prompt);

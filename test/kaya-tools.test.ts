@@ -8,7 +8,12 @@ import { RecordStore } from "../src/record/store.ts";
 import type { CompletionRequest, CompletionResponse, Health } from "../src/sampler/llama-client.ts";
 import type { StreamedPiece } from "../src/sampler/llama-stream.ts";
 import { fill } from "../src/scaffolds/emp5/frame.ts";
-import { FACT_REWRITE_NOT_TAKEN_UP, FACT_REWRITTEN } from "../src/scaffolds/emp6/facts.ts";
+import {
+  FACT_REWRITE_NOT_TAKEN_UP,
+  FACT_REWRITTEN,
+  FACT_TAKEN_UP,
+  RESET_LINE,
+} from "../src/scaffolds/emp6/facts.ts";
 import { INTERFACE_HEADER_V4 } from "../src/scaffolds/emp6/interface.ts";
 import { MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
 import { HAND_OVER, RETURN_LINE, SPEAKERS } from "../src/scaffolds/emp6/markers.ts";
@@ -22,13 +27,20 @@ import {
   REACH_HOPS,
   TOOL_UNANSWERED,
 } from "../src/scaffolds/emp6/tools.ts";
-import { registerOriginal, writeInterfaceHeader } from "../src/runner/emp6-headers.ts";
+import {
+  headerInForce,
+  recordDecision,
+  registerOriginal,
+  resetHeader,
+  writeInterfaceHeader,
+} from "../src/runner/emp6-headers.ts";
 import { Emp6Writer } from "../src/runner/emp6-record.ts";
 import {
   catalogueEntries,
   namedRecall,
   pickShelfEntry,
   recallPool,
+  renderOpening,
   renderRecallReturn,
   renderShelf,
 } from "../src/runner/emp6-stores.ts";
@@ -197,13 +209,58 @@ describe("reach lines: a way, a subject, the mindful way", () => {
       expect(accepted.mindful[0]?.outcome.status).toBe("accepted");
       expect(accepted.joined).toContain(fill(FACT_REWRITTEN, { mode: "abductive" }));
       expect(ok.prompts[0]?.startsWith(MM_EDIT.template.slice(0, 16))).toBe(true);
-      // The rewritten page stands from the next reach.
+      // The gate: a rewrite that passed the rules is kept but does not stand until the director keeps it.
       const next = new ReachScript({});
       await speakReachedWaysDetailed(
         { client: next, entries: () => store.entries() },
         "x\nreach: abductive",
       );
-      expect(next.prompts[0]).toContain("A rewritten cue.");
+      expect(next.prompts[0]).not.toContain("A rewritten cue.");
+      expect(headerInForce(store.entries(), "abductive").version).toBe(1);
+      expect(headerInForce(store.entries(), "abductive").pending.map((v) => v.version)).toEqual([
+        2,
+      ]);
+      await recordDecision(writer, {
+        mode: "abductive",
+        version: 2,
+        decision: "keep",
+        author: "director",
+        reason: "reads as case notes still",
+      });
+      expect(headerInForce(store.entries(), "abductive").version).toBe(2);
+      const kept = new ReachScript({});
+      await speakReachedWaysDetailed(
+        { client: kept, entries: () => store.entries() },
+        "x\nreach: abductive",
+      );
+      expect(kept.prompts[0]).toContain("A rewritten cue.");
+      // The week says it was taken up; the reason stays in the record, never on a page.
+      const week = renderOpening("", store.entries(), "2026-09-19");
+      expect(week).toContain(fill(FACT_TAKEN_UP, { mode: "abductive" }));
+      expect(week).not.toContain("reads as case notes still");
+      // Correcting restores the earlier version, with its fact line; the rewrite stays in the record.
+      const reset = await resetHeader(writer, {
+        mode: "abductive",
+        toVersion: 1,
+        author: "director",
+        factLine: (n) => fill(RESET_LINE, { mode: "abductive", n: String(n) }),
+        reason: "the rewrite drifted from the way",
+      });
+      expect(reset.status).toBe("accepted");
+      expect(headerInForce(store.entries(), "abductive").version).toBe(3);
+      const restored = new ReachScript({});
+      await speakReachedWaysDetailed(
+        { client: restored, entries: () => store.entries() },
+        "x\nreach: abductive",
+      );
+      expect(restored.prompts[0]).not.toContain("A rewritten cue.");
+      expect(
+        store
+          .entries()
+          .some(
+            (e) => (e.body as { reason?: string }).reason === "the rewrite drifted from the way",
+          ),
+      ).toBe(true);
       // A rewrite carrying a walled word is refused and recorded, and the page says so.
       const bad = new ReachScript({
         rewrite: `Case Notes\n\nCase 9. ${SLOT_MARKER}\n\nYou must.\n\nSupposition.`,

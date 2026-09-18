@@ -619,9 +619,9 @@ describe("the sitting's catalogue — names in view, bodies via recall", () => {
       expect(page).toContain("The rest of the night.");
       expect(catalogueEntries(store.entries()).some((e) => e.kind === "experiment")).toBe(false);
       expect(page).not.toContain("INTERFACE_VERSION");
-      expect(namedRecall(store.entries(), "cliff", 3).some((h) => h.excerpt.includes("cliff"))).toBe(
-        true,
-      );
+      expect(
+        namedRecall(store.entries(), "cliff", 3).some((h) => h.excerpt.includes("cliff")),
+      ).toBe(true);
     });
   });
 

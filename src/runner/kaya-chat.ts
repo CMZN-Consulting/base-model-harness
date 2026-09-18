@@ -160,7 +160,11 @@ export function openKayaChat(opts: {
       if (id === KAYA_SEAT) opts.onStatus("on the bus as kaya");
       return;
     }
-    if (typeof parsed === "object" && parsed !== null && (parsed as { ok?: unknown }).ok === false) {
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      (parsed as { ok?: unknown }).ok === false
+    ) {
       opts.onStatus(`chat hello failed: ${String((parsed as { error?: unknown }).error)}`);
       return;
     }

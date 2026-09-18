@@ -22,13 +22,7 @@ import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "./mm.ts";
 import { DAY_HEADING, TODAY_HEADING, WEEK_END, WEEK_HEADING } from "./morning.ts";
 import { CONTROL_HEADERS } from "./controls.ts";
 import { MODES, type Mode } from "./modes.ts";
-import {
-  RECALL_EMPTY,
-  RECALL_END,
-  RECALL_HEAD,
-  RECALL_SEP,
-  RECALL_TAIL,
-} from "./recall.ts";
+import { RECALL_EMPTY, RECALL_END, RECALL_HEAD, RECALL_SEP, RECALL_TAIL } from "./recall.ts";
 import {
   INDEX_EMPTY,
   INDEX_END,

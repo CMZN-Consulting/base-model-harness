@@ -35,9 +35,9 @@ describe("the metacognition shelf", () => {
         { title: "One sentence, five claims", text: CLAIMS },
       ]);
       expect(n).toBe(2);
-      expect(await landMetacognitionShelf(store, KEYS.privateKey, [{ title: "x", text: "y" }])).toBe(
-        0,
-      );
+      expect(
+        await landMetacognitionShelf(store, KEYS.privateKey, [{ title: "x", text: "y" }]),
+      ).toBe(0);
       const picked = pickShelfPassage(store.entries(), "bias sensitivity efficiency Nelson");
       expect(picked).toContain("Measurement primer");
       expect(picked).toContain("Labour-in-vain");

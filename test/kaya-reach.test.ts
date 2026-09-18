@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { completedHandOver, REACH_BLOCK_GRAMMAR, RECALL_GRAMMAR } from "../src/runner/kaya-reach.ts";
+import {
+  completedHandOver,
+  REACH_BLOCK_GRAMMAR,
+  RECALL_GRAMMAR,
+} from "../src/runner/kaya-reach.ts";
 import { gatherBlock, joinBlock } from "../src/runner/emp6-day.ts";
 import { HAND_OVER, RETURN_LINE, SPEAKERS } from "../src/scaffolds/emp6/markers.ts";
 import { ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";

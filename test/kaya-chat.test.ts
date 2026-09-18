@@ -50,9 +50,9 @@ describe("kaya chat landing", () => {
     expect(resolveChatWsUrl({ CHAT_WS_URL: "ws://127.0.0.1:9211/chat/ws" })).toBe(
       "ws://127.0.0.1:9211/chat/ws",
     );
-    expect(resolveChatWsUrl({ CHAT_TARGET: "host", CHAT_WS_URL_HOST: "ws://127.0.0.1:9110/chat/ws" })).toBe(
-      "ws://127.0.0.1:9110/chat/ws",
-    );
+    expect(
+      resolveChatWsUrl({ CHAT_TARGET: "host", CHAT_WS_URL_HOST: "ws://127.0.0.1:9110/chat/ws" }),
+    ).toBe("ws://127.0.0.1:9110/chat/ws");
     expect(() => resolveChatWsUrl({ CHAT_TARGET: "host" })).toThrow(/CHAT_WS_URL_HOST/);
   });
 
@@ -60,7 +60,12 @@ describe("kaya chat landing", () => {
     const dir = await mkdtemp(join(tmpdir(), "kaya-chat-"));
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
-      const env = { kind: "dm", from: "fable", body: "the cliff holds.", body_sha256: "d".repeat(64) };
+      const env = {
+        kind: "dm",
+        from: "fable",
+        body: "the cliff holds.",
+        body_sha256: "d".repeat(64),
+      };
       const entry = await landChatEnvelope(store, KEYS.privateKey, env);
       expect(entry.provenance).toBe("EXTERNAL_RECORD");
       expect(entry.derived_from).toEqual(["d".repeat(64)]);

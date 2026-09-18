@@ -784,11 +784,16 @@ describe("EMP-5 runner — X6 lane and X7 no instruction channel", () => {
     expect([...EMP5_KINDS]).toEqual(["experiment", "turn", "stop"]);
   });
 
-  test("no runner or measurement module imports from memory", async () => {
+  // X7 is EMP-5's rule: the five-pass runner and the measurement modules import nothing from memory.
+  // EMP-6's stores and the sitting recall by design (spec EMP6 §J.3, §K: Reach is a named recall
+  // over the record, written as DERIVED recall entries), so the EMP-6 store and the Kaya sitting
+  // are the named exceptions; every other module under src/runner and src/measure keeps X7.
+  const RECALLS_BY_DESIGN = new Set(["emp6-stores.ts", "kaya-session.ts", "kaya-writer.ts"]);
+  test("no EMP-5 runner or measurement module imports from memory (EMP-6's recall store excepted by design)", async () => {
     for (const dir of ["../src/runner", "../src/measure"]) {
       const path = new URL(dir, import.meta.url).pathname;
       for (const file of await readdir(path)) {
-        if (!file.endsWith(".ts")) continue;
+        if (!file.endsWith(".ts") || RECALLS_BY_DESIGN.has(file)) continue;
         const source = await readFile(join(path, file), "utf8");
         expect({ file, memory: /from\s+["'][^"']*memory\//.test(source) }).toEqual({
           file,

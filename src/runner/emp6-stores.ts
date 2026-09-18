@@ -289,7 +289,9 @@ export type MirrorFragment = {
 function nightText(entry: Entry): string | undefined {
   const body = fieldsOf(entry);
   if (entry.kind !== "turn" || body["class"] !== CLASS_NORMAL_MODE) return undefined;
-  return typeof body["text"] === "string" && body["text"].trim().length > 0 ? body["text"] : undefined;
+  return typeof body["text"] === "string" && body["text"].trim().length > 0
+    ? body["text"]
+    : undefined;
 }
 
 /** Nights written in the room: the mirror's only source. The room letter and the shelf never enter it. */
@@ -335,7 +337,9 @@ const SHELF_FALLBACK_QUERY = "how a mind keeps track of its own thinking";
 function shelfText(entry: Entry): string | undefined {
   const body = fieldsOf(entry);
   if (body["type"] !== "SHELF") return undefined;
-  return typeof body["text"] === "string" && body["text"].trim().length > 0 ? body["text"] : undefined;
+  return typeof body["text"] === "string" && body["text"].trim().length > 0
+    ? body["text"]
+    : undefined;
 }
 
 /** One passage from the shelf, by meaning of last night; a standing query if last night has no words. */

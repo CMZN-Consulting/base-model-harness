@@ -159,7 +159,9 @@ async function main(): Promise<void> {
     await writeMeta(meta);
   } else {
     const restored = await slotAction(URL, "restore", LIVE_BIN);
-    process.stdout.write(dim(`[restored the room: ${String(restored["n_restored"] ?? "?")} tokens]\n`));
+    process.stdout.write(
+      dim(`[restored the room: ${String(restored["n_restored"] ?? "?")} tokens]\n`),
+    );
   }
 
   process.stdout.write(dim(opening));
@@ -206,7 +208,9 @@ async function main(): Promise<void> {
   };
 
   const recallPool = () =>
-    catalogueEntries(store.entries()).filter((entry) => bodyFields(entry.body)?.["stop"] !== "waste");
+    catalogueEntries(store.entries()).filter(
+      (entry) => bodyFields(entry.body)?.["stop"] !== "waste",
+    );
 
   const applyRecall = async (line: string): Promise<void> => {
     const q = recallQuery(line);

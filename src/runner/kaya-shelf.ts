@@ -31,9 +31,7 @@ export async function landMetacognitionShelf(
   signer: KeyObject,
   chunks?: readonly ShelfChunk[],
 ): Promise<number> {
-  const already = store
-    .entries()
-    .some((entry) => bodyFields(entry.body)?.["type"] === "SHELF");
+  const already = store.entries().some((entry) => bodyFields(entry.body)?.["type"] === "SHELF");
   if (already) return 0;
   let source = chunks;
   if (source === undefined) {

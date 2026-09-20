@@ -287,4 +287,6 @@ describe("I3 — memory is never an instruction channel", () => {
     expect(resolved).toEqual([target]);
     expect(verifyChain([...entries, recall])).toMatchObject({ ok: true, height: 4 });
   });
+
+  test.todo("recall entry carries body.policy {version, hash} (decision 19)", () => {});
 });

@@ -143,6 +143,14 @@ async function withDeps(
 const byClass = (entries: readonly Entry[], cls: string) =>
   entries.filter((e) => fields(e)["class"] === cls);
 
+
+const dayAfter = (entries: readonly Entry[]): string => {
+  const latest = entries.map((entry) => entry.ts.slice(0, 10)).sort().at(-1);
+  if (latest === undefined) return "2026-09-19";
+  return new Date(Date.parse(`${latest}T00:00:00.000Z`) + 24 * 3600 * 1000).toISOString().slice(0, 10);
+};
+
+
 describe("a whole sitting, scripted — the record it leaves", () => {
   test("look, reach, a typed line, two bursts, then the typist ends it: every part in its place", async () => {
     await withDeps(
@@ -224,7 +232,7 @@ describe("a whole sitting, scripted — the record it leaves", () => {
       async ({ deps, store }) => {
         const outcome = await runSitting(deps, OPTIONS);
         expect(fields(outcome.stop)["cap_class"]).toBe("closed_by_typist");
-        expect(renderOpening("", store.entries(), "2026-09-19")).toContain(FACT_CLOSED);
+        expect(renderOpening("", store.entries(), dayAfter(store.entries()))).toContain(FACT_CLOSED);
       },
     );
   });
@@ -242,7 +250,7 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         expect(outcome.page.endsWith("A thought.\n")).toBe(true);
         expect(outcome.page).not.toContain(loop);
         expect(fields(outcome.stop)["cut_sha256"]).toBe(sha256Hex(loop.repeat(3)));
-        expect(renderOpening("", store.entries(), "2026-09-19")).toContain(FACT_REPETITION);
+        expect(renderOpening("", store.entries(), dayAfter(store.entries()))).toContain(FACT_REPETITION);
         expect(sittingPages(store.entries())[0]?.verified).toBe(true);
       },
     );

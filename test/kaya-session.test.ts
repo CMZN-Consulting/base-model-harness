@@ -162,7 +162,7 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         expect(fields(ih)["hash"]).toBe(sha256Hex(INTERFACE_HEADER_V5.text));
         expect(fields(ih)["written_by"]).toBe("fixture");
         expect(fields(outcome.run)["type"]).toBe("RUN");
-        expect(fields(outcome.run)["model"]).toEqual({ path: "/m.gguf", url: "http://fixture" });
+        expect(fields(outcome.run)["model"]).toEqual({ basename: "m.gguf", url: "http://fixture" });
         expect((fields(outcome.run)["room"] as { version: string }).version).toBe("emp6-room/4");
         // The burn-in happened once, then the live slot is saved at the close.
         expect(sampler.slots[0]).toBe("save:burn.bin");

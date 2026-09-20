@@ -84,7 +84,13 @@ import {
   TYPE_TYPED,
   type SittingPage,
 } from "./kaya-pages.ts";
-import { ATTRIBUTION_SHELF } from "../scaffolds/emp6/tools.ts";
+import {
+  ATTRIBUTION_SHELF,
+  LISTEN_EMPTY,
+  LISTEN_END,
+  LISTEN_HEAD,
+  LISTEN_LINE,
+} from "../scaffolds/emp6/tools.ts";
 import {
   RECALL_EMPTY,
   RECALL_END,
@@ -744,6 +750,16 @@ export function renderRecallReturn(query: string, hits: readonly RecallHit[]): s
     (hit) => `${hit.attribution ?? `${hit.hash.slice(0, 16)} · ${hit.provenance}`}\n${hit.excerpt}`,
   );
   return `${head}${blocks.join(RECALL_SEP)}\n${RECALL_END}\n`;
+}
+
+/** A message `listen:` shows: who spoke, and the sanitized words as they stood in the mailbox. */
+export type HeardMessage = { readonly who: string; readonly words: string };
+
+/** How a `listen:` return reads on the page (bridge spec §3): served strings, byte for byte. */
+export function renderListenReturn(messages: readonly HeardMessage[]): string {
+  if (messages.length === 0) return `${LISTEN_EMPTY}\n`;
+  const lines = messages.map((m) => fill(LISTEN_LINE, { who: m.who, words: m.words }));
+  return `${LISTEN_HEAD}\n${lines.join("\n")}\n${LISTEN_END}\n`;
 }
 
 /** The `recall:` line's query, or undefined when the line is not a Reach request. */

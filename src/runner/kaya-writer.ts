@@ -68,6 +68,8 @@ export type SittingConfig = {
   readonly bound: { readonly bytes: number };
   /** The example-pages switch, recorded when it is not `off` (under `off` the RUN is as before). */
   readonly example_pages?: Readonly<Record<string, JsonValue>>;
+  /** Bridge spec §1: the common-room switch this sitting ran under. Absent reads as "off". */
+  readonly common_room?: "off" | "on";
 };
 
 export type BurstMeta = {
@@ -214,6 +216,7 @@ export class SittingWriter {
         ...(config.example_pages !== undefined
           ? { example_pages: { ...config.example_pages } }
           : {}),
+        common_room: config.common_room ?? "off",
       },
     });
     return this.run;
@@ -302,6 +305,35 @@ export class SittingWriter {
         ...(lookup !== undefined ? { lookup } : {}),
         hashes: hits.map((hit) => hit.hash),
         excerpts: hits.map((hit) => hit.excerpt),
+        text,
+        offset: this.page.length,
+      },
+    });
+    this.place("recall_return", text, entry.hash);
+    return entry;
+  }
+
+  /**
+   * A `listen:` return as it stood on the page (bridge spec §3). `kind: "recall"` is deliberate,
+   * not a mislabel: it is the one existing kind that is DERIVED, is rendered onto the page by
+   * `segmentTextOf`, and — per `RecordHippocampus.recall` and `isCatalogueEntry` — can never itself
+   * be re-presented by `recall:`. That is exactly the property the desk lead ruled on 2026-09-18:
+   * what `listen:` shows must never enter `recall:`'s pool. The heard messages themselves never
+   * become record entries at all (they are kept in `data/kaya/heard.ndjson`, outside the chain), so
+   * there is nothing else here to gate.
+   */
+  async listenReturn(text: string, mailboxCursor: number): Promise<Entry> {
+    this.assertOpen();
+    const entry = await this.writer.append({
+      provenance: "DERIVED",
+      derived_from: [this.runEntry().hash],
+      author: "commonroom",
+      kind: "recall",
+      body: {
+        experiment: EMP6,
+        type: "COMMON_ROOM_LISTEN",
+        run_id: this.runId,
+        mailbox_cursor: mailboxCursor,
         text,
         offset: this.page.length,
       },

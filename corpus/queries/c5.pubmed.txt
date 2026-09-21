@@ -1,0 +1,2 @@
+# C5 computational — PubMed
+("self-consistency"[Title/Abstract] OR "self-correction"[Title/Abstract] OR "process reward"[Title/Abstract]) AND (language model[Title/Abstract] OR LLM[Title/Abstract] OR reasoning[Title/Abstract])

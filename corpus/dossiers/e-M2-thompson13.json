@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-thompson13",
+  "source": "v0",
+  "cite": "Thompson, V. A., Prowse Turner, J. A., Pennycook, G., Ball, L. J., Brack, H., Ophir, Y. & Ackerman, R. (2013). The role of answer fluency and perceptual fluency as metacognitive cues for initiating analytic thinking. Cognition 128, 237–251. https://doi.org/10.1016/j.cognition.2012.09.012",
+  "year": 2013,
+  "claim_id": "C2",
+  "claim_text": "Answer fluency predicts FOR, rethinking, and change; perceptual disfluency prompts more time but not more changes.",
+  "data": "5 experiments (N n/r). Hard-to-read fonts: no effect on FOR/confidence; more time, no answer changes; CRT accuracy gain only for high-ability participants.",
+  "status": "Critiqued by Alter, Oppenheimer & Epley 2013 (reply by Thompson et al.); Meyer et al. 2015 (JEP:G 144:e16, 17 attempts pooled): no disfluent-font benefit under any condition. Popular \"disfluency triggers analytic thinking\" claim unsupported.",
+  "relevance": "Cue → effort allocation without accuracy benefit; the trigger is real, the payoff is not.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.cognition.2012.09.012"
+}

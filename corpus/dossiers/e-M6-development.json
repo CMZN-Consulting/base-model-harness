@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-development",
+  "source": "v0",
+  "cite": "Weil et al. (2013). Conscious Cogn 22:264–71. https://doi.org/10.1016/j.concog.2013.01.004 — Lyons & Ghetti (2011). Child Dev 82:1778–87. https://doi.org/10.1111/j.1467-8624.2011.01649.x",
+  "year": 2013,
+  "claim_id": "C1",
+  "claim_text": "Metacognitive ability rises through adolescence and plateaus; 3-year-olds already discriminate accurate from inaccurate answers, using latency cues.",
+  "data": "Weil N = 56 (11–41 y): age × group F(1,52) = 6.11, p = .017; age–AROC r = .38 within adolescents; independent of performance and bias. Lyons & Ghetti N = 74.",
+  "status": "Weil's aPFC-maturation interpretation is inferential (no imaging).",
+  "relevance": "The monitor matures later than the monitored — developmental dissociation.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.concog.2013.01.004"
+}

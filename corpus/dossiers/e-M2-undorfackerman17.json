@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-undorfackerman17",
+  "source": "v0",
+  "cite": "Undorf, M. & Ackerman, R. (2017). The puzzle of study time allocation for the most challenging items. Psychon Bull Rev 24, 2003–2011. https://doi.org/10.3758/s13423-017-1261-4",
+  "year": 2017,
+  "claim_id": "C2",
+  "claim_text": "Inverted-U JOL–study-time relation reflects a time-limit stopping rule (DCM), not rate-of-learning (RPL).",
+  "data": "N = 50/62/60. Time pressure attenuates curvilinearity t(3543) = 2.83, p = .005; incentive t(2901) = 1.90, p = .057; instructions t(3619) = 1.49; Bayesian posterior > .99 for equal curvilinearity.",
+  "status": "No replication info found.",
+  "relevance": "Stopping is cost-driven; monitoring is overridden by time budgets.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/s13423-017-1261-4"
+}

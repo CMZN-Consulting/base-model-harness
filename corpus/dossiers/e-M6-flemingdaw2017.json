@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-flemingdaw2017",
+  "source": "v0",
+  "cite": "Fleming & Daw (2017). Self-evaluation of decision-making: a general Bayesian framework for metacognitive computation. Psychol Rev 124:91–114. https://doi.org/10.1037/rev0000045",
+  "year": 2017,
+  "claim_id": "C1",
+  "claim_text": "Confidence is a \"second-order\" inference on a coupled but distinct decision system — computationally like inferring another actor's performance.",
+  "data": "Simulations; explains confidence, error detection, and metacognition better/worse than performance.",
+  "status": "Basis of most current modelling; ~469 Crossref citations.",
+  "relevance": "Formalises the dissociation claim: separation of internal states over space/time makes monitoring separable from, yet informative about, first-order decisions.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/rev0000045"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-loksa16",
+  "source": "v0",
+  "cite": "Loksa, D., Ko, A.J., Jernigan, W., Oleson, A., Mendez, C.J. & Burnett, M.M. (2016). Programming, problem solving, and self-awareness: Effects of explicit guidance. CHI '16. https://doi.org/10.1145/2858036.2858252 (seed author list \"Mercer & Mercer\" is wrong)",
+  "year": 2016,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "48 high-schoolers (25 exp/23 control), 2-week camps; six-stage problem-solving framing + stage prompts. Prescribed-task productivity: no difference (p = .975); self-initiated features 44% vs 17% (p = .033); self-efficacy gain +1.61 vs +0.90 (p = .0002); more strategies described (p = .032).",
+  "status": "Single quasi-experiment; no replication info found.",
+  "relevance": "Metacognitive framing changed independence and affect more than core task output.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1145/2858036.2858252"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-mt05",
+  "source": "v0",
+  "cite": "Malmendier & Tate (2005). CEO overconfidence and corporate investment. J. Finance 60(6):2661–2700. https://doi.org/10.1111/j.1540-6261.2005.00813.x optional",
+  "year": 2005,
+  "claim_id": "C4",
+  "claim_text": "CEOs who fail to reduce personal exposure (option exercise behavior) invest more cash-flow-sensitively, especially in equity-dependent firms.",
+  "data": "Magnitudes n/r.",
+  "status": "Heavily extended (2008 acquisitions; later literature).",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1111/j.1540-6261.2005.00813.x"
+}

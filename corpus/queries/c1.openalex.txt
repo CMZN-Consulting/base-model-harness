@@ -1,0 +1,3 @@
+# C1 constitutive — OpenAlex filter= (Amendment 3)
+# Quoted claim phrases only. Loose outcome words (accuracy, confidence) exploded to 40k+.
+filter=type:article|preprint|review,title_and_abstract.search:"metacognitive efficiency"|"higher-order thought"|"awareness dissociation"|"M-ratio"

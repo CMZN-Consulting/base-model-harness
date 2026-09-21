@@ -1,0 +1,17 @@
+{
+  "id": "dump-wang-2025",
+  "source": "dump",
+  "cite": "Wang et al. (2025). Multilingual LLMs: language-specific attention filters; successful causal reasoning converges to a shared abstraction (AMS).",
+  "year": 2025,
+  "claim_id": "C5",
+  "claim_text": "Wang et al. (2025). Multilingual LLMs: language-specific attention filters; successful causal reasoning converges to a shared abstraction (AMS).",
+  "data": "n/r",
+  "status": "dump-seed empirical; inherited; not wave-1",
+  "relevance": "inherited from dump-from-dl-2026-09-20; not wave-1 screened Preprint/article to be confirmed at wave-1 screen.",
+  "check": "not re-checked",
+  "stance": "mixed",
+  "wave": "seed",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

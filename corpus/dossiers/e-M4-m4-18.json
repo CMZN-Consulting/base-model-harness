@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-18",
+  "source": "v0",
+  "cite": "Grossmann & Kross (2014). Exploring Solomon's paradox. Psych Science 25(8):1571–1580. https://doi.org/10.1177/0956797614535400",
+  "year": 2014,
+  "claim_id": "C4",
+  "claim_text": "People reason more wisely about others' problems; self-distancing removes the gap.",
+  "data": "S1 N=104, asymmetry ηp²=.25; S2 N=120, distancing ηp²=.06; S3 N=469 (younger/older), asymmetry ηp²=.05, distancing ηp²=.015.",
+  "status": "No replication info found.",
+  "relevance": "Changing perspective on self changes reasoning quality; small effects in largest sample.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/0956797614535400"
+}

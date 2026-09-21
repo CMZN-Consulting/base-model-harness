@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-janes18",
+  "source": "v0",
+  "cite": "Janes, Rivers & Dunlosky (2018). The influence of making judgments of learning on memory performance: Positive, negative, or both? PB&R 25, 2356–2364. https://doi.org/10.3758/s13423-018-1463-4",
+  "year": 2018,
+  "claim_id": "C3",
+  "claim_text": "JOLs enlarge the relatedness effect via both positive (related) and negative (unrelated) reactivity; changed-goal hypothesis favored.",
+  "data": "N = 141/192/289. Exp 1 (experimenter-paced): related d = .61 (JOL > no-JOL), unrelated d = .42 (JOL lower, trend). Exp 3: related d = .39 (p = .001), unrelated d = .18 (p = .12).",
+  "status": "Negative reactivity for unrelated pairs confirmed at scale by Undorf et al. 2024.",
+  "relevance": "Monitoring changes learning goals (favor easy items), improving some memory while sacrificing hard material.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/s13423-018-1463-4"
+}

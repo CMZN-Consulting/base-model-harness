@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-dietrich04",
+  "source": "v0",
+  "cite": "Dietrich (2004). Neurocognitive mechanisms underlying the experience of flow. Consciousness & Cognition 13(4), 746–761. https://doi.org/10.1016/j.concog.2004.07.002 — Ulrich, Keller, Hoenig, Waller & Grön (2014). NeuroImage 86, 194–202. https://doi.org/10.1016/j.neuroimage.2013.08.019 Dietrich: 3",
+  "year": 2004,
+  "claim_id": "C3",
+  "claim_text": "Flow requires \"transient hypofrontality\" suppressing explicit/meta-conscious systems (Dietrich).",
+  "data": "Ulrich 2014 (N = 27, perfusion fMRI, adaptive arithmetic): flow ↑ left anterior IFG and left putamen, ↓ MPFC and amygdala; MPFC decrease correlates (trend) with flow ratings.",
+  "status": "Ulrich, Keller & Grön 2016 (SCAN 11:496; N = 23, BOLD): ↑ anterior insula, IFG, basal ganglia, midbrain; ↓ MPFC, PCC, MTL/amygdala. Evidence supports reduced self-referential (medial) processing, not global hypofrontality.",
+  "relevance": "Low meta-awareness correlates with fluent skilled performance, but lateral PFC is more, not less, active.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.concog.2004.07.002"
+}

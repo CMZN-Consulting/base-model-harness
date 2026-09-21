@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-31",
+  "source": "v0",
+  "cite": "Pennycook, Cheyne, Koehler & Fugelsang (2016). Is the CRT a measure of both reflection and intuition? Behav Res Methods 48(1):341–348. https://doi.org/10.3758/s13428-015-0576-1",
+  "year": 2016,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "N=372 (125 excluded for prior exposure); CRT-Reflective/Intuitive r=−.85; Faith-in-Intuition r=.02–.06 → CRT measures reflection, not intuition.",
+  "status": "Methodological; no replication info found.",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/s13428-015-0576-1"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-ste25",
+  "source": "v0",
+  "cite": "Steyvers et al. (2025). What large language models know and what people think they know. Nature Machine Intelligence 7(2):221–231. https://doi.org/10.1038/s42256-024-00976-7 re-checked ✓",
+  "year": 2025,
+  "claim_id": "C5",
+  "claim_text": "Calibration gap and discrimination gap between model-internal confidence and human readers of explanations.",
+  "data": "n=301. Model AUC 0.751/0.746/0.781 (GPT-3.5/PaLM2/GPT-4o) vs human 0.589/0.602/0.592; ECE model 0.104/0.154/0.141 vs human 0.264/0.291/0.165. Confidence-aligned explanations: human ECE → 0.150/0.225/0.111, AUC → 0.694/0.652/0.689. Length raises confidence without accuracy (BF=25).",
+  "status": "Internal replication (Exp. 3); OSF data.",
+  "relevance": "The model's second-order signal is good; its verbal explanation destroys it — reading CoT is not reading the monitor.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s42256-024-00976-7"
+}

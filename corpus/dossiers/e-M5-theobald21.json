@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-theobald21",
+  "source": "v0",
+  "cite": "Theobald, M. (2021). Self-regulated learning training programs enhance university students' academic performance... Contemporary Educational Psychology 66:101976. https://doi.org/10.1016/j.cedpsych.2021.101976 added",
+  "year": 2021,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "49 studies, 5,786 participants, 251 ES; g = .38 overall; academic performance g = .37; metacognitive strategies .40; range .23 (rehearsal)–.61 (attention/concentration); metacognitive-theory programs > cognitive-theory for achievement.",
+  "status": "",
+  "relevance": "Adult effects are roughly half the school-age estimates.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.cedpsych.2021.101976"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-mct-book-mcq-30",
+  "source": "v0",
+  "cite": "Wells (2009). Metacognitive Therapy for Anxiety and Depression. Guilford (316 pp., ISBN 978-1-59385-994-7); Wells & Cartwright-Hatton (2004). A short form of the metacognitions questionnaire: Properties of the MCQ-30. Behav Res Ther 42(4):385–396. https://doi.org/10.1016/S0005-7967(03)00147-5",
+  "year": 2009,
+  "claim_id": "C4",
+  "claim_text": "Five metacognitive-belief factors (cognitive confidence, positive beliefs about worry, cognitive self-consciousness, uncontrollability/danger, need to control) with acceptable CFA fit; positive correlations with worry and OCD symptoms.",
+  "data": "Reliability/validity qualitative in abstract; exact N and coefficients n/r.",
+  "status": "Most-used instrument in the field; self-report, cross-sectional validation.",
+  "relevance": "The measurement backbone for \"beliefs about thinking\"; note \"cognitive self-consciousness\" (monitoring) loads as pathology.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/S0005-7967(03"
+}

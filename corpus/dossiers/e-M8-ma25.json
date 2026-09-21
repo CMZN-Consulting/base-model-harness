@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-ma25",
+  "source": "v0",
+  "cite": "Ma, He, Snell, Griggs, Min & Zaharia (2025). Reasoning models can be effective without thinking. arXiv:2504.09858 added",
+  "year": 2025,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "DeepSeek-R1-Distill-Qwen; token-matched: ACM23 at 700 tokens NoThinking 51.3 vs Thinking 28.9; parallel NoThinking + verifier matches Thinking at up to 9× lower latency.",
+  "status": "No independent replication found.",
+  "relevance": "Much of \"thinking\" value is budget, not monitoring.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

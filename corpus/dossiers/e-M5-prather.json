@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-prather",
+  "source": "v0",
+  "cite": "Prather, Pettit, McMurry, Peters, Homer & Cohen (2018). Metacognitive difficulties faced by novice programmers in automated assessment tools. ICER '18, pp. 41–50. https://doi.org/10.1145/3230977.3230981 ; Prather et al. (2019). First things first: Providing metacognitive scaffolding for interpreting problem prompts. SIGCSE '19 (not ITiCSE). https://doi.org/10.1145/3287324.3287374 ; Loksa, Margulieux, Becker, Craig, Denny, Pettit & Prather (2022). ACM TOCE 22(4):1–31. https://doi.org/10.1145/3487050",
+  "year": 2018,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "2018: think-aloud, qualitative taxonomy of difficulties. 2019: n = 36 CS1 (17 control/21 exp; solve a test case before coding): completion 76.19% vs 52.94%; submissions 4.48 vs 7.59; no significance tests reported. 2022: theory review, no data.",
+  "status": "Small, unreplicated; Prather et al. 2020 ICER follow-up.",
+  "relevance": "Cheap prompt-parsing scaffolds plausibly help novices, but evidence is preliminary.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1145/3230977.3230981"
+}

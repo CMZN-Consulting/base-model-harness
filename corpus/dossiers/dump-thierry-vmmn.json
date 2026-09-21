@@ -1,0 +1,17 @@
+{
+  "id": "dump-thierry-vmmn",
+  "source": "dump",
+  "cite": "Thierry et al. Greek ghalazio–ble vMMN: cross-category color shift <200 ms, preattentive.",
+  "year": 2009,
+  "claim_id": "C3",
+  "claim_text": "Thierry et al. Greek ghalazio–ble vMMN: cross-category color shift <200 ms, preattentive.",
+  "data": "n/r",
+  "status": "dump-seed empirical; inherited; not wave-1",
+  "relevance": "inherited from dump-from-dl-2026-09-20; not wave-1 screened",
+  "check": "not re-checked",
+  "stance": "for",
+  "wave": "seed",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

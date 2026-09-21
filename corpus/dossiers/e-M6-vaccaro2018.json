@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-vaccaro2018",
+  "source": "v0",
+  "cite": "Vaccaro & Fleming (2018). Thinking about thinking: a coordinate-based meta-analysis of neuroimaging studies of metacognitive judgements. Brain Neurosci Adv 2. https://doi.org/10.1177/2398212818810591",
+  "year": 2018,
+  "claim_id": "C1",
+  "claim_text": "A domain-general metacognitive network plus domain-specific nodes.",
+  "data": "47 studies, 88 contrasts, 739 foci, 2215 participants; composite clusters: posterior mPFC/dACC, bilateral insula/IFG, bilateral dlPFC, vmPFC, right ventral striatum, right precuneus; memory → bilateral parahippocampal; decision-making → right anterior dlPFC; prospective vs retrospective differ.",
+  "status": "Coordinate-based only; no update found.",
+  "relevance": "Neural substrate partially shared with performance monitoring (dACC/insula), supporting coupling rather than clean separation.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/2398212818810591"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-sheafrith2019",
+  "source": "v0",
+  "cite": "Shea & Frith (2019). The global workspace needs metacognition. TICS 23:560–71. https://doi.org/10.1016/j.tics.2019.04.007",
+  "year": 2019,
+  "claim_id": "C1",
+  "claim_text": "Broadcast representations must carry metacognitive tags (reliability) to be usable.",
+  "data": "Theoretical.",
+  "status": "No replication info found.",
+  "relevance": "Argues metacognition is functionally necessary for flexible first-order cognition — constitutive at the level of workspace function.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.tics.2019.04.007"
+}

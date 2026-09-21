@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-muncer21",
+  "source": "v0",
+  "cite": "Muncer, G., Higham, P.A., Gosling, C.J., Cortese, S., Wood-Downie, H. & Hadwin, J.A. (2021). A meta-analysis investigating the association between metacognition and math performance in adolescence. Educational Psychology Review. https://doi.org/10.1007/s10648-021-09620-x added",
+  "year": 2021,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "29 studies, N = 570,575, 74 ES; r = .37 [.29, .44]; on-line r = .54 vs off-line r = .30; on-line + complex tasks r = .54, off-line + simple r = .10; small-study effects p = .052, main finding survives adjustment.",
+  "status": "",
+  "relevance": "Replicates Ohtani's measurement moderator at scale.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/s10648-021-09620-x"
+}

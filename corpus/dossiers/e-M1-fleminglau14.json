@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-fleminglau14",
+  "source": "v0",
+  "cite": "Fleming, S. M., & Lau, H. C. (2014). How to measure metacognition. Frontiers in Human Neuroscience, 8, 443. https://doi.org/10.3389/fnhum.2014.00443",
+  "year": 2014,
+  "claim_id": "C2",
+  "claim_text": "Distinguishes metacognitive bias, sensitivity, efficiency; correlations/γ/Type-2 d′ are contaminated by bias and performance; recommends meta-d′ and meta-d′/d′ (log or difference when d′ small).",
+  "data": "none new (review; ~700 citations).",
+  "status": "foundational; its recommendation later qualified (Guggenmos 2021; Rahnev & Fleming 2019).",
+  "relevance": "Defines the three quantities any causal claim must separate.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3389/fnhum.2014.00443"
+}

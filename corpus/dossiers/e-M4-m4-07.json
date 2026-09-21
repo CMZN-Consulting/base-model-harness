@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-07",
+  "source": "v0",
+  "cite": "Pronin, Lin & Ross (2002). The bias blind spot. PSPB 28(3):369–381. https://doi.org/10.1177/0146167202286008",
+  "year": 2002,
+  "claim_id": "C4",
+  "claim_text": "People see biases more in others than self, even after being told about the bias.",
+  "data": "3 studies; numbers n/r.",
+  "status": "Preregistered replication Chandrashekar et al. (2021) JDM 16(6):1392–1412, https://doi.org/10.1017/S1930297500008470: N=969, self<others bias d=−1.00 [−1.33,−0.67]; shortcomings d=−0.34.",
+  "relevance": "Awareness of bias does not update self-assessment—metacognition fails on itself.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/0146167202286008"
+}

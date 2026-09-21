@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-26",
+  "source": "v0",
+  "cite": "Fischhoff (1982). Debiasing. In Judgment under Uncertainty, pp. 422–444. https://doi.org/10.1017/CBO9780511809477.032 · Arkes (1991). Psych Bulletin 110(3):486–498. https://doi.org/10.1037/0033-2909.110.3.486 · Larrick (2004). Blackwell Handbook, pp. 316–338. https://doi.org/10.1002/9780470752937.ch16 · Lilienfeld, Ammirati & Landfield (2009). PPS 4(4):390–398. https://doi.org/10.1111/j.1745-6924.2009.01144.x · Soll, Milkman & Payne (2015). Wiley Blackwell Handbook, pp. 924–951. https://doi.org/10.1002/9781118468333.ch33",
+  "year": 1982,
+  "claim_id": "C4",
+  "claim_text": "Taxonomies (faulty task/judge; strategy-, association-, psychophysical-based errors; modify-person vs modify-environment).",
+  "data": "Reviews; n/r.",
+  "status": "All verified bibliographically.",
+  "relevance": "Consensus: warnings/awareness weakest; strategies, incentives with feedback, and environment redesign strongest.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/CBO9780511809477.032"
+}

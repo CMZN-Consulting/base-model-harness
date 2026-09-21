@@ -1,0 +1,68 @@
+[
+  {
+    "condition": "Does the judgment direct attention to a cue that is diagnostic for the later test?",
+    "helps": "Yes → helps",
+    "hurts": "No, or a cheaper surface cue exists → hurts",
+    "evidence": "Undorf 2024 (+.33 / −.37); rule discovery d = 0.55–0.68 impaired — Double 2025; Halamish & Undorf 2023"
+  },
+  {
+    "condition": "Is the monitored representation verbal/declarative or non-verbal/procedural?",
+    "helps": "Verbal → neutral to positive",
+    "hurts": "Faces, colours, proceduralized motor skill → hurts",
+    "evidence": "Alogna 2014; Flegal & Anderson 2008; Masters 1992; Chua 2021"
+  },
+  {
+    "condition": "What kind of verbalization?",
+    "helps": "Explaining (why/how) → helps, g ≈ .55",
+    "hurts": "Narrating contents → ≈ 0; analysing reasons for preferences → small-N harm",
+    "evidence": "Fox 2011; Bisra 2018; Wilson & Schooler 1991"
+  },
+  {
+    "condition": "Expertise of the performer",
+    "helps": "Novices → helped or unaffected by skill focus",
+    "hurts": "Experts → hurt by skill focus (reinvestment)",
+    "evidence": "Beilock 2002; Masters & Maxwell 2008 — but external focus wins at all levels per Chua 2021"
+  },
+  {
+    "condition": "Timing between judgment and test",
+    "helps": "Delayed judgments → accurate, remove illusions",
+    "hurts": "Immediate judgments → fluency-driven, illusory",
+    "evidence": "Thiede 2003; Koriat & Bjork 2005/2006; overshadowing −16% vs −4% — Alogna 2014"
+  },
+  {
+    "condition": "Does the monitor carry information the first-order process lacks?",
+    "helps": "External verifier, tests, records, another person's confidence, delayed keywords → helps",
+    "hurts": "Re-reading one's own single trace → no gain or harm",
+    "evidence": "Stechly 2024; Tyen 2024; Walters & Fernbach 2021; Bahrami 2010 (only if s_min/s_max > 0.41)"
+  },
+  {
+    "condition": "Content-embedded or content-free?",
+    "helps": "Domain strategies, case-specific reflection → g ≈ 0.5–0.7",
+    "hurts": "Bias awareness, “slow down”, cognitive forcing → ≈ 0",
+    "evidence": "Donker 2014; Mamede 2008–2012; Norman 2017; Sherbino 2014"
+  },
+  {
+    "condition": "Stance of self-reflection",
+    "helps": "Distanced (third person, decentred) → g ≈ 0.5 on affect; wiser reasoning",
+    "hurts": "Immersed (rumination, self-absorbed) → worse interpretation and problem solving",
+    "evidence": "Moran & Eyal 2022; Grossmann & Kross 2014; Nolen-Hoeksema 2008; Trapnell & Campbell 1999"
+  },
+  {
+    "condition": "Difficulty of the item",
+    "helps": "Hard items → deliberation and reflection pay (AIME −3.4 when cut)",
+    "hurts": "Easy items → reflection is waste (1,953% more tokens; labour-in-vain)",
+    "evidence": "Chen 2024; Ghosal 2025; Nelson & Leonesio 1988"
+  },
+  {
+    "condition": "Feedback environment",
+    "helps": "Kind (fast, unambiguous feedback) → calibration is learnable",
+    "hurts": "Wicked (delayed, noisy, selected) → confidence tracks success, not accuracy",
+    "evidence": "Murphy & Winkler 1977; Kahneman & Klein 2009; Deaves 2010; Gervais & Odean 2001"
+  },
+  {
+    "condition": "What is being trained: bias or sensitivity?",
+    "helps": "Bias/criterion and scale use → trainable",
+    "hurts": "Sensitivity/efficiency → little evidence it moves",
+    "evidence": "Haddara & Rahnev 2022; Carpenter 2019 vs Rouy 2022; Kaustia & Perttula 2012"
+  }
+]

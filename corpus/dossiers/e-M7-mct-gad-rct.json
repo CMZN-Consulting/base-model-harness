@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-mct-gad-rct",
+  "source": "v0",
+  "cite": "Nordahl, Borkovec, Hagen, Kennair, Hjemdal, Solem, Hansen, Haseth & Wells (2018). Metacognitive therapy versus cognitive–behavioural therapy in adults with generalised anxiety disorder. BJPsych Open 4(5):393–400. https://doi.org/10.1192/bjo.2018.54",
+  "year": 2018,
+  "claim_id": "C4",
+  "claim_text": "MCT > CBT in GAD.",
+  "data": "81 randomised (CBT 28, MCT 32, waitlist 21); mean difference 9.762 [2.679–16.845], P=0.004; recovery 65% vs 38%, maintained at 2 years. 9-year follow-up (Solem et al. 2021, Brain Behav 11:e2358; 39/60 responders): recovery 57% vs 38%; GAD re-diagnosis 9.5% vs 23.1%.",
+  "status": "Small arms; both protocol authors (Wells, Borkovec) on the paper; no independent replication of this comparison found.",
+  "relevance": "Targeting beliefs about worry outperforms targeting worry content—if the result holds.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1192/bjo.2018.54"
+}

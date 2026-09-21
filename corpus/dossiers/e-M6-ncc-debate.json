@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-ncc-debate",
+  "source": "v0",
+  "cite": "Cogitate Consortium (2025). Nature 642:133–42. https://doi.org/10.1038/s41586-025-08888-1 — Block (2019). TICS 23:1003–13. https://doi.org/10.1016/j.tics.2019.10.001 — Lamme (2006). TICS 10:494–501. https://doi.org/10.1016/j.tics.2006.09.001",
+  "year": 2025,
+  "claim_id": "C1",
+  "claim_text": "Preregistered IIT-vs-GNWT test: content in visual, ventrotemporal and inferior frontal cortex; no offset ignition; \"limited representation of certain conscious dimensions in the prefrontal cortex.\" Block: no-report paradigms still allow post-perceptual cognition; Lamme: local recurrence suffices.",
+  "data": "n = 256 (fMRI, MEG, iEEG).",
+  "status": "HOT not directly tested; results \"challenge key tenets of both theories.\"",
+  "relevance": "Weakens PFC-centric versions of the constitutive claim; strengthens \"metacognition is post-perceptual.\"",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s41586-025-08888-1"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-doublegb25",
+  "source": "v0",
+  "cite": "Double, Goldwater & Birney (2025). Reactivity to confidence ratings: Evidence of impaired rule-learning. Metacognition and Learning 20. https://doi.org/10.1007/s11409-025-09413-5 added",
+  "year": 2025,
+  "claim_id": "C3",
+  "claim_text": "Confidence ratings push learners toward conservative, performance-oriented memorization, reducing rule abstraction.",
+  "data": "N = 710 (235 CR / 251 control / 224 JOL); CR group worse on ambiguous transfer items, F(4,1414) = 2.63, p = .033, ηp² = .007 (learners-only subset ηp² = .012); training performance unaffected.",
+  "status": "New; no replication.",
+  "relevance": "Small but well-powered: confidence monitoring shifts strategy away from abstraction.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/s11409-025-09413-5"
+}

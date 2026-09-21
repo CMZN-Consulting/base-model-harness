@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-14",
+  "source": "v0",
+  "cite": "Sellier, Scopelliti & Morewedge (2019). Debiasing training improves decision making in the field. Psych Science 30(9):1371–1379. https://doi.org/10.1177/0956797619861429 re-checked ✓",
+  "year": 2019,
+  "claim_id": "C4",
+  "claim_text": "Training transfers to an unannounced business case weeks later.",
+  "data": "N=290 (182 trained/108 untrained; 6–49 days lag); hypothesis-confirming choice 59% vs 72%; logistic β=−0.60, exp(β)=0.549 [0.33, 0.92]. Abstract states \"19% less likely\"; 2020 corrigendum (Psych Sci 31:762); circulating preprint says 29%.",
+  "status": "Quasi-experimental (natural schedule variation), not randomized.",
+  "relevance": "Best field evidence that metacognitive knowledge changes first-order decisions without reminders.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/0956797619861429"
+}

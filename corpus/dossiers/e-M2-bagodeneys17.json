@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-bagodeneys17",
+  "source": "v0",
+  "cite": "Bago, B. & De Neys, W. (2017). Fast logic?: Examining the time course assumption of dual process theory. Cognition 158, 90–109. https://doi.org/10.1016/j.cognition.2016.10.014",
+  "year": 2017,
+  "claim_id": "C2",
+  "claim_text": "Correct logical responses frequently appear as fast initial responses under deadline/load, with high confidence.",
+  "data": "4 experiments; N and percentages n/r (paywalled).",
+  "status": "Replicated across tasks (Newman, Gibb & Thompson 2017 JEP:LMC 43:1154; Bago & De Neys 2019; Raoelison 2020); Markovits 2025 (PBR 32:2389) finds only ~15% show abstract logical intuition.",
+  "relevance": "Undercuts \"monitoring triggers corrective reflection\" as the main route to accuracy.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.cognition.2016.10.014"
+}

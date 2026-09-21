@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-gw07",
+  "source": "v0",
+  "cite": "Glaser & Weber (2007). Overconfidence and trading volume. Geneva Risk Insur. Rev. 32(1):1–36. https://doi.org/10.1007/s10713-007-0003-3",
+  "year": 2007,
+  "claim_id": "C4",
+  "claim_text": "Better-than-average beliefs, not miscalibration, predict trading volume.",
+  "data": "~3,000 online-broker clients surveyed; 215 with matched trading records; \"measures of miscalibration are, contrary to theory, unrelated to measures of trading volume.\"",
+  "status": "Contradicted in the lab by Deaves et al. (2009); pattern partly confirmed in Merkle (2017): overplacement → trading, overprecision → diversification/risk.",
+  "relevance": "Core dissociation — the calibration form of metacognition may not be what drives trading behavior.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/s10713-007-0003-3"
+}

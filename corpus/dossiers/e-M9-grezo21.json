@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-grezo21",
+  "source": "v0",
+  "cite": "Grežo (2021). Overconfidence and financial decision-making: A meta-analysis. Rev. Behav. Finance 13(3):276–296. https://doi.org/10.1108/RBF-01-2020-0020",
+  "year": 2021,
+  "claim_id": "C4",
+  "claim_text": "Effect of overconfidence on financial decisions is significant but \"low\"; indirect measures show larger effects than direct; investment > trading > innovativeness.",
+  "data": "34 studies; pooled r n/r (paywalled).",
+  "status": "Only meta-analysis found.",
+  "relevance": "Measured metacognitive confidence explains little variance in actual financial choices.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1108/RBF-01-2020-0020"
+}

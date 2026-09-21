@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-08",
+  "source": "v0",
+  "cite": "Scopelliti et al. (2015). Bias blind spot: Structure, measurement, and consequences. Management Science 61(10):2468–2486. https://doi.org/10.1287/mnsc.2014.2096",
+  "year": 2015,
+  "claim_id": "C4",
+  "claim_text": "BBS is a stable individual difference with downstream costs.",
+  "data": "14-item scale, α .84–.88, test–retest r=.80; 85.2% show BBS; r with SAT-M −.13, CRT −.22, decision-making competence .008; advice weight 0.223 vs 0.164 (±1 SD); training reduced FAE only for BBS score <2.55 (Ns 172–661 per study).",
+  "status": "No replication info found; sign of ability correlation conflicts with M4-09/A3.",
+  "relevance": "Believing oneself unbiased reduces advice-taking and training uptake.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1287/mnsc.2014.2096"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-cs05",
+  "source": "v0",
+  "cite": "Coval & Shumway (2005). Do behavioral biases affect prices? J. Finance 60(1):1–34. https://doi.org/10.1111/j.1540-6261.2005.00723.x",
+  "year": 2005,
+  "claim_id": "C4",
+  "claim_text": "As above; loss-averse traders' price impacts reverse significantly faster.",
+  "data": "CBOT proprietary traders; magnitudes n/r.",
+  "status": "601 citations; no direct replication found.",
+  "relevance": "Professionals show the same intra-day regulation failures; market partially corrects.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1111/j.1540-6261.2005.00723.x"
+}

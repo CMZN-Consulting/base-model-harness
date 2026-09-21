@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-01",
+  "source": "v0",
+  "cite": "Stanovich (2011). Rationality and the Reflective Mind. OUP. https://doi.org/10.1093/acprof:oso/9780195341140.001.0001",
+  "year": 2011,
+  "claim_id": "C4",
+  "claim_text": "Tripartite model (autonomous / algorithmic / reflective mind); rationality depends on reflective-level dispositions and mindware that dissociate from intelligence.",
+  "data": "Theoretical synthesis; n/r.",
+  "status": "Framework; empirical base is M4-02, M4-04, M4-30.",
+  "relevance": "Posits dispositions about one's thinking as a separate causal lever on first-order reasoning.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1093/acprof:oso/9780195341140.001.0001"
+}

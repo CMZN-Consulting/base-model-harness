@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-shekharrahnev2018",
+  "source": "v0",
+  "cite": "Shekhar & Rahnev (2018). Distinguishing the roles of dorsolateral and anterior PFC in visual metacognition. J Neurosci 38:5078–87. https://doi.org/10.1523/JNEUROSCI.3484-17.2018",
+  "year": 2018,
+  "claim_id": "C1",
+  "claim_text": "dlPFC controls confidence level; aPFC controls metacognitive sensitivity.",
+  "data": "N = 18 (online triple-pulse TMS; S1 control); dlPFC lowered confidence vs S1 (Δ = 0.09, t(17) = 3.19, p = 0.005); aPFC raised M-ratio second vs first half (Δ = 0.22, p = 0.03; vs S1 p = 0.028).",
+  "status": "Direction (improvement) conflicts with Rounis 2010; Lapate 2020 (Comm Biol) found LPFC TMS altered face-orientation metacognition without discrimination change.",
+  "relevance": "Dissociation confirmed, but sign of causal effect is unstable across protocols.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1523/JNEUROSCI.3484-17.2018"
+}

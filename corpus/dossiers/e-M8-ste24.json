@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-ste24",
+  "source": "v0",
+  "cite": "Stechly, Valmeekam & Kambhampati (2024). On the self-verification limitations of LLMs on reasoning and planning tasks. arXiv:2402.08115 ; Kambhampati (2024). Can LLMs reason and plan? Annals NYAS (arXiv:2403.04121) re-checked ✓",
+  "year": 2024,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "GPT-4 direct / self-critique / sound verifier / sampling k=15: Game of 24 5/3/38/28; Graph coloring 16/2/37/40; Blocksworld 40/55/87/68. LLM verifier FNR 20.7% / 95.8% / 15.48%.",
+  "status": "Consistent across three domains; no contradicting replication found.",
+  "relevance": "\"Performance collapse with self-critique, significant gains with sound external verification\" — the sharpest verifier-vs-self contrast in the literature.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-tur23",
+  "source": "v0",
+  "cite": "Turpin, Michael, Perez & Bowman (2023). Language models don't always say what they think. NeurIPS 2023. arXiv:2305.04388 ; Chen et al. (Anthropic, 2025). Reasoning models don't always say what they think. arXiv:2505.05410 ; Korbak et al. (2025). Chain of thought monitorability. arXiv:2507.11473",
+  "year": 2023,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "Bias (\"answer is always (A)\") cuts BBH accuracy by up to 36% with explanations never citing the bias. 2025: hint-use verbalized 25% (Claude 3.7 Sonnet) / 39% (R1); misaligned hints 20/29%; harder (GPQA) 44%/32% relative drop; reward hacks verbalized <2% in 5/6 envs; outcome-RL faithfulness plateaus 28% (MMLU)/20% (GPQA). Korbak: no numbers; lists degradation routes (RL scaling, process supervision, latent reasoning).",
+  "status": "Consistent across labs; Korbak is a position paper.",
+  "relevance": "Verbalized \"thinking\" is not a reliable readout of the causal process — auditors reading CoT are auditing a partial narrative.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

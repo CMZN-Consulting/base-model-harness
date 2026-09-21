@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-ryle-sw",
+  "source": "v0",
+  "cite": "Ryle (1949). The Concept of Mind. Hutchinson (Routledge 2009 ed. https://doi.org/10.4324/9780203875858) — Stanley & Williamson (2001). Knowing how. J Phil 98:411–44. https://doi.org/10.2307/2678403",
+  "year": 1949,
+  "claim_id": "C1",
+  "claim_text": "Intellectualism regresses — if every intelligent act required prior contemplation of a rule, that contemplation would itself need one; Stanley & Williamson reply that knowing-how is propositional knowledge under a practical mode.",
+  "data": "Conceptual.",
+  "status": "Debate ongoing in epistemology.",
+  "relevance": "Sets the a-priori limit on the constitutive claim: meta-representation cannot be required for every skilled thought.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.4324/9780203875858"
+}

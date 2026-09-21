@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-19",
+  "source": "v0",
+  "cite": "Grossmann et al. (2021). Training for wisdom: The distanced-self-reflection diary method. Psych Science 32(3):381–394. https://doi.org/10.1177/0956797620969170",
+  "year": 2021,
+  "claim_id": "C4",
+  "claim_text": "Third-person diary reflection increases wise reasoning.",
+  "data": "Two preregistered longitudinal experiments, N=555; month-long (S1) and week-long (S2); effect sizes n/r in abstract.",
+  "status": "Preregistered; internal replication only.",
+  "relevance": "Causal evidence that a reflective stance can be trained.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/0956797620969170"
+}

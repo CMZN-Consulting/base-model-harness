@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-alogna14",
+  "source": "v0",
+  "cite": "Alogna et al. (2014). Registered Replication Report: Schooler & Engstler-Schooler (1990). Perspectives on Psychological Science 9(5), 556–578. https://doi.org/10.1177/1745691614545653 partly re-checked",
+  "year": 2014,
+  "claim_id": "C3",
+  "claim_text": "Verbal overshadowing exists but is smaller than the original and timing-dependent.",
+  "data": "RRR1 (describe immediately, lineup 20 min later; 31 labs, N = 1,574): −4.01% [−7.15, −0.87]. RRR2 (20-min delay, describe, immediate lineup; 22 labs, N = 1,069): −16.31% [−20.47, −12.14]. Original: −25% / −22%.",
+  "status": "Definitive multi-lab replication; Schooler (2014, PPS 9:579–584) argues timing explains prior failures.",
+  "relevance": "Best-powered demonstration that metacognitive verbalization impairs a first-order process; effect size depends on interval between verbalization and test.",
+  "check": "partial",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/1745691614545653"
+}

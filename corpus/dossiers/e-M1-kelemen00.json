@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-kelemen00",
+  "source": "v0",
+  "cite": "Kelemen, W. L., Frost, P. J., & Weaver, C. A. (2000). Individual differences in metacognition: Evidence against a general metacognitive ability. Memory & Cognition, 28(1), 92–107. https://doi.org/10.3758/BF03211579",
+  "year": 2000,
+  "claim_id": "C2",
+  "claim_text": "Metacognitive accuracy is neither test–retest stable nor consistent across tasks; memory and confidence are.",
+  "data": "N=66 (Exp1), 78 (Exp2); 1-week alternate-forms γ reliabilities: Exp1 EOL .13, JOL-imm .01, JOL-del .05, TCM .06; Exp2 EOL −.07, JOL .07, FOK −.02, TCM −.01 (none nonzero); cross-task correlations significant 2/24 and 3/24; memory & confidence stable 10/10, 8/8.",
+  "status": "contested — larger, model-based studies find correlations (Mazancieux 2020); Guggenmos (2021) shows near-zero reliability is expected at typical trial counts.",
+  "relevance": "If accuracy isn't a trait, it can't be a stable cause of better thinking.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/BF03211579"
+}

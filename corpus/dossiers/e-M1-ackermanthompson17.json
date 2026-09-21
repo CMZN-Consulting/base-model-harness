@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-ackermanthompson17",
+  "source": "v0",
+  "cite": "Ackerman, R., & Thompson, V. A. (2017). Meta-reasoning: Monitoring and control of thinking and reasoning. Trends in Cognitive Sciences, 21(8), 607–617. https://doi.org/10.1016/j.tics.2017.05.004",
+  "year": 2017,
+  "claim_id": "C2",
+  "claim_text": "Meta-reasoning framework (judgment of solvability, feeling of rightness, intermediate/final confidence, feeling of error); strong FOR → less rethinking, weak FOR → longer reconsideration and more answer changes; fluency drives confidence (50 ms answers judged correct more than 150/300 ms, regardless of accuracy); positive manifold in confidence/overconfidence but resolution \"less consistent\".",
+  "data": "review; no effect sizes.",
+  "status": "foundational review.",
+  "relevance": "Explicit monitoring→control model for reasoning; cues are unreliable.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.tics.2017.05.004"
+}

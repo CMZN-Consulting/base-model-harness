@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-yates82",
+  "source": "v0",
+  "cite": "Yates, J. F. (1982). External correspondence: Decompositions of the mean probability score. Organizational Behavior and Human Performance, 30(1), 132–156. https://doi.org/10.1016/0030-5073(82)90237-9",
+  "year": 1982,
+  "claim_id": "C2",
+  "claim_text": "Covariance decomposition: outcome variance − 2Cov(f,x) + bias² + discrimination variance + scatter.",
+  "data": "analytic.",
+  "status": "foundational.",
+  "relevance": "Isolates \"scatter\" (noise in confidence) as a distinct defect.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/0030-5073(82"
+}

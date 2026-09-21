@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-fleming17",
+  "source": "v0",
+  "cite": "Fleming, S. M. (2017). HMeta-d: hierarchical Bayesian estimation of metacognitive efficiency from confidence ratings. Neuroscience of Consciousness, 2017(1), nix007. https://doi.org/10.1093/nc/nix007",
+  "year": 2017,
+  "claim_id": "C2",
+  "claim_text": "Hierarchical estimation of meta-d′/d′ improves recovery with few trials, avoids edge corrections.",
+  "data": "simulations recover M-ratio 0.5–2.0 (7 groups × 20 subjects, 400 trials); reanalysis: aPFC lesion patients (N=7) below controls (N=19, posterior overlapping 1.0); group prior from 167 studies.",
+  "status": "standard toolkit; caveat shrinkage.",
+  "relevance": "Measurement infrastructure.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1093/nc/nix007"
+}

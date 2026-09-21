@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-duke18",
+  "source": "v0",
+  "cite": "Duke (2018). Thinking in Bets. Portfolio, ISBN 9780735216372.",
+  "year": 2018,
+  "claim_id": "C4",
+  "claim_text": "\"Resulting\" (judging decisions by outcomes) corrupts learning; think probabilistically.",
+  "data": "Popular; no primary data. Endorsed by Tetlock/Sunstein per publisher page.",
+  "status": "Core ideas map to GO01, Walters & Fernbach 2021, Chang16; the book's specific practices (decision groups, journaling) are not tested in traders.",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

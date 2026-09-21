@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-gho25",
+  "source": "v0",
+  "cite": "Ghosal et al. (2025). Does thinking more always help? arXiv:2506.04210 ; Cuadron et al. (2025). The danger of overthinking. arXiv:2502.08235 ; Wang et al. (2025). NoWait. arXiv:2506.08343 ; Shojaee et al. (Apple, 2025). The illusion of thinking. arXiv:2506.06941 + Lawsen (2025) comment arXiv:2506.09250",
+  "year": 2025,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "Inverted-U accuracy vs thinking length; parallel thinking up to +20% over extended thinking at equal budget. Cuadron: 4,018 SWE trajectories; picking low-overthinking solutions +~30% performance, −43% cost. NoWait: suppressing \"Wait/Hmm\" shortens traces 27–51% on 10 benchmarks \"without compromising utility.\" Shojaee: accuracy collapse and declining effort at high complexity; Lawsen: token limits, unsolvable River-Crossing instances, format confound.",
+  "status": "Convergent on overthinking; Apple result contested.",
+  "relevance": "Explicit self-reflection tokens are largely removable; serial \"thinking\" past the peak adds variance, not accuracy.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

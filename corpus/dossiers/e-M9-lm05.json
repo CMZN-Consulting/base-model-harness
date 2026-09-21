@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-lm05",
+  "source": "v0",
+  "cite": "Locke & Mann (2005). Professional trader discipline and trade disposition. J. Financ. Econ. 76(2):401–444. https://doi.org/10.1016/j.jfineco.2004.01.004",
+  "year": 2005,
+  "claim_id": "C4",
+  "claim_text": "Professional futures traders hold losses longer than gains; lack of discipline relates to lower success.",
+  "data": "Abstract unreachable this session; numbers n/r.",
+  "status": "Companion to Coval & Shumway 2005 (CBOT proprietary traders: loss aversion, above-average afternoon risk after morning losses; their prices revert faster).",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.jfineco.2004.01.004"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-lfp82",
+  "source": "v0",
+  "cite": "Lichtenstein, S., Fischhoff, B., & Phillips, L. D. (1982). Calibration of probabilities: The state of the art to 1980. In Kahneman, Slovic & Tversky (Eds.), Judgment under Uncertainty (pp. 306–334). CUP. https://doi.org/10.1017/CBO9780511809477.023 (DTIC report version read) re-checked ✓",
+  "year": 1982,
+  "claim_id": "C2",
+  "claim_text": "People are poorly calibrated; overconfidence scales with difficulty; experts with feedback (weather forecasters) are well calibrated; training helps only modestly.",
+  "data": "p=1.0 items correct 72–83%; odds 1,000:1 → 81–88% correct; 10⁶:1 → 90–96%; near-impossible tasks (~50% correct) still draw 70–80% responses > .5; hard–easy: best subjects on easiest items underconfident (90% correct at .80); 20–50% of truths outside .01–.99 fractiles vs 2%; Lichtenstein & Fischhoff 1980b: all training gain between session 1 and 2, modest transfer, none to fractiles; Koriat, Lichtenstein & Fischhoff 1980: writing contradicting reasons improved calibration.",
+  "status": "replicated (overconfidence, hard–easy); interpretation later contested by ecological/regression accounts (not verified here).",
+  "relevance": "Direct evidence that a metacognitive manipulation (consider-the-opposite) reduces bias, and that calibration training is narrow.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/CBO9780511809477.023"
+}

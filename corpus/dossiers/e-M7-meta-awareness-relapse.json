@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-meta-awareness-relapse",
+  "source": "v0",
+  "cite": "Teasdale, Moore, Hayhurst, Pope, Williams & Segal (2002). Metacognitive awareness and prevention of relapse in depression. J Consult Clin Psychol 70(2):275–287. https://doi.org/10.1037/0022-006X.70.2.275",
+  "year": 2002,
+  "claim_id": "C4",
+  "claim_text": "Low metacognitive awareness (thoughts experienced as self, not events) predicts relapse; CT and MBCT reduce relapse by increasing it.",
+  "data": "Vulnerable (residually depressed) < controls on accessibility of metacognitive sets; predicted relapse; CT and MBCT increased it. Ns/HRs n/r (paywalled).",
+  "status": "Extended by Fresco et al. 2007 (JCCP 75:447–455: CBT > ADM responders on decentering gains; high decentering + low reactivity → lowest 18-month relapse) and Segal et al. 2019 (below).",
+  "relevance": "Relapse prevention works via changed relationship to thoughts, not belief in content.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0022-006X.70.2.275"
+}

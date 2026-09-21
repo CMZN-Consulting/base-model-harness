@@ -1,0 +1,2 @@
+# C5 computational — OpenAlex filter= (Amendment 3)
+filter=type:article|preprint|review,title_and_abstract.search:"self-critique"|"self-correction"|"self-consistency"|"process reward model"|"semantic entropy"|"reflection tokens",title_and_abstract.search:LLM|"language model"|GSM8K|AIME|verifier

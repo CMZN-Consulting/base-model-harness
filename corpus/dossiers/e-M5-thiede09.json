@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-thiede09",
+  "source": "v0",
+  "cite": "Thiede, Griffin, Wiley & Redford (2009). Metacognitive monitoring during and after reading. Ch. 6 in Hacker, Dunlosky & Graesser (Eds.), Handbook of Metacognition in Education. Routledge.",
+  "year": 2009,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "Chapter reviews delayed-keyword/summary methods raising metacomprehension accuracy; numbers n/r from fetched TOC. de Bruin, Thiede, Camp & Redford 2011 (JECP 109(3):294–310, doi 10.1016/j.jecp.2011.02.005): delayed keywords improved accuracy for 6th–7th graders, not 4th; \"improved metacomprehension accuracy led to improved regulation of study.\"",
+  "status": "Effect replicated across the Thiede lab; magnitudes n/r.",
+  "relevance": "Monitoring accuracy is improvable by task design and then causally improves study regulation.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

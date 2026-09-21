@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-keiserarthur21",
+  "source": "v0",
+  "cite": "Keiser, N.L. & Arthur, W. (2021). A meta-analysis of the effectiveness of the after-action review (or debrief)... J Applied Psychology 106(7):1007–1032. https://doi.org/10.1037/apl0000821 added re-checked ✓",
+  "year": 2021,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "61 studies, 107 d's (915 teams, 3,499 individuals); d = 0.79; alignment and objective review media consistently help; self-led team-aligned AARs most effective.",
+  "status": "",
+  "relevance": "Largest, most recent estimate for structured reflection.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/apl0000821"
+}

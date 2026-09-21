@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-bjork13",
+  "source": "v0",
+  "cite": "Bjork, R. A., Dunlosky, J. & Kornell, N. (2013). Self-regulated learning: Beliefs, techniques, and illusions. Annu Rev Psychol 64, 417–444. https://doi.org/10.1146/annurev-psych-113011-143823",
+  "year": 2013,
+  "claim_id": "C2",
+  "claim_text": "Faulty models of learning plus fluency-based monitoring cause mismanagement.",
+  "data": "Review; n/r.",
+  "status": "Standard review.",
+  "relevance": "Frames monitoring→control as illusion-prone.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1146/annurev-psych-113011-143823"
+}

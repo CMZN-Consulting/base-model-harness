@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-carpenter19",
+  "source": "v0",
+  "cite": "Carpenter, Sherman, Kievit, Seth, Lau & Fleming (2019). Domain-general enhancements of metacognitive ability through adaptive training. JEP:General 148(1):51–64. https://doi.org/10.1037/xge0000505 re-checked ✓ paired with Rouy",
+  "year": 2019,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "n = 29 experimental (confidence-calibration feedback) vs 32 active control (accuracy feedback), 8 sessions × 270 trials. Brier calibration improved; meta-d'/d' improved in experimental group (F(1,28) = 6.72, p = .015) not control (F = 1.39); transferred to untrained recognition-memory task; d' unchanged (F = 0.34).",
+  "status": "Rouy et al. 2022 (ADDED) preregistered replication with confounds removed: null.",
+  "relevance": "The only positive evidence that introspective sensitivity itself is trainable and domain-general—now doubtful.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/xge0000505"
+}

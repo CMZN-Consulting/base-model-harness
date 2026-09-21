@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-confidence-review",
+  "source": "v0",
+  "cite": "Hoven, Lebreton, Engelmann, Denys, Luigjes & van Holst (2019). Abnormalities of confidence in psychiatry. Transl Psychiatry 9:268. https://doi.org/10.1038/s41398-019-0602-7",
+  "year": 2019,
+  "claim_id": "C4",
+  "claim_text": "Confidence abnormalities track symptom severity and normalise with recovery; strongest evidence for under-confidence in OCD and reduced discrimination in schizophrenia.",
+  "data": "Narrative; n/r.",
+  "status": "Partly challenged by transdiagnostic overconfidence in compulsivity (Rouault/Seow) and by Rouy 2021 on schizophrenia.",
+  "relevance": "Confidence as a state marker, not clearly a cause.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s41398-019-0602-7"
+}

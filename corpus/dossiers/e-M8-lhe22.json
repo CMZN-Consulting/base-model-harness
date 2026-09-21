@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-lhe22",
+  "source": "v0",
+  "cite": "Lin, Hilton & Evans (2022). Teaching models to express their uncertainty in words. TMLR (arXiv:2205.14334)",
+  "year": 2022,
+  "claim_id": "C5",
+  "claim_text": "GPT-3 (175B) fine-tuned to verbalize calibrated probabilities (CalibratedMath).",
+  "data": "Multi-answer shift MSE: verbalized 22.0 vs answer-logit 37.4 vs indirect-logit 33.7 vs constant 34.1; multiply-divide shift: 15.5 vs 10.4 vs 11.7 vs 15.3 (logits win there).",
+  "status": "TMLR venue not confirmed from arXiv page (UNVERIFIED venue); results mixed by shift type.",
+  "relevance": "Verbal metacognition can be trained but generalizes unevenly; no first-order accuracy change measured.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

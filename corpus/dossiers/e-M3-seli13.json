@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-seli13",
+  "source": "v0",
+  "cite": "Seli, Carriere, Levene & Smilek (2013). How few and far between? Frontiers in Psychology 4:430. https://doi.org/10.3389/fpsyg.2013.00430",
+  "year": 2013,
+  "claim_id": "C3",
+  "claim_text": "Probe rate changes reported mind-wandering.",
+  "data": "N = 101 (MTurk), 5–25 probes over 600 MRT trials; |r| = .26 (p < .01) between inter-probe interval and MW proportion (positive per text; table sign inconsistent), partial r(100) = .21; model: ~46% MW at 30-s spacing vs ~79% at 3-min; no relation of probe rate to MRT variability.",
+  "status": "Schubert, Frischkorn & Rummel 2020 (Psychol Res 84:1846; N = 177): frequent probing lowers MW rate but validity/correlates unchanged; Robison, Miller & Unsworth 2019 (BRM 51:398): probe frequency did not affect performance or responses.",
+  "relevance": "Meta-awareness probes alter (or curb) the process measured; performance effects small/absent.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3389/fpsyg.2013.00430"
+}

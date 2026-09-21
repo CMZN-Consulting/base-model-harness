@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-kornellbjork07",
+  "source": "v0",
+  "cite": "Kornell, N. & Bjork, R. A. (2007). The promise and perils of self-regulated study. Psychon Bull Rev 14, 219–224. https://doi.org/10.3758/BF03194055",
+  "year": 2007,
+  "claim_id": "C2",
+  "claim_text": "Study decisions rest on faulty mental models.",
+  "data": "Surveys/experiments: 59% study \"whatever's due soonest\", 11% plan; 75% drop flashcards (accuracy 63% vs 59% when dropping disallowed); 78% learned better spaced but 22% believed so; 64% stop once \"known\".",
+  "status": "Review of own lab; converges with Bjork et al. 2013.",
+  "relevance": "Beliefs about thinking mis-steer control.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/BF03194055"
+}

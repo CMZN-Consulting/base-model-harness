@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-ericssonsimon80-93",
+  "source": "v0",
+  "cite": "Ericsson, K. A., & Simon, H. A. (1980). Verbal reports as data. Psychological Review, 87(3), 215–251. https://doi.org/10.1037/0033-295X.87.3.215; (1993) Protocol Analysis (rev. ed.). MIT Press, ISBN 9780262550239.",
+  "year": 1980,
+  "claim_id": "C2",
+  "claim_text": "Level 1/2 verbalization of heeded STM contents is non-reactive; Level 3 (explanation) alters processing; retrospective reports less complete.",
+  "data": "Fox, Ericsson & Best (2011, Psych Bull 137(2), 316–344): k=94, N≈3,500; think-aloud accuracy effect r = −.03; explanation/description reactive (higher performance); all reporting increases time.",
+  "status": "meta-analysed, supported.",
+  "relevance": "Verbalization per se does not change first-order thinking; explanation does (positive direction).",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0033-295X.87.3.215"
+}

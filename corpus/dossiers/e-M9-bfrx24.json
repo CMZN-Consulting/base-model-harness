@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-bfrx24",
+  "source": "v0",
+  "cite": "Bossaerts, Fattinger, Rotaru & Xu (2024). Emotional engagement and trading performance. Mgmt Sci 70(6):3381–3397. https://doi.org/10.1287/mnsc.2023.4883 added",
+  "year": 2024,
+  "claim_id": "C4",
+  "claim_text": "Anticipatory heart-rate changes before submitting orders at inflated prices → higher earnings; heart rate reacting to one's own trades → lower earnings; SCR cointegrated with portfolio value.",
+  "data": "Experimental asset market; N n/r.",
+  "status": "",
+  "relevance": "Distinguishes predictive (good) from reactive (bad) bodily engagement — same split as FOC11/LRS05, now with lab control.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1287/mnsc.2023.4883"
+}

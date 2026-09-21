@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-s1-25",
+  "source": "v0",
+  "cite": "Muennighoff et al. (2025). s1: Simple test-time scaling. arXiv:2501.19393 added",
+  "year": 2025,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "1,000 SFT examples; budget forcing (\"Wait\") lifts AIME24 50 → 57; s1-32B beats o1-preview by up to 27% on competition math.",
+  "status": "Ghosal 2025 shows the \"Wait\" effect is non-monotonic.",
+  "relevance": "Causal manipulation of reflection length changes accuracy — modestly, and with a ceiling.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

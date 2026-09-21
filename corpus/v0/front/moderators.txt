@@ -1,0 +1,32 @@
+id="moderators" class="sec">
+ When metacognizing helps and when it hurts
+
+ The corpus does not support a sign. It supports a moderator model. The eleven conditions below are the ones with the best evidence; together they predict most of the apparently contradictory results.
+
+ ConditionHelpsHurts or nothingEvidence
+
+ Does the judgment direct attention to a cue that is diagnostic for the later test?Yes → helpsNo, or a cheaper surface cue exists → hurtsUndorf 2024 (+.33 / −.37); rule discovery d = 0.55–0.68 impaired — Double 2025; Halamish & Undorf 2023
+
+Is the monitored representation verbal/declarative or non-verbal/procedural?Verbal → neutral to positiveFaces, colours, proceduralized motor skill → hurtsAlogna 2014; Flegal & Anderson 2008; Masters 1992; Chua 2021
+
+What kind of verbalization?Explaining (why/how) → helps, g ≈ .55Narrating contents → ≈ 0; analysing reasons for preferences → small-N harmFox 2011; Bisra 2018; Wilson & Schooler 1991
+
+Expertise of the performerNovices → helped or unaffected by skill focusExperts → hurt by skill focus (reinvestment)Beilock 2002; Masters & Maxwell 2008 — but external focus wins at all levels per Chua 2021
+
+Timing between judgment and testDelayed judgments → accurate, remove illusionsImmediate judgments → fluency-driven, illusoryThiede 2003; Koriat & Bjork 2005/2006; overshadowing −16% vs −4% — Alogna 2014
+
+Does the monitor carry information the first-order process lacks?External verifier, tests, records, another person's confidence, delayed keywords → helpsRe-reading one's own single trace → no gain or harmStechly 2024; Tyen 2024; Walters & Fernbach 2021; Bahrami 2010 (only if s_min/s_max > 0.41)
+
+Content-embedded or content-free?Domain strategies, case-specific reflection → g ≈ 0.5–0.7Bias awareness, “slow down”, cognitive forcing → ≈ 0Donker 2014; Mamede 2008–2012; Norman 2017; Sherbino 2014
+
+Stance of self-reflectionDistanced (third person, decentred) → g ≈ 0.5 on affect; wiser reasoningImmersed (rumination, self-absorbed) → worse interpretation and problem solvingMoran & Eyal 2022; Grossmann & Kross 2014; Nolen-Hoeksema 2008; Trapnell & Campbell 1999
+
+Difficulty of the itemHard items → deliberation and reflection pay (AIME −3.4 when cut)Easy items → reflection is waste (1,953% more tokens; labour-in-vain)Chen 2024; Ghosal 2025; Nelson & Leonesio 1988
+
+Feedback environmentKind (fast, unambiguous feedback) → calibration is learnableWicked (delayed, noisy, selected) → confidence tracks success, not accuracyMurphy & Winkler 1977; Kahneman & Klein 2009; Deaves 2010; Gervais & Odean 2001
+
+What is being trained: bias or sensitivity?Bias/criterion and scale use → trainableSensitivity/efficiency → little evidence it movesHaddara & Rahnev 2022; Carpenter 2019 vs Rouy 2022; Kaustia & Perttula 2012
+
+ A compact statement of the model: metacognition improves first-order thinking in proportion to the diagnostic information the monitor has that the first-order process does not, and degrades it in proportion to the interference it causes in representations that were not built to be verbalized. Both terms are measurable; neither is fixed by the word “metacognition”.
+
+<section

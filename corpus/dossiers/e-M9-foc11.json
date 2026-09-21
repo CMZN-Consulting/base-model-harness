@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-foc11",
+  "source": "v0",
+  "cite": "Fenton-O'Creevy, Soane, Nicholson & Willman (2011). Thinking, feeling and deciding. J. Organ. Behav. 32(8). https://doi.org/10.1002/job.720",
+  "year": 2011,
+  "claim_id": "C4",
+  "claim_text": "Traders using antecedent-focused emotion regulation outperform those using response-focused (suppression) strategies, partly because suppression removes affective cues from intuition.",
+  "data": "Qualitative interviews, four City of London investment banks; N n/r in fetched abstract; no statistics.",
+  "status": "Qualitative; extended physiologically by FOC12 below.",
+  "relevance": "The type of metacognitive control matters: reappraisal-type regulation is claimed to improve, suppression to degrade, first-order judgment; evidence is interpretive.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1002/job.720"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-schwitzgebel-hurlburt",
+  "source": "v0",
+  "cite": "Schwitzgebel (2008). Phil Review 117:245–73. https://doi.org/10.1215/00318108-2007-037 — Hurlburt & Schwitzgebel (2007). Describing Inner Experience? MIT Press. https://doi.org/10.7551/mitpress/7517.001.0001 — Heavey & Hurlburt (2008). Conscious Cogn 17:798–810. https://doi.org/10.1016/j.concog.2007.12.006",
+  "year": 2008,
+  "claim_id": "C1",
+  "claim_text": "Naive introspection is \"broadly inept\" (emotion, peripheral vision, phenomenology of thought); DES sampling shows inner speech, inner seeing, unsymbolized thinking, feelings, sensory awareness each in ≈¼ of moments.",
+  "data": "DES: 30 participants × 10 moments; wide individual variation; higher inner-speech frequency associated with lower distress.",
+  "status": "Proponent–skeptic collaboration unresolved; DES has small samples.",
+  "relevance": "Verbalised introspection is a poor measurement instrument; \"unsymbolized thinking\" bears on whether inner speech is the vehicle of metacognition.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1215/00318108-2007-037"
+}

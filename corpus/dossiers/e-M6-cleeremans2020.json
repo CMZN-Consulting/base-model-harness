@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-cleeremans2020",
+  "source": "v0",
+  "cite": "Cleeremans et al. (2020). Learning to be conscious. TICS 24:112–23. https://doi.org/10.1016/j.tics.2019.11.011",
+  "year": 2020,
+  "claim_id": "C1",
+  "claim_text": "SOMA — the brain unconsciously learns to redescribe its own activity; experience occurs only in systems that have learned meta-representations they care about.",
+  "data": "Theoretical.",
+  "status": "Cleeremans & Dołęga 2026 (BBS commentary) push the \"caring/value\" component against Fleming & Michel.",
+  "relevance": "Constitutive and learned — meta-representation is acquired, aligning with Heyes's cultural-origin view.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.tics.2019.11.011"
+}

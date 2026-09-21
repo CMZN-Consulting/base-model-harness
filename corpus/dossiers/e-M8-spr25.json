@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-spr25",
+  "source": "v0",
+  "cite": "Sprague et al. (2025). To CoT or not to CoT? ICLR 2025. arXiv:2409.12183 added",
+  "year": 2025,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "Meta-analysis of >100 papers + 20 datasets × 14 models: CoT helps mainly math/logic; MMLU direct ≈ CoT unless \"=\" present; CoT underperforms a symbolic solver.",
+  "status": "Large-scale synthesis.",
+  "relevance": "Bounds where verbal deliberation changes first-order output at all.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

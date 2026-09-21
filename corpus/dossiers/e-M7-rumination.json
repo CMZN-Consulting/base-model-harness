@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-rumination",
+  "source": "v0",
+  "cite": "Nolen-Hoeksema, Wisco & Lyubomirsky (2008). Rethinking rumination. Perspect Psychol Sci 3(5):400–424. https://doi.org/10.1111/j.1745-6924.2008.00088.x; Watkins (2008). Constructive and unconstructive repetitive thought. Psychol Bull 134(2):163–206. https://doi.org/10.1037/0033-2909.134.2.163",
+  "year": 2008,
+  "claim_id": "C4",
+  "claim_text": "Rumination exacerbates depression, negative thinking, and impairs problem solving; predicts onset more than duration; repetitive thought's valence and construal level (abstract vs concrete) decide outcome.",
+  "data": "Reviews. Experimental base: Lyubomirsky & Nolen-Hoeksema 1995 (JPSP 69:176–190): induced rumination in dysphoric participants produced more negative interpretations, pessimism, and less effective interpersonal solutions; distraction normalised them.",
+  "status": "Rumination inductions widely replicated; Watkins' RFCBT phase-II RCT (N=42; effects mediated by rumination change; no attentional control).",
+  "relevance": "Strongest evidence that a form of self-directed thinking-about-thinking degrades first-order cognition.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1111/j.1745-6924.2008.00088.x"
+}

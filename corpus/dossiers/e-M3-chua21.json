@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-chua21",
+  "source": "v0",
+  "cite": "Chua, Jimenez-Diaz, Lewthwaite, Kim & Wulf (2021). Superiority of external attentional focus for motor performance and learning. Psychological Bulletin 147(6), 618–645. https://doi.org/10.1037/bul0000335 added",
+  "year": 2021,
+  "claim_id": "C3",
+  "claim_text": "External > internal (body-movement) focus for performance and learning regardless of skill level.",
+  "data": "73 studies/1,824 participants (performance) g = 0.264 [0.217, 0.310]; 40 studies/1,274 (learning): retention g = 0.583 [0.425, 0.741], transfer g = 0.584 [0.325, 0.842]; no moderation by age, health or skill (p > .100); EMG efficiency g = 0.833.",
+  "status": "Meta-analysis (Wulf lab; potential allegiance).",
+  "relevance": "Quantifies the cost of movement-focused monitoring; challenges the novice-benefit moderator.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/bul0000335"
+}

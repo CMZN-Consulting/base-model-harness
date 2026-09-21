@@ -1,0 +1,98 @@
+[
+  {
+    "state": "failed",
+    "claim": "Disfluent fonts make people think harder",
+    "note": "Pooled 17 attempts: no effect; Many Labs 2 d = −0.03. Disfluency changes judgments and time, not accuracy.",
+    "line": "Alter 2007 → Meyer 2015, ML2"
+  },
+  {
+    "state": "failed",
+    "claim": "Unconscious thought beats deliberation on complex choices",
+    "note": "g = 0.15 with small-study bias; N = 399 replication favours the null (BF = 7.8).",
+    "line": "Dijksterhuis 2006 → Nieuwenstein 2015"
+  },
+  {
+    "state": "failed",
+    "claim": "The incompetent are metacognitively unaware (Dunning–Kruger)",
+    "note": "Pattern reproduced from random numbers; Registered Report finds efficiency unrelated to performance. A small residual deficit in judging item correctness survives in ~4,000-per-study data.",
+    "line": "Kruger & Dunning 1999 → Nuhfer, Gignac, McIntosh"
+  },
+  {
+    "state": "failed",
+    "claim": "Metacognitive sensitivity can be trained and transfers across domains",
+    "note": "Preregistered replication with confounds removed: BF = 0.17 for no training effect; the original gain may sit in scale use.",
+    "line": "Carpenter 2019 → Rouy 2022"
+  },
+  {
+    "state": "contested",
+    "claim": "PFC theta-burst TMS impairs metacognitive awareness",
+    "note": "N = 90 + 27 non-replication; later stimulation studies find improvement. Sign unsettled.",
+    "line": "Rounis 2010 → Bor 2017 → Ruby 2018"
+  },
+  {
+    "state": "failed",
+    "claim": "Growth mindset raises achievement",
+    "note": "d̄ = 0.05; 0.02 in the best six studies; larger effects from financially interested authors.",
+    "line": "Sisk 2018; Macnamara & Burgoyne 2023"
+  },
+  {
+    "state": "misquoted",
+    "claim": "The premortem improves reasons by 30%",
+    "note": "The primary study measured the number and specificity of reasons under certainty, not accuracy; temporal perspective had minimal effect.",
+    "line": "Mitchell 1989 vs Klein 2007"
+  },
+  {
+    "state": "misquoted",
+    "claim": "Metacognitive strategies: d = 0.69 (Hattie)",
+    "note": "Second-order average of heterogeneous meta-analyses; CLE values conceded miscalculated; effect halves on intervention-independent tests.",
+    "line": "Hattie 2009 and critiques"
+  },
+  {
+    "state": "contested",
+    "claim": "Surgical checklists cut mortality by half",
+    "note": "1.5% → 0.8% in 8 pilot hospitals; 0.71% → 0.65% (n.s.) across 101 Ontario hospitals after mandatory rollout.",
+    "line": "Haynes 2009 → Urbach 2014"
+  },
+  {
+    "state": "contested",
+    "claim": "Forecasting training and teaming improve judgment (GJP)",
+    "note": "IRT reanalysis: teaming d = 0.766 → −0.285 once item choice/timing are controlled; training 0.038. Item selection, not latent judgment.",
+    "line": "Mellers 2014 → Hauenstein 2025"
+  },
+  {
+    "state": "unverified",
+    "claim": "Reflection beats practice by 22.8% (call-centre study)",
+    "note": "Never peer-reviewed working paper; the 22.8% figure not visible in the current version; a co-author has retracted work elsewhere.",
+    "line": "Di Stefano 2014/2023"
+  },
+  {
+    "state": "contested",
+    "claim": "Metacognitive therapy is superior to CBT",
+    "note": "13/25 trials developer-co-authored; largest head-to-head null on the clinician-rated outcome (N = 174); psychosis MCT g = 0.03 after bias correction.",
+    "line": "Callesen 2020; van Oosterhout 2016"
+  },
+  {
+    "state": "contested",
+    "claim": "Interoceptive accuracy predicts trader survival",
+    "note": "N = 18; heartbeat-counting task correlates r = .16 with actual heartbeats in N = 572 and tracks heart rate.",
+    "line": "Kandasamy 2016 vs Zamariola 2018"
+  },
+  {
+    "state": "failed",
+    "claim": "Willpower is a depletable resource (ego depletion)",
+    "note": "Registered replication d = 0.04 [−0.07, 0.15] (k = 23, N = 2,141). Effort-as-cost models do not need it.",
+    "line": "Hagger 2016, in Kurzban entry"
+  },
+  {
+    "state": "contested",
+    "claim": "Verbalization kills insight",
+    "note": "Original N = 82–123 with 36% vs 46% solved; two later studies find no overshadowing of insight.",
+    "line": "Schooler 1993 → Fleck & Weisberg 2004"
+  },
+  {
+    "state": "contested",
+    "claim": "Men's overtrading is explained by overconfidence",
+    "note": "The trading gap is robust; an incentivized confidence measure explains none of it.",
+    "line": "Barber & Odean 2001 → Cueva 2019"
+  }
+]

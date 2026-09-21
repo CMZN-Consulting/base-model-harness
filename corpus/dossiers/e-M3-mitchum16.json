@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-mitchum16",
+  "source": "v0",
+  "cite": "Mitchum, Kelley & Fox (2016). When asking the question changes the ultimate answer: Metamemory judgments change memory. JEP:General 145(2), 200–219. https://doi.org/10.1037/a0039923",
+  "year": 2016,
+  "claim_id": "C3",
+  "claim_text": "JOLs are \"partially constructed in response to the measurement question\" and alter study-time allocation between easy and difficult items and what is recalled.",
+  "data": "5 experiments (Ns n/r in abstract); JOLs changed study-time allocation to difficult vs easy items and recall (effect sizes n/r).",
+  "status": "Reallocation/changed-goal account tested by Janes et al. 2018 (supported) and Li et al. 2024 (JML 136:104506, DOI 10.1016/j.jml.2024.104506; abstract not retrievable); Kaya & Mulligan (2026, JEP:LMC, DOI 10.1037/xlm0001612) found self-paced study times unaffected by JOL requirement, contra rehearsal-borrowing.",
+  "relevance": "Measurement of metacognition is itself a control act that redistributes effort.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0039923"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-double18",
+  "source": "v0",
+  "cite": "Double, Birney & Walker (2018). A meta-analysis and systematic review of reactivity to judgements of learning. Memory 26(6), 741–750. https://doi.org/10.1080/09658211.2017.1404111",
+  "year": 2018,
+  "claim_id": "C3",
+  "claim_text": "JOL reactivity depends on stimulus type.",
+  "data": "Overall g = 0.054 [−0.027, 0.135] (n.s.); related pairs g = 0.323 [0.083, 0.563]; word lists g = 0.384 [0.146, 0.622]; unrelated or mixed lists: no reactivity. k n/r in abstract.",
+  "status": "Superseded on unrelated pairs by Undorf et al. 2024 (negative reactivity) and on lists by Zhao et al. 2023 (test-format dependence).",
+  "relevance": "First quantitative synthesis; shows the average effect is near zero because opposite-signed effects cancel.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1080/09658211.2017.1404111"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-dls10",
+  "source": "v0",
+  "cite": "Deaves, Lüders & Schröder (2010). The dynamics of overconfidence. JEBO 75(3):402–412. https://doi.org/10.1016/j.jebo.2010.05.001 (ZEW DP 05-83)",
+  "year": 2010,
+  "claim_id": "C4",
+  "claim_text": "Forecasters are \"egregiously overconfident\"; success and experience increase overconfidence; markets get more overconfident after high returns.",
+  "data": "(zew dp version) ZEW Finanzmarkttest, ~350 practitioners; 90% intervals for DAX 6 months ahead; \"at best about 80% of respondents are right, often less than 50%\"; correct forecasts → interval narrowing; +3 years' experience → +1.2% overconfidence.",
+  "status": "Consistent with Merkle 2017; Boutros 2020.",
+  "relevance": "Field evidence for GO01: metacognitive confidence is shaped by outcome feedback in the wrong direction.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.jebo.2010.05.001"
+}

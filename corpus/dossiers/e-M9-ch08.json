@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-ch08",
+  "source": "v0",
+  "cite": "Coates & Herbert (2008). Endogenous steroids and financial risk taking on a London trading floor. PNAS 105(16). https://doi.org/10.1073/pnas.0704025105",
+  "year": 2008,
+  "claim_id": "C4",
+  "claim_text": "Morning testosterone predicts the day's profitability; cortisol rises with P&L variance and market volatility.",
+  "data": "17 male traders, 8 consecutive business days, saliva at 11:00 and 16:00; statistics n/r in fetched sources.",
+  "status": "Causal follow-ups: Cueva et al. (2015, Sci. Rep.; 142 participants; hydrocortisone N=34, testosterone N=41) — both hormones shift investment to riskier assets; Nadler et al. (2018, Mgmt Sci 64(9):4032–4051) — testosterone administration produces larger, longer bubbles. Original N=17 is tiny.",
+  "relevance": "Non-metacognitive (hormonal) drivers alter first-order risk taking — a benchmark for how much variance metacognition must compete with.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1073/pnas.0704025105"
+}

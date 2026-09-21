@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-blloz20",
+  "source": "v0",
+  "cite": "Barber, Lee, Liu, Odean & Zhang (2020). Learning, fast or slow? Rev. Asset Pricing Stud. 10(1):61–93. https://doi.org/10.1093/rapstu/raz006 added",
+  "year": 2020,
+  "claim_id": "C4",
+  "claim_text": "Rational \"trading to learn\" fails; overconfidence with biased learning fits.",
+  "data": "Taiwan day traders; unprofitable traders more likely to quit; aggregate performance negative; 74% of day-trading volume from traders with loss histories; 97% likely to lose money in future day trading.",
+  "status": "Consistent with GO01.",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1093/rapstu/raz006"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-baird14",
+  "source": "v0",
+  "cite": "Baird, Mrazek, Phillips & Schooler (2014). Domain-specific enhancement of metacognitive ability following meditation training. JEP:General 143(5):1972–1979. https://doi.org/10.1037/a0036882",
+  "year": 2014,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "N = 50 (42 analysed); 2 weeks (4 × 45 min/week + daily practice) vs nutrition class. Memory metacognition (Mratio) improved (Condition × Session F(1,40) = 4.98, p < .05); perception no (F = 0.10); d' unchanged.",
+  "status": "Small; no replication info found.",
+  "relevance": "Introspective training effects, if any, are domain-specific and leave first-order performance untouched.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0036882"
+}

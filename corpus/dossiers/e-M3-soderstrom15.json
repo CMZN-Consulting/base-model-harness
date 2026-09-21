@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-soderstrom15",
+  "source": "v0",
+  "cite": "Soderstrom, Clark, Halamish & Bjork (2015). Judgments of learning as memory modifiers. JEP:LMC 41(2), 553–558. https://doi.org/10.1037/a0038388",
+  "year": 2015,
+  "claim_id": "C3",
+  "claim_text": "Making JOLs strengthens the cues used to make them (cue-strengthening), improving cued recall of related pairs.",
+  "data": "Exp 1a N = 40; related pairs recalled .73 (JOL) vs .61 (no JOL), t(38) = 2.26, d = .74; no effect for unrelated pairs; relatedness × JOL interaction p = .02/.01 (Exp 1b N = 60 MTurk). Exp 2 (N = 40): JOLs improved read items (d = .79), attenuating the generation effect.",
+  "status": "Replicated many times (Double 2018 meta; Undorf 2024, 17 experiments); mechanism debated (cue-strengthening vs changed-goal vs engagement).",
+  "relevance": "Origin of modern reactivity literature; metacognitive monitoring improves first-order memory when the monitored cue is diagnostic.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0038388"
+}

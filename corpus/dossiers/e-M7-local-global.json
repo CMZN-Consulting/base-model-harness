@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-local-global",
+  "source": "v0",
+  "cite": "Seow, Rouault, Gillan & Fleming (2021). How local and global metacognition shape mental health. Biol Psychiatry 90(7):436–446. https://doi.org/10.1016/j.biopsych.2021.05.013",
+  "year": 2021,
+  "claim_id": "C4",
+  "claim_text": "Hierarchy from trial confidence to global self-beliefs; maladaptive evaluation at higher levels drives symptoms.",
+  "data": "Review; n/r. Empirical follow-ups: Seow & Gillan 2020 (Sci Rep, N=437: compulsivity ↔ inflated confidence, weakened action–confidence coupling); Hoven 2023: CIT shows decoupling of self-beliefs from task confidence.",
+  "status": "Framework; supported by the replications above.",
+  "relevance": "Specifies which level of metacognition plausibly feeds back on cognition/behaviour.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.biopsych.2021.05.013"
+}

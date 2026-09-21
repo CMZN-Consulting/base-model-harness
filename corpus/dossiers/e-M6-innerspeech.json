@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-innerspeech",
+  "source": "v0",
+  "cite": "Alderson-Day & Fernyhough (2015). Psychol Bull 141:931–65. https://doi.org/10.1037/bul0000021 — Vygotsky (1934/1986). Thought and Language. MIT Press (Kozulin ed.)",
+  "year": 2015,
+  "claim_id": "C1",
+  "claim_text": "Inner speech derives from internalised social speech and serves self-regulation, monitoring and executive function; multicomponent model.",
+  "data": "Review.",
+  "status": "Function claims mostly correlational.",
+  "relevance": "Candidate vehicle for explicit metacognition; Heavey & Hurlburt's ≈¼ frequency bounds how often it is present.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/bul0000021"
+}

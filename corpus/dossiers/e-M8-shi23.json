@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-shi23",
+  "source": "v0",
+  "cite": "Shinn et al. (2023). Reflexion. NeurIPS 2023. arXiv:2303.11366 ; Madaan et al. (2023). Self-Refine. NeurIPS 2023. arXiv:2303.17651",
+  "year": 2023,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "Reflexion HumanEval pass@1 80.1 → 91.0 (self-generated unit tests); AlfWorld 130/134 (env signal); HotPotQA 61 → 75 with exact-match to ground truth. Self-Refine: large gains on open-ended tasks (e.g., dialogue GPT-4 25.4 → 74.6) but GSM8K 64.1→64.1, 74.8→75.0, 92.9→93.1.",
+  "status": "Huang 2024/Kamoi 2024: reasoning gains depend on oracle stop signals; Self-Refine authors concede math failure from inability to detect errors.",
+  "relevance": "The loop helps exactly when feedback comes from outside the model (tests, environment, labels); intrinsic reflection ≈ 0 on math.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

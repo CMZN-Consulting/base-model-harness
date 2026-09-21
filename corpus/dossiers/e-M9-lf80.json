@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-lf80",
+  "source": "v0",
+  "cite": "Lichtenstein & Fischhoff (1980). Training for calibration. OBHP 26(2):149–171. https://doi.org/10.1016/0030-5073(80)90052-5",
+  "year": 1980,
+  "claim_id": "C4",
+  "claim_text": "Intensive feedback on general-knowledge confidence improves calibration.",
+  "data": "Sessions/effect sizes n/r (abstract not retrievable this session).",
+  "status": "381 citations; transfer to other tasks is the contested part.",
+  "relevance": "Calibration is a trainable metacognitive skill, with limited generalization.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/0030-5073(80"
+}

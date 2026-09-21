@@ -1,0 +1,44 @@
+id="graveyard" class="sec">
+ Claims that did not survive contact with the data
+
+ Popular claims about metacognition, in the state the primary literature now leaves them. “Failed” means a high-powered replication or meta-analysis found nothing; “contested” means the sign or size is unsettled; “misquoted” means the number in circulation is not what the source measured.
+
+ failedDisfluent fonts make people think harderPooled 17 attempts: no effect; Many Labs 2 d = −0.03. Disfluency changes judgments and time, not accuracy. — Alter 2007 → Meyer 2015, ML2
+
+failedUnconscious thought beats deliberation on complex choicesg = 0.15 with small-study bias; N = 399 replication favours the null (BF = 7.8). — Dijksterhuis 2006 → Nieuwenstein 2015
+
+failedThe incompetent are metacognitively unaware (Dunning–Kruger)Pattern reproduced from random numbers; Registered Report finds efficiency unrelated to performance. A small residual deficit in judging item correctness survives in ~4,000-per-study data. — Kruger & Dunning 1999 → Nuhfer, Gignac, McIntosh
+
+failedMetacognitive sensitivity can be trained and transfers across domainsPreregistered replication with confounds removed: BF = 0.17 for no training effect; the original gain may sit in scale use. — Carpenter 2019 → Rouy 2022
+
+contestedPFC theta-burst TMS impairs metacognitive awarenessN = 90 + 27 non-replication; later stimulation studies find improvement. Sign unsettled. — Rounis 2010 → Bor 2017 → Ruby 2018
+
+failedGrowth mindset raises achievementd̄ = 0.05; 0.02 in the best six studies; larger effects from financially interested authors. — Sisk 2018; Macnamara & Burgoyne 2023
+
+misquotedThe premortem improves reasons by 30%The primary study measured the number and specificity of reasons under certainty, not accuracy; temporal perspective had minimal effect. — Mitchell 1989 vs Klein 2007
+
+misquotedMetacognitive strategies: d = 0.69 (Hattie)Second-order average of heterogeneous meta-analyses; CLE values conceded miscalculated; effect halves on intervention-independent tests. — Hattie 2009 and critiques
+
+contestedSurgical checklists cut mortality by half1.5% → 0.8% in 8 pilot hospitals; 0.71% → 0.65% (n.s.) across 101 Ontario hospitals after mandatory rollout. — Haynes 2009 → Urbach 2014
+
+contestedForecasting training and teaming improve judgment (GJP)IRT reanalysis: teaming d = 0.766 → −0.285 once item choice/timing are controlled; training 0.038. Item selection, not latent judgment. — Mellers 2014 → Hauenstein 2025
+
+unverifiedReflection beats practice by 22.8% (call-centre study)Never peer-reviewed working paper; the 22.8% figure not visible in the current version; a co-author has retracted work elsewhere. — Di Stefano 2014/2023
+
+contestedMetacognitive therapy is superior to CBT13/25 trials developer-co-authored; largest head-to-head null on the clinician-rated outcome (N = 174); psychosis MCT g = 0.03 after bias correction. — Callesen 2020; van Oosterhout 2016
+
+contestedInteroceptive accuracy predicts trader survivalN = 18; heartbeat-counting task correlates r = .16 with actual heartbeats in N = 572 and tracks heart rate. — Kandasamy 2016 vs Zamariola 2018
+
+failedWillpower is a depletable resource (ego depletion)Registered replication d = 0.04 [−0.07, 0.15] (k = 23, N = 2,141). Effort-as-cost models do not need it. — Hagger 2016, in Kurzban entry
+
+contestedVerbalization kills insightOriginal N = 82–123 with 36% vs 46% solved; two later studies find no overshadowing of insight. — Schooler 1993 → Fleck & Weisberg 2004
+
+contestedMen's overtrading is explained by overconfidenceThe trading gap is robust; an incentivized confidence measure explains none of it. — Barber & Odean 2001 → Cueva 2019
+
+ All tiers
+ Tier 1–2
+ Tier 1 only
+
+ re-checked only
+
+ <section

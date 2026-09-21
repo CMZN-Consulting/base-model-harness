@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-cao26",
+  "source": "v0",
+  "cite": "Cao, Wang, Qin, Zhang & Xie (2026). LLMs know when they know, but do not act on it: A metacognitive harness for test-time scaling. arXiv:2605.14186 added",
+  "year": 2026,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "Nelson–Narens FOK/JOL signals as control interface (retry/aggregate); Claude Sonnet 4.6 pooled accuracy 48.3 → 56.9 across HLE-Verified, LiveCodeBench v6, R-Bench-V, no fine-tuning.",
+  "status": "4-month-old preprint; no replication.",
+  "relevance": "Strongest recent claim that separating monitoring from reasoning and wiring it to control yields first-order gains.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

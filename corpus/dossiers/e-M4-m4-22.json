@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-22",
+  "source": "v0",
+  "cite": "Pennycook & Rand (2019). Lazy, not biased. Cognition 188:39–50. https://doi.org/10.1016/j.cognition.2018.06.011",
+  "year": 2019,
+  "claim_id": "C4",
+  "claim_text": "Fake-news susceptibility tracks low reflection, not motivated reasoning.",
+  "data": "N=3,446; CRT positively predicts discernment for concordant and discordant headlines; correlations n/r in abstract.",
+  "status": "Challenged by A6 (habit) and signal-detection reanalyses.",
+  "relevance": "Reflection disposition predicts truth discernment independent of ideology.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.cognition.2018.06.011"
+}

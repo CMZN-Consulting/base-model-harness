@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-mw77",
+  "source": "v0",
+  "cite": "Murphy & Winkler (1977). Reliability of subjective probability forecasts of precipitation and temperature. JRSS-C 26(1):41–47. https://doi.org/10.2307/2346866",
+  "year": 1977,
+  "claim_id": "C4",
+  "claim_text": "US weather forecasters \"can formulate such forecasts in a reliable manner\".",
+  "data": "Numbers n/r (paywalled).",
+  "status": "Robust — the standard existence proof that calibration is achievable given fast, unambiguous feedback (kind environment).",
+  "relevance": "Metacognitive accuracy is trainable when the feedback loop is tight; trading rarely offers that loop.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.2307/2346866"
+}

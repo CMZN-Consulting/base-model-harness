@@ -1,0 +1,2 @@
+# C1 constitutive — PubMed
+("higher-order thought"[Title/Abstract] OR "higher-order theory"[Title/Abstract] OR "metacognitive efficiency"[Title/Abstract] OR "meta-d"[Title/Abstract] OR "M-ratio"[Title/Abstract] OR Cogitate[Title/Abstract]) AND (consciousness[Title/Abstract] OR awareness[Title/Abstract] OR perception[Title/Abstract])

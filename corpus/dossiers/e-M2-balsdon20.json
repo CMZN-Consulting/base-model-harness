@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-balsdon20",
+  "source": "v0",
+  "cite": "Balsdon, T., Wyart, V. & Mamassian, P. (2020). Confidence controls perceptual evidence accumulation. Nat Commun 11, 1753. https://doi.org/10.1038/s41467-020-15561-w added",
+  "year": 2020,
+  "claim_id": "C2",
+  "claim_text": "Ability to set accumulation bounds predicts confidence accuracy; covert bounds persist without explicit SAT.",
+  "data": "N n/r; behaviour + pupil.",
+  "status": "No replication info found.",
+  "relevance": "Confidence as online stopping controller of perception.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s41467-020-15561-w"
+}

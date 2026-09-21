@@ -1,0 +1,2 @@
+# C4 doxastic — PubMed
+("cognitive reflection"[Title/Abstract] OR "bias blind spot"[Title/Abstract] OR "Dunning-Kruger"[Title/Abstract] OR "metacognitive therapy"[Title/Abstract] OR "mindfulness-based cognitive therapy"[Title/Abstract] OR evidentiality[Title/Abstract] OR "cultural frame switching"[Title/Abstract]) AND (accuracy[Title/Abstract] OR relapse[Title/Abstract] OR performance[Title/Abstract] OR memory[Title/Abstract] OR discrimination[Title/Abstract])

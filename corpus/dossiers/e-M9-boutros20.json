@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-boutros20",
+  "source": "v0",
+  "cite": "Boutros, Ben-David, Graham, Harvey & Payne (2020). The persistence of miscalibration. NBER w28010. https://www.nber.org/papers/w28010 added",
+  "year": 2020,
+  "claim_id": "C4",
+  "claim_text": "CFOs widen intervals after misses, directionally Bayesian but \"modest\"; miscalibration persists because initial overconfidence dampens learning.",
+  "data": "14,800 CFO S&P 500 forecasts over 12 years; point forecasts unbiased.",
+  "status": "",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://www.nber.org/papers/w28010"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-rumination-model",
+  "source": "v0",
+  "cite": "Papageorgiou & Wells (2003). An empirical test of a clinical metacognitive model of rumination and depression. Cogn Ther Res 27(3):261–273. https://doi.org/10.1023/A:1023962332399",
+  "year": 2003,
+  "claim_id": "C4",
+  "claim_text": "Positive beliefs about rumination → rumination → negative beliefs → depression (SEM paths).",
+  "data": "Two cross-sectional SEM studies (depressed and non-depressed samples); \"good model fit\" in depressed sample; N and coefficients n/r.",
+  "status": "Cross-sectional; developer-authored; prospective follow-up by same authors (2009).",
+  "relevance": "Beliefs about thinking statistically precede the thinking style, but causally weak design.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1023/A:1023962332399"
+}

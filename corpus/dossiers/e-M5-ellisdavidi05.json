@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-ellisdavidi05",
+  "source": "v0",
+  "cite": "Ellis, S. & Davidi, I. (2005). After-event reviews: Drawing lessons from successful and failed experience. J Applied Psychology 90(5):857–871. https://doi.org/10.1037/0021-9010.90.5.857",
+  "year": 2005,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "Quasi-field experiment, soldiers on successive navigation exercises; reviewing failures + successes improved performance significantly vs failures only; mental models of failures initially richer, gap closed. Effect sizes n/r.",
+  "status": "No replication info found.",
+  "relevance": "What is reflected on (successes too) matters.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0021-9010.90.5.857"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-wilsondunn04",
+  "source": "v0",
+  "cite": "Wilson & Dunn (2004). Self-knowledge: Its limits, value, and potential for improvement. Annual Review of Psychology 55, 493–518. https://doi.org/10.1146/annurev.psych.55.090902.141954",
+  "year": 2004,
+  "claim_id": "C3",
+  "claim_text": "Much of the mind is inaccessible; introspection is no pipeline, though some forms build useful narratives.",
+  "data": "Review; no effect sizes.",
+  "status": "n/a.",
+  "relevance": "Frames why verbal introspection can distort rather than read out first-order processes.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1146/annurev.psych.55.090902.141954"
+}

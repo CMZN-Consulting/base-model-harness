@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-koriat07",
+  "source": "v0",
+  "cite": "Koriat, A. (2007). Metacognition and consciousness. In Zelazo, Moscovitch & Thompson (Eds.), The Cambridge Handbook of Consciousness (pp. 289–325). CUP. https://doi.org/10.1017/CBO9780511816789.012",
+  "year": 2007,
+  "claim_id": "C2",
+  "claim_text": "Information-based vs experience-based judgments; feelings are outputs of unconscious heuristics; poses the cause-and-effect question (feelings→behavior vs fluency/behavior→feelings; bidirectional).",
+  "data": "(cited) JOL–recall γ .54 (cycle 1) → .82 (cycle 3); between-subject confidence–accuracy correlations very low despite within-subject γ ≥ .5; labor-in-vain (Nelson & Leonesio 1988: more study time, little/no recall gain); ~90% of spontaneously retrieved partial information correct.",
+  "status": "foundational review.",
+  "relevance": "Explicit statement that monitoring→control exists but is bounded and can fail to improve first-order outcomes.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/CBO9780511816789.012"
+}

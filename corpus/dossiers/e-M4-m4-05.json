@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-05",
+  "source": "v0",
+  "cite": "Baron (2008). Thinking and Deciding, 4th ed. CUP. https://doi.org/10.1017/CBO9780511840265 · Baron (2019). Actively open-minded thinking in politics. Cognition 188:8–18. https://doi.org/10.1016/j.cognition.2018.10.004",
+  "year": 2008,
+  "claim_id": "C4",
+  "claim_text": "AOT is a prescriptive standard (search, fairness to alternatives, calibrated confidence) and a social norm.",
+  "data": "(2019) AOT r=−0.27 with conservatism in a representative US sample (−0.41 disattenuated), CRT n.s.; AOT–religiosity r=−0.49; divine-command belief r=−0.61. Exp 1 N=85: AOT r=.31 with argument grading, .33 with confidence; Exp 2 N=74: slope sensitivity r=.35/.45.",
+  "status": "Scale-contamination critique (A5).",
+  "relevance": "Beliefs about how one should think correlate with evidence-sensitivity, but items partly overlap with the outcomes.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/CBO9780511840265"
+}

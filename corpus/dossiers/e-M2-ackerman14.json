@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-ackerman14",
+  "source": "v0",
+  "cite": "Ackerman, R. (2014). The diminishing criterion model for metacognitive regulation of time investment. JEP:General 143, 1349–1368. https://doi.org/10.1037/a0035098",
+  "year": 2014,
+  "claim_id": "C2",
+  "claim_text": "People stop when confidence meets a criterion that declines with time, producing negative time–confidence slopes.",
+  "data": "5 experiments (N = 32+28, 60, 42, 47, Exp 5 n/r). CRA b = −0.80, R² = 51%; time pressure slope −0.54 vs ample −0.35 (p < .0001); 1-point items b = −0.40 vs 5-point −0.29 (p < .001); \"don't know\" RT 56.9 s vs 29.5 s.",
+  "status": "Supported over RPL in Undorf & Ackerman 2017; cross-cultural extension (MDPI 2023) not vetted.",
+  "relevance": "Confidence is the stopping signal, but the criterion is compromised by cost—effort regulation, not accuracy maximization.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0035098"
+}

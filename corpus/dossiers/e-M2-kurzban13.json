@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-kurzban13",
+  "source": "v0",
+  "cite": "Kurzban, R., Duckworth, A., Kable, J. W. & Myers, J. (2013). An opportunity cost model of subjective effort and task performance. BBS 36, 661–679. https://doi.org/10.1017/S0140525X12003196",
+  "year": 2013,
+  "claim_id": "C2",
+  "claim_text": "Felt effort is the output of opportunity-cost computation and motivates withdrawal of control.",
+  "data": "Theory; n/r.",
+  "status": "Indirect support from ego-depletion RRR (Hagger et al. 2016, k = 23, N = 2,141, d = 0.04 [−0.07, 0.15]).",
+  "relevance": "Felt effort (monitoring) reduces first-order engagement by design.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/S0140525X12003196"
+}

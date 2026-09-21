@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-a3",
+  "source": "v0",
+  "cite": "Mandel, Collins, Walker, Fugelsang & Risko (2022). Hypothesized drivers of the bias blind spot. JDM 17(6):1392–1421. https://doi.org/10.1017/S1930297500009475 added",
+  "year": 2022,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "N=1,057, 18 biases; BBS r=.20 with ICAR (both experiments) but no mediation via actual bias; conversational-norm account best supported (self-ratings more variable, Levene F=44.66/6.52).",
+  "status": "",
+  "relevance": "Ability does not reduce the blind spot; partly a response-scale artifact.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/S1930297500009475"
+}

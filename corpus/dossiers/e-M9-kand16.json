@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-kand16",
+  "source": "v0",
+  "cite": "Kandasamy et al. (2016). Interoceptive ability predicts survival on a London trading floor. Sci. Rep. 6:32986. https://doi.org/10.1038/srep32986 re-checked ✓",
+  "year": 2016,
+  "claim_id": "C4",
+  "claim_text": "Heartbeat-detection accuracy predicts P&L and years survived.",
+  "data": "18 male high-frequency traders vs 48 age-matched controls; traders 78.2 vs controls 66.9 (p=0.011, N=66); heartbeat score → rank P&L coeff 17.84, R²=0.22, p=0.01 (N=17); → years survived coeff 21.64, R²=0.344, p=0.001 (N=18). Authors: field design \"could not establish causation\".",
+  "status": "No replication; measure under attack — Zamariola et al. (2018, Biol. Psychol. 137:12–17; N=572): counted-vs-actual heartbeat r=.16, >95% under-reports, scores bound to heart rate.",
+  "relevance": "Striking but fragile: bodily self-monitoring ↔ survival, confounded by selection and a weak instrument.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/srep32986"
+}

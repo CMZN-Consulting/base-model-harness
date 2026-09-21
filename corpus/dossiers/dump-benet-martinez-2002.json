@@ -1,0 +1,17 @@
+{
+  "id": "dump-benet-martinez-2002",
+  "source": "dump",
+  "cite": "Benet-Martínez et al. (2002). Bicultural identity and icon priming of attributional style.",
+  "year": 2002,
+  "claim_id": "C4",
+  "claim_text": "Benet-Martínez et al. (2002). Bicultural identity and icon priming of attributional style.",
+  "data": "n/r",
+  "status": "dump-seed empirical; inherited; not wave-1",
+  "relevance": "inherited from dump-from-dl-2026-09-20; not wave-1 screened",
+  "check": "not re-checked",
+  "stance": "for",
+  "wave": "seed",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

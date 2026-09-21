@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-mct-psychosis",
+  "source": "v0",
+  "cite": "Moritz & Woodward (2007). Curr Opin Psychiatry 20(6):619–625. https://doi.org/10.1097/YCO.0b013e3282f0b8ed; Eichner & Berna (2016). Schizophr Bull 42(4):952–962. https://doi.org/10.1093/schbul/sbv225; Penney et al. (2022). JAMA Psychiatry 79(5):417–429. https://doi.org/10.1001/jamapsychiatry.2022.0277",
+  "year": 2007,
+  "claim_id": "C4",
+  "claim_text": "Teaching patients about their own cognitive biases (JTC, BADE, overconfidence) reduces delusions.",
+  "data": "Eichner & Berna: 15 studies, 408 vs 399; positive symptoms g=−0.34 [−0.53,−0.15], delusions g=−0.41 [−0.74,−0.07]; low-bias-only g=−0.28 and −0.18 [−0.43, 0.06]. Penney: 43 studies, N=1,816; positive symptoms g=0.50 [0.34–0.67], delusions g=0.69 [0.45–0.93], cognitive biases g=0.16 [0.03–0.29].",
+  "status": "Contested—see van Oosterhout (ADDED). Penney includes developer Moritz.",
+  "relevance": "Small-to-moderate symptom change with only g=0.16 on the targeted biases—mechanism weakly supported.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1097/YCO.0b013e3282f0b8ed"
+}

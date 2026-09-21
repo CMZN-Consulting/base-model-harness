@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-transdiagnostic-confidence",
+  "source": "v0",
+  "cite": "Rouault, Seow, Gillan & Fleming (2018). Biol Psychiatry 84(6):443–451. https://doi.org/10.1016/j.biopsych.2017.12.017 re-checked ✓",
+  "year": 2018,
+  "claim_id": "C4",
+  "claim_text": "Symptom dimensions shift metacognition, not decision performance.",
+  "data": "N=498 and 497 (995). Anxious-depression → confidence β=−0.20 (p<.001), metacognitive efficiency β=0.11 (p_unc=.04); compulsivity/intrusive thought → confidence β=0.23 (p<.001), efficiency β=−0.12 (p_unc=.02). Age, not symptoms, predicted performance.",
+  "status": "Replicated: Fox et al. 2024 (Sci Rep 14:14941; N=3,410; AD β=−0.23, CIT β=0.07; ICC 0.86), Hoven et al. 2023 (N=489), Seow et al. 2025 (PLOS Ment Health; N=327, perception and memory).",
+  "relevance": "Metacognitive bias dissociates from first-order accuracy—awareness distortions need not change thinking itself.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.biopsych.2017.12.017"
+}

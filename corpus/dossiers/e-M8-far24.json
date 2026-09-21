@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-far24",
+  "source": "v0",
+  "cite": "Farquhar, Kossen, Kuhn & Gal (2024). Detecting hallucinations in LLMs using semantic entropy. Nature 630:625–630. https://doi.org/10.1038/s41586-024-07421-0 added re-checked ✓",
+  "year": 2024,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "AUROC 0.790 (semantic entropy) vs 0.691 naive entropy, 0.698 P(True), 0.687 embedding regression, over 30 task-model pairs.",
+  "status": "Nature; open code.",
+  "relevance": "Best-validated separate monitor built from sampling diversity rather than self-report.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s41586-024-07421-0"
+}

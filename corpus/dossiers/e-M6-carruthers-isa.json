@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-carruthers-isa",
+  "source": "v0",
+  "cite": "Carruthers (2009). BBS 32:121–38. https://doi.org/10.1017/S0140525X09000545 — Carruthers (2011). The Opacity of Mind. OUP. https://doi.org/10.1093/acprof:oso/9780199596195.001.0001 — Nichols & Stich (2003). Mindreading. OUP. https://doi.org/10.1093/0198236107.001.0001",
+  "year": 2009,
+  "claim_id": "C1",
+  "claim_text": "Knowledge of our own attitudes is self-interpretation by the mindreading system (no introspection for attitudes; introspection for sensory/imagistic events); Nichols & Stich instead posit a dedicated self-monitoring mechanism.",
+  "data": "Argument from confabulation evidence.",
+  "status": "Live debate (BBS commentary 138–82).",
+  "relevance": "If ISA is right, \"beliefs about one's thinking\" are downstream reconstructions and cannot straightforwardly control the thoughts they describe.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/S0140525X09000545"
+}

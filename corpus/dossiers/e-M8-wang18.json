@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-wang18",
+  "source": "v0",
+  "cite": "Wang, Kurth-Nelson, Kumaran, Tirumala, Soyer, Leibo, Hassabis & Botvinick (2018). Prefrontal cortex as a meta-reinforcement learning system. Nature Neuroscience 21(6):860–868. https://doi.org/10.1038/s41593-018-0147-8",
+  "year": 2018,
+  "claim_id": "C5",
+  "claim_text": "Slow dopamine-driven learning trains a PFC recurrent network into a second, fast RL algorithm; simulates Harlow learning-to-learn, two-step task, volatility-adaptive learning rates, inferred-value RPEs.",
+  "data": "n/r (qualitative fits in abstract).",
+  "status": "Influential; no failed replication found.",
+  "relevance": "Meta-level as learned second-order algorithm rather than explicit monitor — the biological analogue of RL-trained reasoning models.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s41593-018-0147-8"
+}

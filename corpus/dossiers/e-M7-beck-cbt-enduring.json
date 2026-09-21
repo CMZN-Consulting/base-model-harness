@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-beck-cbt-enduring",
+  "source": "v0",
+  "cite": "Beck (1976). Cognitive Therapy and the Emotional Disorders. International Universities Press (356 pp.); Hollon, Stewart & Strunk (2006). Annu Rev Psychol 57:285–315. https://doi.org/10.1146/annurev.psych.57.102904.190044",
+  "year": 1976,
+  "claim_id": "C4",
+  "claim_text": "Treating thoughts as hypotheses; CBT produces enduring effects post-termination unlike medication.",
+  "data": "Review; n/r.",
+  "status": "Whether enduring effects reflect compensatory metacognitive skills vs. changed core beliefs \"remains unclear\" (authors).",
+  "relevance": "The metacognitive move in CBT may be the durable ingredient (cf. Teasdale 2002).",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1146/annurev.psych.57.102904.190044"
+}

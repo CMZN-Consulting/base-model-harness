@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-abrami15",
+  "source": "v0",
+  "cite": "Abrami, Bernard, Borokhovski, Waddington, Wade & Persson (2015). Strategies for teaching students to think critically: A meta-analysis. Review of Educational Research 85(2):275–314. https://doi.org/10.3102/0034654314551063 added",
+  "year": 2015,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "341 ES from (quasi-)experiments using standardized CT measures; g+ = 0.30 (p < .001), heterogeneous; dialogue, authentic problems and mentoring help. 2008 stage-1: 117 studies, 20,698 participants, g+ = 0.341.",
+  "status": "",
+  "relevance": "Teaching \"thinking\" explicitly yields ~0.3 SD on standardized measures—real but modest, and only when made explicit.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3102/0034654314551063"
+}

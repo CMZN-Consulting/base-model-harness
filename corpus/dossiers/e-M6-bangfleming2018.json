@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-bangfleming2018",
+  "source": "v0",
+  "cite": "Bang & Fleming (2018). Distinct encoding of decision confidence in human medial prefrontal cortex. PNAS 115:6082–87. https://doi.org/10.1073/pnas.1800795115",
+  "year": 2018,
+  "claim_id": "C1",
+  "claim_text": "pgACC tracks expected performance (aggregate confidence) while PPC/ventral striatum track sensory reliability and pre-SMA boundary distance.",
+  "data": "fMRI; pgACC covaried with within- and between-subject explicit confidence; N n/r.",
+  "status": "Single study; no replication info found.",
+  "relevance": "Supports the computational separation of choice-dependent confidence from choice-independent certainty (Pouget 2016).",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1073/pnas.1800795115"
+}

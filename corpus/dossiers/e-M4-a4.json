@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-a4",
+  "source": "v0",
+  "cite": "McIntosh, Moore, Liu & Della Sala (2022). Skill and self-knowledge: empirical refutation of the dual-burden account. R Soc Open Science 9:191727. https://doi.org/10.1098/rsos.191727 added",
+  "year": 2022,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "Registered Report; matrix reasoning; metacognitive efficiency unrelated to performance; metacognitive bias positively related (poor performers less confident); DKE pattern \"driven overwhelmingly by performance scores.\"",
+  "status": "",
+  "relevance": "Directly tests the metacognitive mechanism and finds none.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1098/rsos.191727"
+}

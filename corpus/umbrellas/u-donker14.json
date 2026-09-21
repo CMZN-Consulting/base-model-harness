@@ -1,0 +1,11 @@
+{
+  "id": "u-donker14",
+  "index_id": "e-M5-donker14",
+  "claim": "C4",
+  "cluster": "learning-strategy instruction",
+  "k": 58,
+  "n": null,
+  "note": "Not re-checkable in v0. Own-test vs independent-test split is the usable number.",
+  "wave": "v0",
+  "locked": false
+}

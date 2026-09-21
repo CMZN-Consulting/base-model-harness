@@ -1,0 +1,11 @@
+{
+  "id": "u-mbct-kuyken",
+  "index_id": "e-M7-mbct",
+  "claim": "C4",
+  "cluster": "MBCT relapse IPD",
+  "k": 9,
+  "n": 1258,
+  "note": "Best causal clinical number in v0. Primaries stay under this umbrella unless they contradict.",
+  "wave": "v0",
+  "locked": false
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-06",
+  "source": "v0",
+  "cite": "Haran, Ritov & Mellers (2013). The role of AOT in information acquisition, accuracy, and calibration. JDM 8(3):188–201. https://doi.org/10.1017/S1930297500005921",
+  "year": 2013,
+  "claim_id": "C4",
+  "claim_text": "AOT predicts estimation accuracy via more information search; NFC, grit, maximizing don't.",
+  "data": "S1 N=183: acquisition r=.415 with categorical accuracy, r=.311 with CI hit-rate; full mediation. S2 N=220: with information held constant, AOT no longer predicts. S3 N=200: AOT sole predictor of coherence (B=.217).",
+  "status": "No replication info found.",
+  "relevance": "Disposition acts through behavior (search), not directly on inference.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/S1930297500005921"
+}

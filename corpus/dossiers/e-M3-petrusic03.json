@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-petrusic03",
+  "source": "v0",
+  "cite": "Petrusic & Baranski (2003). Judging confidence influences decision processing in comparative judgments. PB&R 10(1), 177–183. https://doi.org/10.3758/BF03196482",
+  "year": 2003,
+  "claim_id": "C3",
+  "claim_text": "Requiring confidence judgments changes the primary sensory-discrimination decision process.",
+  "data": "Confidence requirement \"substantially\" increased decision RTs; evidence of post-decisional confidence processing (Ns/ms values n/r).",
+  "status": "No replication info found; conceptually extended by Double & Birney 2017, Double et al. 2025 [ADDED].",
+  "relevance": "Even perceptual decisions are reactive to confidence elicitation (at minimum in timing).",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/BF03196482"
+}

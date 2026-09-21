@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-15",
+  "source": "v0",
+  "cite": "Lord, Lepper & Preston (1984). Considering the opposite. JPSP 47(6):1231–1243. https://doi.org/10.1037/0022-3514.47.6.1231",
+  "year": 1984,
+  "claim_id": "C4",
+  "claim_text": "\"Consider the opposite\" corrects biased assimilation and hypothesis testing better than \"be unbiased.\"",
+  "data": "2 experiments; numbers n/r.",
+  "status": "Extended to anchoring (Mussweiler, Strack & Pfeiffer 2000); no direct replication info found.",
+  "relevance": "Strategy instruction beats motivation to be fair—metacognitive intent alone is insufficient.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0022-3514.47.6.1231"
+}

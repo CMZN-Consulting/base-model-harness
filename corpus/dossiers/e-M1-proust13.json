@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-proust13",
+  "source": "v0",
+  "cite": "Proust, J. (2013). The Philosophy of Metacognition: Mental Agency and Self-Awareness. OUP. https://doi.org/10.1093/acprof:oso/9780199602162.001.0001",
+  "year": 2013,
+  "claim_id": "C2",
+  "claim_text": "Evaluativism vs attributivism; procedural metacognition (noetic feelings, nonconceptual) is distinct from analytic/metarepresentational; metacognition ≠ mindreading (animal evidence); links to mental agency.",
+  "data": "none (philosophy).",
+  "status": "philosophical; reviews (Michaelian 2015, Analysis 75(2), 349–351).",
+  "relevance": "Separates feeling-level control from belief-level reflection — different causal loci.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1093/acprof:oso/9780199602162.001.0001"
+}

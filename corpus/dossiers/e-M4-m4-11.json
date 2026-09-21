@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-11",
+  "source": "v0",
+  "cite": "Kruger & Dunning (1999). Unskilled and unaware of it. JPSP 77(6):1121–1134. https://doi.org/10.1037/0022-3514.77.6.1121 — and critiques",
+  "year": 1999,
+  "claim_id": "C4",
+  "claim_text": "Bottom-quartile performers overestimate; a metacognitive \"dual burden.\"",
+  "data": "4 studies; bottom quartile at 12th percentile self-estimated 62nd; skill training improved self-assessment.",
+  "status": "Contested. Burson, Larrick & Klayman (2006) JPSP 90(1):60–77, https://doi.org/10.1037/0022-3514.90.1.60: 12 tasks, noise-plus-bias; on hard tasks skilled were less accurate. Nuhfer et al. (2016) Numeracy 9(1):4, https://doi.org/10.5038/1936-4660.9.1.4 (1,154 paired measures; random-number simulations reproduce the KD graph) and (2017) 10(1):4. Gignac & Zajenkowski (2020) Intelligence 80:101449, https://doi.org/10.1016/j.intell.2020.101449: N=929, Glejser heteroscedasticity n.s., relation \"essentially entirely linear\"; Hiller (2023) Intelligence 97 objects to their IQ recoding. Jansen, Rafferty & Griffiths (2021) Nat Hum Behav 5:756–763, https://doi.org/10.1038/s41562-021-01057-0: ~4,000 per study ×2; rational model supports low performers being worse at judging item correctness (grammar, logic). Magnus & Peresetsky (2022) Front Psychol 13:840180 fit a boundary-constraint model \"almost perfectly.\" See A4.",
+  "relevance": "Popular \"incompetent are unaware\" is largely regression artefact; residual metacognitive deficit small and domain-specific.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0022-3514.77.6.1121"
+}

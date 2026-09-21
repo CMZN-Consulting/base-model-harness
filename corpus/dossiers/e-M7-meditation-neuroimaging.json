@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-meditation-neuroimaging",
+  "source": "v0",
+  "cite": "Fox et al. (2016). Neurosci Biobehav Rev 65:208–228. https://doi.org/10.1016/j.neubiorev.2016.03.021",
+  "year": 2016,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "78 studies; ALE on 257 foci/31 experiments/527 participants; activations d=0.59, deactivations d=−0.74; convergence \"the exception rather than the rule.\"",
+  "status": "Authors flag methodological concerns.",
+  "relevance": "Weak—dissociable practices, no mechanism for cognition change.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.neubiorev.2016.03.021"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-murphy73",
+  "source": "v0",
+  "cite": "Murphy, A. H. (1973). A new vector partition of the probability score. Journal of Applied Meteorology, 12(4), 595–600. https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2",
+  "year": 1973,
+  "claim_id": "C2",
+  "claim_text": "Brier score = uncertainty − resolution + reliability.",
+  "data": "illustrative forecast collections.",
+  "status": "foundational; standard in verification.",
+  "relevance": "Separates calibration from discrimination — the trader's native language for confidence quality.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1175/1520-0450(1973"
+}

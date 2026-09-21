@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-mbct",
+  "source": "v0",
+  "cite": "Segal, Williams & Teasdale (2002; 2nd ed. 2013). MBCT for Depression. Guilford (2002 ed. verified via reviews); Kuyken et al. (2016). JAMA Psychiatry 73(6):565–574. https://doi.org/10.1001/jamapsychiatry.2016.0076 re-checked ✓",
+  "year": 2002,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "9 RCTs with IPD, N=1,258; relapse HR 0.69 [0.58–0.82] vs non-MBCT over 60 weeks; HR 0.79 [0.64–0.97] vs active treatments incl. antidepressants; larger effect with higher residual symptoms.",
+  "status": "Developers among authors; mechanism evidence in Segal 2019 (ADDED).",
+  "relevance": "Best causal evidence in this module that trained meta-awareness changes downstream clinical trajectory.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1001/jamapsychiatry.2016.0076"
+}

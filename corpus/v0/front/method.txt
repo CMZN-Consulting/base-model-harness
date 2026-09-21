@@ -1,0 +1,14 @@
+id="method" class="sec">
+ How this was built, and what it is not
+
+ Scope. Nine modules, 350 entries, 148 tier-1. Seeds were chosen to cover every sub-literature in which metacognition is claimed to alter first-order cognition, from 1965 to preprints dated 2026. Each module agent could add up to six (eight for AI) entries it judged missing; those are marked added.
+
+ Verification. Each module was built by an agent instructed to confirm bibliographic details for every entry and to report a number only if it saw it in a fetched source or an abstract-quoting snippet, writing n/r otherwise. 52 of the most consequential numbers were then re-checked by two agents that had not seen the extractions: 45 confirmed, 2 corrected (both now marked in the entries), 3 partial, 2 inaccessible. Entries carry the result as a chip.
+
+ Known gaps. Several agents exhausted their web-search budget mid-task and completed verification through publisher pages, PubMed/Europe PMC, Crossref, OpenAlex and arXiv; paywalled full texts (Donker 2014, Nelson & Leonesio 1988 multipliers, Biais 2005 t-statistics, Ohtani 2018 r values, Undorf 2024 g values) were not seen. Treat every number as “as reported in the abstract or the paper's own table”, and check before citing.
+
+ Not done. No full-text reading, no effect-size recomputation, no risk-of-bias coding beyond what the syntheses note. Module syntheses are the agents' own, lightly edited; the sections above the modules are the editor's.
+
+ Sources of the seeds. Textbooks and reviews (Dunlosky & Metcalfe 2009; Fleming 2024; Ackerman & Thompson 2017; Liu 2026), the consensus-goals paper (Rahnev 2022), and the citation networks around them.
+
+ Built from nine module reports written by verification agents on 6 September 2026 and an independent re-check of 52 numbers. Entry text is the agents' extraction from primary sources; “n/r” marks a number the agent could not retrieve and did not guess.

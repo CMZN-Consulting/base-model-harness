@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-norman17",
+  "source": "v0",
+  "cite": "Norman, Monteiro, Sherbino, Ilgen, Schmidt & Mamede (2017). The causes of errors in clinical reasoning. Academic Medicine 92(1):23–30. https://doi.org/10.1097/ACM.0000000000001421",
+  "year": 2017,
+  "claim_id": "C4",
+  "claim_text": "Errors arise in both Type 1 and Type 2; \"educational strategies directed at the recognition of biases are ineffective in reducing errors; conversely, strategies focused on the reorganization of knowledge... have small but consistent benefits.\"",
+  "data": "Narrative review; no pooled ES.",
+  "status": "Consensus statement from the dominant lab; contested by Croskerry school.",
+  "relevance": "Direct rebuttal of \"awareness of one's biases improves thinking\".",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1097/ACM.0000000000001421"
+}

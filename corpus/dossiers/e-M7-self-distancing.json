@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-self-distancing",
+  "source": "v0",
+  "cite": "Kross & Ayduk (2017). Self-distancing. Adv Exp Soc Psychol vol. 55 (ISBN 9780128121153):81–136. https://doi.org/10.1016/bs.aesp.2016.10.002; Kross (2021). Chatter. Crown.",
+  "year": 2017,
+  "claim_id": "C4",
+  "claim_text": "Reflecting on negative experience from a distanced perspective avoids the rumination trap; \"immersed\" reflection backfires.",
+  "data": "Chapter n/r. Kross et al. 2014 (JPSP 106:304–324; 7 studies, N=585): non-first-person self-talk improved rater-judged performance and reduced distress/post-event processing.",
+  "status": "ERP effect directly replicated (Webster et al. 2022, n=67); fMRI/ERP convergence (Moser 2017). Third-person talk also increased self-interest in dictator games (Gainsburg 2022, N=774)—effects not uniformly benign.",
+  "relevance": "Form of introspection causally changes appraisal and performance.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/bs.aesp.2016.10.002"
+}

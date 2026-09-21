@@ -1,0 +1,2 @@
+# C2 causal-regulatory — OpenAlex filter= (Amendment 3)
+filter=type:article|preprint|review,title_and_abstract.search:"judgment of learning"|"feeling of knowing"|"feeling of rightness"|metacomprehension

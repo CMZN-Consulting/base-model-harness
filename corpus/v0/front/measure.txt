@@ -1,0 +1,63 @@
+id="measure" class="sec">
+ Measurement primer
+
+ You cannot read this literature without three distinctions, and most of its contradictions dissolve once you apply them. Numbers here are the field's own calibration constants.
+
+ Nelson–Narens architecture annotated with the five claims
+
+ META-LEVEL
+ model of the object level · confidence · JOL · FOR
+
+ OBJECT-LEVEL
+ perceiving · remembering · reasoning · deciding
+
+ MONITORING
+
+ CONTROL
+ C1 constitutive — is the meta-level what makes
+ the object level conscious?
+ C2 causal-regulatory — does control change
+ what the object level does next?
+ C3 reactive — does monitoring alter
+ the process it observes?
+ C4 doxastic — do beliefs held
+ at the meta-level change thinking?
+ C5 computational — the same diagram with a verifier, a sampler, or the model itself at the meta-level
+
+ The Nelson & Narens (1990) architecture. The meta-level holds an imperfect model of the object level; monitoring and control are the two information flows. Each claim lives on a different part of the diagram.
+
+ 1. Bias, sensitivity, efficiency are three different quantities
+
+ Bias — mean confidence relative to accuracy (over/under-confidence). Sensitivity — whether confidence discriminates correct from incorrect (γ, Type-2 d′, meta-d′). Efficiency — sensitivity relative to first-order performance (meta-d′/d′, the “M-ratio”). Correlations and γ are contaminated by both bias and performance — Fleming & Lau 2014; γ is biased in realistic conditions — Masson & Rotello 2009.
+
+ meta-d′ is the d′ an ideal observer would need to produce your confidence data. In a 2-interval contrast task the ratio was ≈0.77 (meta-d′ 1.37 vs d′ 1.78, N = 27): roughly a quarter of the first-order evidence is lost on the way to the report — Maniscalco & Lau 2012 ✓.
+
+ The M-ratio is not criterion-free: it falls with confidence level, so “efficiency” needs a process model (lognormal metacognitive noise) — Shekhar & Rahnev 2021; staircases inflate it — Rahnev & Fleming 2019.
+
+ Reliability requires trials: split-half r ≤ 0.6 below 400 trials; 400 is the minimum (Confidence Database, N = 6,912) — Guggenmos 2021 ✓. Individual-difference claims built on 100-trial tasks are noise.
+
+ 2. Calibration decomposes
+
+ Brier score = uncertainty − resolution + reliability — Murphy 1973; Yates adds scatter — Yates 1982. Calibration (reliability) and discrimination (resolution) are separate skills; feedback tends to fix the first, not the second (Haddara & Rahnev 2022 ✓).
+
+ Overconfidence scales with difficulty: items given p = 1.0 are right 72–83% of the time; 20–50% of true values fall outside .01–.99 fractiles vs 2% expected — Lichtenstein, Fischhoff & Phillips 1982 ✓.
+
+ “Overconfidence” is three things — overestimation, overplacement, overprecision — that move in opposite directions across task difficulty — Moore & Healy 2008. Overprecision is the durable one: CFOs' 80% intervals for the S&P 500 contained the realized return 36% of the time (>13,300 forecasts) — Ben-David 2013 ✓.
+
+ 3. Is metacognitive accuracy a trait?
+
+ Test–retest γ over one week ≈ 0 in every task (N = 66/78) — Kelemen 2000 — which Guggenmos 2021 shows is exactly what typical trial counts predict.
+
+ With hierarchical estimation, cross-task M-ratio correlations are .28–.69 (N = 181) — Mazancieux 2020; meta-analytically r = .27 overall, .55 within perception, .09 between memory and perception — Rouault 2018 ✓. Confidence bias is domain-general; efficiency is not — Baer 2026.
+
+ Consequence: a “general metacognitive ability” that could be trained and transferred has weak support; what transfers is bias/scale use, not discrimination (Rouy 2022 ✓).
+
+ 4. The instrument changes the reading
+
+ Eliciting a judgment is itself a control act (module M3): JOLs, confidence ratings and thought probes all alter the process — Double & Birney 2019.
+
+ Questionnaires measure something else: on-line (think-aloud, judgment-based) metacognition correlates r = .53 with achievement, questionnaires r = .23 — Ohtani & Hisasaka 2018 (r values paywalled; moderation confirmed); .54 vs .30 in mathematics, N = 570,575 — Muncer 2021; questionnaire “monitoring” correlates negatively with measured resolution — Double 2025, in Schraw entry.
+
+ Verbal reports of process are theory-driven reconstructions — Nisbett & Wilson 1977; people fail to notice that the outcome they are explaining is not the one they chose (13% concurrent detection) — Johansson 2005. Reports of contents under Ericsson–Simon conditions are usable and non-reactive — Ericsson & Simon 1980/1993.
+
+<section

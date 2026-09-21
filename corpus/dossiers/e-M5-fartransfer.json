@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-fartransfer",
+  "source": "v0",
+  "cite": "Sala, G. & Gobet, F. (2017). Does far transfer exist? Current Directions in Psychological Science 26(6):515–520. https://doi.org/10.1177/0963721417712760 ; Simons et al. (2016). Do \"brain-training\" programs work? PSPI 17(3):103–186. https://doi.org/10.1177/1529100616661983",
+  "year": 2017,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "Sala & Gobet: three meta-analyses (chess, music, WM training): small-to-moderate effects inversely related to design quality (active controls); \"far transfer of learning rarely occurs\". Simons: strong near-transfer, \"little evidence\" of far transfer; no cited study met all best practices.",
+  "status": "Consensus, contested by training proponents.",
+  "relevance": "Any domain-general \"thinking skill\" claim bears a heavy burden of proof.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/0963721417712760"
+}

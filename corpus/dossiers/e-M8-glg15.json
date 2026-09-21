@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-glg15",
+  "source": "v0",
+  "cite": "Griffiths, Lieder & Goodman (2015). Rational use of cognitive resources. Topics in Cognitive Science 7(2):217–229. https://doi.org/10.1111/tops.12142 ; Lieder & Griffiths (2020). Resource-rational analysis. BBS 43:e1. https://doi.org/10.1017/S0140525X1900061X ; Gershman, Horvitz & Tenenbaum (2015). Computational rationality. Science 349(6245):273–278. https://doi.org/10.1126/science.aac6076",
+  "year": 2015,
+  "claim_id": "C5",
+  "claim_text": "Optimal resource allocation \"as the solution to a rational meta-reasoning problem (Russell & Wefald)\"; biases (anchoring) as rational under compute costs; optimal sample count \"surprisingly close to one.\"",
+  "data": "n/r in fetched text (qualitative model fits).",
+  "status": "BBS target article with commentary (\"Holistic resource-rational analysis\" etc.); heavily cited; critiques on identifiability.",
+  "relevance": "Says the meta-level should often stop early — a normative basis for the empirical finding that more deliberation is not monotonically better.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1111/tops.12142"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-bisra18",
+  "source": "v0",
+  "cite": "Bisra, Liu, Nesbit, Salimi & Winne (2018). Inducing self-explanation: A meta-analysis. Educational Psychology Review 30, 703–725. https://doi.org/10.1007/s10648-018-9434-x re-checked ✓",
+  "year": 2018,
+  "claim_id": "C3",
+  "claim_text": "Prompting self-explanation improves learning across tasks.",
+  "data": "69 effect sizes from 64 reports; random-effects g = .55 (CI, N, and moderator values n/r in accessible text; 20 moderators coded incl. task type, inducement type, duration).",
+  "status": "Meta-analysis; publication-bias statistics n/r.",
+  "relevance": "Strongest positive reactivity effect in the module.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/s10648-018-9434-x"
+}

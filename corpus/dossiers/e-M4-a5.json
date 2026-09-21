@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-a5",
+  "source": "v0",
+  "cite": "Stanovich & Toplak (2023). Actively open-minded thinking and its measurement. J Intelligence 11(2):27. https://doi.org/10.3390/jintelligence11020027 added",
+  "year": 2023,
+  "claim_id": "C4",
+  "claim_text": "13-item AOT; strong predictor of H&B performance via decoupling, yet \"does not predict the avoidance of myside thinking.\"",
+  "data": "Review; n/r.",
+  "status": "",
+  "relevance": "Self-reported openness fails exactly where self-directed monitoring is needed.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3390/jintelligence11020027"
+}

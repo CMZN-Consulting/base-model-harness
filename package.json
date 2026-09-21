@@ -17,7 +17,12 @@
     "kaya:annotate": "bun src/runner/kaya-annotate-run.ts",
     "kaya:pages": "bun src/runner/kaya-pages-cli.ts",
     "kaya-listen": "bun src/runner/kaya-listen.ts",
-    "kaya-say": "bun src/runner/kaya-say.ts"
+    "kaya-say": "bun src/runner/kaya-say.ts",
+    "corpus:build": "bun corpus/tools/build.ts",
+    "corpus:hash": "bun corpus/tools/hash-manifest.ts",
+    "corpus:fetch": "bun corpus/tools/fetch.ts",
+    "corpus:probe": "bun corpus/tools/probe.ts",
+    "corpus:harvest": "bun corpus/tools/harvest.ts"
   },
   "devDependencies": {
     "@types/bun": "1.4.2",

@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-distefano",
+  "source": "v0",
+  "cite": "Di Stefano, G., Gino, F., Pisano, G. & Staats, B. (2014/2023 rev.). Making Experience Count: The Role of Reflection in Individual Learning (earlier title \"Learning by Thinking\"). HBS NOM Working Paper 14-093 / SSRN 2414478. https://doi.org/10.2139/ssrn.2414478",
+  "year": 2014,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "10 experiments, N = 4,340; reflection beats additional practice early on the learning curve, with spillover to related tasks. The widely quoted \"22.8% better\" Wipro figure: not seen in fetched source — unverified.",
+  "status": "Never peer-reviewed as of fetch; one co-author (Gino) has retracted work elsewhere—treat cautiously.",
+  "relevance": "Popular \"reflection works\" evidence is a working paper.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.2139/ssrn.2414478"
+}

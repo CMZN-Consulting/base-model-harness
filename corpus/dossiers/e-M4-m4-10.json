@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-10",
+  "source": "v0",
+  "cite": "Pronin (2009). The introspection illusion. Adv Exp Soc Psych 41:1–67. https://doi.org/10.1016/S0065-2601(08)00401-2",
+  "year": 2009,
+  "claim_id": "C4",
+  "claim_text": "Over-weighting introspective evidence for self (vs behavior for others) produces BBS, illusion of asymmetric insight, denial of conformity/influence.",
+  "data": "Review; n/r.",
+  "status": "Component phenomena replicated (M4-07 status).",
+  "relevance": "Mechanism by which introspection mis-informs monitoring.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/S0065-2601(08"
+}

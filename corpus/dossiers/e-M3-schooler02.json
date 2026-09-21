@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-schooler02",
+  "source": "v0",
+  "cite": "Schooler (2002). Re-representing consciousness: Dissociations between experience and meta-consciousness. TICS 6(8), 339–344. https://doi.org/10.1016/S1364-6613(02)01949-6",
+  "year": 2002,
+  "claim_id": "C3",
+  "claim_text": "Temporal dissociations (catching mind-wandering) and translation dissociations (re-representation distorts non-verbal/ambiguous experience).",
+  "data": "Theory; no effect sizes.",
+  "status": "n/a.",
+  "relevance": "Unifies verbal overshadowing, reasons-analysis and mind-wandering findings under \"meta-consciousness alters what it represents\".",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/S1364-6613(02"
+}

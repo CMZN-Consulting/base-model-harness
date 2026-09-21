@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-fleming2024",
+  "source": "v0",
+  "cite": "Fleming (2024). Metacognition and confidence: a review and synthesis. Annu Rev Psychol 75:241–68. https://doi.org/10.1146/annurev-psych-022423-032425 added",
+  "year": 2024,
+  "claim_id": "C1",
+  "claim_text": "Propositional confidence in one's own decisions is inferential, drawing on world- and self-models, explaining divergence from performance and locating where interventions act.",
+  "data": "Review.",
+  "status": "Current field map.",
+  "relevance": "Best single entry point; frames metacognitive interventions as acting on self-models rather than first-order processes directly.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1146/annurev-psych-022423-032425"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-heyes2020",
+  "source": "v0",
+  "cite": "Heyes, Bang, Shea, Frith & Fleming (2020). Knowing ourselves together: the cultural origins of metacognition. TICS 24:349–62. https://doi.org/10.1016/j.tics.2020.02.007 — Heyes (2018). Cognitive Gadgets. Harvard UP. https://doi.org/10.4159/9780674985155",
+  "year": 2020,
+  "claim_id": "C1",
+  "claim_text": "Discrimination, interpretation and broadcasting of metacognitive representations depend on cultural learning.",
+  "data": "Review; testable programme.",
+  "status": "First direct test: van der Plas 2022 (ADDED).",
+  "relevance": "If explicit metacognition is culturally installed, its effects on first-order thought are trainable — and variable across populations.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.tics.2020.02.007"
+}

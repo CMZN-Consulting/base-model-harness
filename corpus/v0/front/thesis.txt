@@ -1,0 +1,134 @@
+id="thesis" class="sec">
+ One sentence, five claims
+
+ “Metacognition changes the nature of thinking itself” is used for at least five different claims. They rest on different evidence and get different verdicts. Most confusion in this literature — and most over-claiming in popular treatments — comes from citing evidence for one of them as if it settled another: a lesion study (a dissociation result) cited for a therapy claim, a therapy trial cited for a claim about consciousness.
+
+ Grades used below: A multi-lab replication or meta-analysis with independent tests · B replicated within labs, large single studies, or a causal manipulation exists · C small or single studies, correlational only, or actively contested · D failed replication or shown to be a statistical artefact.
+
+ C1Constitutive
+Unresolved
+ Meta-representation is what makes a thought conscious — available for report and control. Without a higher-order state there is no “thinking” in the relevant sense; the meta-level is not an add-on but part of what thought is.
+
+ For
+ Performance-matched awareness dissociations (metacontrast, TMS, lesions) are the higher-order theorists' core evidence — Lau & Rosenthal 2011.
+
+ A higher-order state-space model reproduces “ignition” without a workspace — Fleming 2020; the global workspace needs reliability tags to be usable — Shea & Frith 2019.
+
+ Reality itself is decided by a higher-order inference: 41% judged a congruent near-threshold grating “real” vs 25% incongruent, N = 272 — Dijkstra & Fleming 2023 ✓.
+
+ Against
+ Anterior-PFC lesions cut perceptual meta-d′/d′ to 0.46 (vs 0.88 in controls) while perception and memory metacognition stay intact — the monitor is damaged, experience is not — Fleming 2014 ✓; macaque 9/46d inactivation impairs metamemory “without impairing recognition” — Miyamoto 2017.
+
+ Propranolol raises metacognitive sensitivity (d = 1.26) with d′ unchanged — a neuromodulator moves the monitor, not the monitored — Hauser 2017 ✓.
+
+ The largest adversarial test of consciousness theories (n = 256) found “limited representation of certain conscious dimensions in the prefrontal cortex” — Cogitate 2025; HOT's own proponents now deny that consciousness equals metacognition or confidence — Brown, Lau & LeDoux 2019.
+
+ Ryle's regress caps the claim a priori: not every intelligent act can require a prior act of thinking about it — Ryle 1949.
+
+ Open: whether confidence is post-perceptual (Block 2019). The field's standard method — confidence as an index of awareness (Michel 2023) — presupposes the answer. Grade: dissociation of monitor from first-order process B; the constitutive inference itself not established.
+
+ C2Causal-regulatory
+Established mechanism · conditional payoff
+ Monitoring outputs — confidence, judgments of learning, feeling-of-rightness, felt effort — drive control decisions (study time, stopping, rethinking, information seeking, changes of mind) and so determine what thinking happens next.
+
+ For
+ Study choice follows judgments of learning even when the judgments are illusory: γ(JOL, choice) = .78–.97 — Metcalfe & Finn 2008 ✓; honouring learners' choices improves recall — Kornell & Metcalfe 2006.
+
+ With accuracy held constant, lower confidence increases information seeking (N = 20 + preregistered 50) — Desender 2018; dogmatism weakens that coupling and lowers accuracy (N = 734) — Schulz 2020.
+
+ Confidence gates evidence: a confidence boost at constant accuracy reduces changes of mind, r = −0.69, and abolishes neural processing of disconfirming evidence — Rollwage 2020 ✓.
+
+ Low confidence on trial n raises the decision bound on n+1 — Desender 2019; error positivity scales with confidence — Boldt & Yeung 2015.
+
+ Against
+ Control often does not pay: labour-in-vain — 3–7× the study time for +6–8 points — Nelson & Leonesio 1988 (multipliers not re-checkable; abstract confirms the effect).
+
+ Self-regulated learners drop 60% of items and retain .46 vs .78 under experimenter control — Karpicke 2009 ✓.
+
+ The arrow often runs backwards: monitoring is a readout of effort (effort–JOL r = −.355, k = 46, N = 5,819) — Baars 2020 ✓; Koriat 2006.
+
+ Correct answers are mostly intuitive, not corrective: capacity predicts correct intuitions (r = .44) more than corrections (r = .22) — Raoelison 2020; Bago & De Neys 2019.
+
+ The signal feeding control is weak: metacomprehension accuracy MC = 0.178 (k = 502, N = 15,889) — Yang 2023 ✓.
+
+ Open: the sign of confidence→caution coupling (Desender 2019 vs van den Berg 2016, N = 3); how much post-error slowing is control rather than orienting (Dutilh 2012 vs Notebaert 2009). Grade: mechanism A/B; net benefit to first-order outcomes C, task-dependent.
+
+ C3Reactive
+Established · sign set by moderators
+ The act of metacognizing — judging, rating confidence, verbalizing, explaining, attending to one's own process — changes the first-order process it observes, in either direction.
+
+ For
+ Judgments of learning help related pairs (g = +.33) and hurt unrelated pairs (g = −.37), 17 experiments — Undorf 2024 (direction re-checked; g values paywalled); they raise recognition (g = .72, k = 14) and impair order memory (g = −.61, but k = 2) — Zhao 2023 corrected.
+
+ Verbal overshadowing replicates: −16.3% correct identifications when the lineup follows a delayed description (22 labs) but −4.0% with a delayed lineup (31 labs) — Alogna 2014 ✓.
+
+ Explaining is reactive-positive, narrating is not: think-aloud r = −.03 on accuracy (k = 94) — Fox, Ericsson & Best 2011 ✓; prompted self-explanation g = .55 (69 effects) — Bisra 2018 ✓.
+
+ Describing a skill doubles skilled golfers' re-learning cost (21.2 vs 10.6 putts; no effect in the less skilled) — Flegal & Anderson 2008; external beats internal (body-focused) attention, g = 0.26 performance / 0.58 learning, 73 studies — Chua 2021.
+
+ Distanced self-reflection attenuates emotion, g = 0.52 (k = 230) — Moran & Eyal 2022; affect labeling dampens amygdala response — Lieberman 2007.
+
+ Refuted or fragile
+ Disfluency → analytic thinking: 17 pooled attempts null; Many Labs 2 d = −0.03 — Alter 2007 / Meyer 2015 ✓.
+
+ Unconscious-thought advantage: g = 0.15 with small-study bias; N = 399 replication favours the null (BF = 7.8) — Nieuwenstein 2015 ✓.
+
+ “Thinking too much” (N = 49) has no direct replication — Wilson & Schooler 1991; overshadowing of insight is contradicted by later work — Schooler 1993.
+
+ Confidence-rating reactivity may be priming rather than introspection — Double & Birney 2017/2019.
+
+ Open: mechanism (cue-strengthening vs changed goals vs engagement — Halamish & Undorf 2023, Shi 2023). Grade A for the existence of reactivity; individual sub-claims range A–D. The moderator table below is the usable summary.
+
+ C4Doxastic / dispositional
+Mixed
+ Beliefs about one's own thinking — and stable dispositions toward it (reflectiveness, open-mindedness, intellectual humility, beliefs about worry, beliefs about ability) — change how one thinks.
+
+ For
+ The Cognitive Reflection Test explains 11.2% unique variance in rational thinking beyond ability, executive function and dispositions (N = 346) — Toplak 2011; many classic biases are uncorrelated with SAT — Stanovich & West 2008.
+
+ Trained metacognitive knowledge transfers: game-based debiasing d = 1.1–1.7 at 8–12 weeks — Morewedge 2015 ✓; field case 58.8% vs 72.2% hypothesis-confirming choices — Sellier 2019 ✓; under one hour of forecasting training improves Brier scores 6–11% — Chang 2016 ✓.
+
+ Changing beliefs about thoughts changes clinical trajectories: MBCT relapse HR 0.69 [0.58–0.82], 9 RCTs, N = 1,258 — Kuyken 2016 ✓, mediated by decentering (HR = 0.232 per unit slope) — Segal 2019; metacognitive therapy g = 2.06 vs waitlist — Normann & Morina 2018 ✓.
+
+ Against
+ Beliefs about one's own objectivity mislead, and sophistication makes it worse: the bias blind spot correlates positively with SAT (r = .176), need for cognition (.260) and open-mindedness (.119), and not at all with actual bias — West 2012 ✓; Pronin 2009.
+
+ Growth mindset: d̄ = 0.05 [0.02, 0.09] across 63 studies, 0.02 in the six best — Macnamara & Burgoyne 2023 ✓.
+
+ The Dunning–Kruger “dual burden” reproduces from noise plus regression; a Registered Report finds no metacognitive mechanism — Kruger & Dunning 1999 and critiques, McIntosh 2022.
+
+ Self-reported open-mindedness does not predict avoidance of myside bias — Stanovich & Toplak 2023; accuracy prompts move sharing by b = 0.038 and do nothing for the inattentive — Pennycook & Rand 2022.
+
+ Telling professionals about their biases does not change them: cognitive-forcing strategies 45% vs 45% — Sherbino 2014 ✓; “be reflective” 44.5% vs 45.0% — Norman 2014 ✓; bankers' calibration barely moves after lectures — Kaustia & Perttula 2012.
+
+ Allegiance: 13 of 25 MCT trials are developer-co-authored; the largest head-to-head is null on the clinician-rated outcome — Callesen 2020 ✓. Forecasting training and teaming effects shrink to “negligible” under IRT reanalysis — Hauenstein 2025 ✓.
+
+ Open: which belief change is the active ingredient (decentering vs content; Bernstein 2015), and whether any disposition measure predicts behaviour once measured behaviourally rather than by questionnaire. Grades: trained belief content B; self-report dispositions and mindset C–D; “I can introspect my own bias” D (the blind-spot literature is A-grade evidence against it).
+
+ C5Computational
+Conditional on a separate monitor
+ In artificial reasoners, a meta-level loop (self-critique, reflection, verification, confidence-gated search) improves first-order reasoning — or, if it does not, tells us something about what metacognition has to be.
+
+ Helps — when the monitor is a separate, discriminative signal
+ Agreement across samples: self-consistency +17.9 points on GSM8K — Wang 2023; o1 AIME 74% → 83% (cons@64) → 93% (re-ranked) — OpenAI 2024.
+
+ A sound external verifier: Game of 24 5% (direct) → 38%; self-critique → 3% — Stechly 2024 ✓.
+
+ Detection is the bottleneck, not correction: GPT-4 finds seeded errors 40–53% of the time, but given the location fixes +18 to +44 points — Tyen 2024 ✓.
+
+ Separate monitors built from diversity: semantic entropy AUROC 0.790 vs 0.691 — Farquhar 2024 ✓; process reward models — Lightman 2023; monitoring signals exist internally (P(IK) AUROC 0.864) — Kadavath 2022.
+
+ Hurts — when one model critiques its own single trajectory
+ GPT-4 GSM8K 95.5 → 91.5 → 89.0 over two rounds of intrinsic self-correction; GPT-3.5 CSQA 75.8 → 38.1 — Huang 2024 ✓; Self-Refine +0.0–0.2 on GSM8K, “everything looks good” on 94% of failures — Madaan 2023.
+
+ Verbal explanations destroy a good internal signal: model AUC 0.75–0.78 vs human-reading-explanation AUC 0.59; length raises confidence without accuracy (BF = 25) — Steyvers 2025 ✓; chain-of-thought verbalizes the decisive hint 25–39% of the time — Chen 2025.
+
+ Reflection tokens are largely removable: 1,953% more tokens for trivial arithmetic; 45–49% cuts at ≤0.5-point cost on easy sets but −3.4 on AIME — Chen 2024 corrected; thinking length is inverted-U — Ghosal 2025.
+
+ “RL taught self-verification” is confounded: random rewards give +21.4 points on Qwen2.5-Math — Shao 2025; introspection is real but ~20% reliable at best — Lindsey 2025.
+
+ Open: whether the missing piece is the wiring, not the monitor — a Nelson–Narens-style harness reportedly lifts pooled accuracy 48.3 → 56.9 without fine-tuning — Cao 2026 (4-month-old preprint). Grade: separate-monitor gains B; intrinsic self-critique degrades A within this literature.
+
+ The cross-cutting result. Every module converges on one structural fact: metacognition is a separable, lossy, second-order inference (Fleming & Daw 2017) — separable enough to be lesioned, drugged, trained and reverse-engineered independently of the process it monitors; lossy enough that its outputs are cue-driven, effort-contaminated, confabulated and often unstable. Whether it changes first-order thinking for the better depends on whether the monitor has access to a diagnostic signal the first-order process lacks. When it does (delayed keywords, external verifiers, another person's confidence, structured case reflection, records instead of memory), thinking improves. When it re-reads the same noisy trace (self-critique, immersed rumination, bias awareness, introspecting for one's own bias), it does not — and can make things worse.
+
+<section

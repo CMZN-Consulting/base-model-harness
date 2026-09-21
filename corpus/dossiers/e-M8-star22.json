@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-star22",
+  "source": "v0",
+  "cite": "Zelikman, Wu, Mu & Goodman (2022). STaR. NeurIPS 2022. arXiv:2203.14465 ; Zelikman et al. (2024). Quiet-STaR. COLM 2024. arXiv:2403.09629",
+  "year": 2022,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "GPT-J CSQA fine-tuned direct 60.0 → STaR 68.8 → +rationalization 72.5 (GPT-3 FT 73.0); GSM8K 5.8 → 10.7. Quiet-STaR (Mistral 7B, zero-shot): GSM8K 5.9 → 10.9; CSQA 36.3 → 47.2; gains grow with thought length.",
+  "status": "Precursor to RL reasoning; no failed replication found.",
+  "relevance": "Bootstrapping on self-generated, outcome-filtered rationales — the filter (correctness) is the monitor, not the model's judgment.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

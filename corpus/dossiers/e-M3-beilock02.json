@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-beilock02",
+  "source": "v0",
+  "cite": "Beilock, Carr, MacMahon & Starkes (2002). When paying attention becomes counterproductive… JEP:Applied 8(1), 6–16. https://doi.org/10.1037/1076-898X.8.1.6",
+  "year": 2002,
+  "claim_id": "C3",
+  "claim_text": "Skill-focused attention hurts experts and helps novices; dual-task hurts novices, not experts.",
+  "data": "2 experiments (golf putting; soccer dribbling): experts more accurate under dual-task than skill-focus; experts' non-dominant foot and novices better under skill-focus. Ns/effect sizes n/r.",
+  "status": "Chua et al. (2021) meta [ADDED below] finds external > internal focus with no moderation by skill level, complicating the \"novices benefit from internal focus\" claim.",
+  "relevance": "Expertise/proceduralization is the key moderator of whether monitoring helps or hurts.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/1076-898X.8.1.6"
+}

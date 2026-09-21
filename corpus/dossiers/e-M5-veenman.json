@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-veenman",
+  "source": "v0",
+  "cite": "Veenman, Wilhelm & Beishuizen (2004). Learning and Instruction 14(1):89–109. https://doi.org/10.1016/j.learninstruc.2003.10.004 ; Veenman & Spaans (2005). Learning and Individual Differences 15(2):159–176. https://doi.org/10.1016/j.lindif.2004.12.001 ; Veenman, Van Hout-Wolters & Afflerbach (2006). Metacognition and Learning 1:3–14. https://doi.org/10.1007/s11409-006-6893-0",
+  "year": 2004,
+  "claim_id": "C4",
+  "claim_text": "Metacognitive skill is a general, person-level trait that predicts learning partly independent of IQ (\"mixed model\").",
+  "data": "(2006 synthesis, verified text) intelligence uniquely 10% of learning variance, metacognitive skills uniquely 17%, shared 20%, across ages/tasks/domains. 2005: metacognitive skillfulness \"outweighs intelligence as predictor\"; general in older, domain-specific in younger adolescents. On-line methods more predictive; questionnaire scores \"hardly correspond to actual behavioral measures\".",
+  "status": "Small samples (per-group n: n/r); pattern corroborated by Van der Stel et al. 2010 (ZDM) developmental shift.",
+  "relevance": "Correlational, but the strongest case that monitoring/control skill is a separable causal input to learning.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.learninstruc.2003.10.004"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-dijksterhuis06",
+  "source": "v0",
+  "cite": "Dijksterhuis, Bos, Nordgren & van Baaren (2006). On making the right choice: The deliberation-without-attention effect. Science 311, 1005–1007. https://doi.org/10.1126/science.1121629 — Nieuwenstein et al. (2015). JDM 10(1), 1–17. https://doi.org/10.1017/S1930297500003144 re-checked ✓ cautionary",
+  "year": 2006,
+  "claim_id": "C3",
+  "claim_text": "Complex choices are better after distraction than conscious deliberation.",
+  "data": "2006: 4 studies (Ns/effects n/r). Nieuwenstein 2015: k = 61, g = 0.15 [0.03, 0.26], funnel asymmetry Z = 2.11, p = .04, effect confined to low-precision studies; replication N = 399: 58.2% (deliberation) vs 61.9% (distraction), n.s., BF = 7.83 for null. Strick et al. 2011 (Social Cognition 29:738; 92 studies): g = .224 [.145, .303], 66% heterogeneity. Vadillo, Kostopoulou & Shanks 2015 (medical decisions): null, BF favors null.",
+  "status": "Not supported in high-powered tests.",
+  "relevance": "The strongest \"conscious deliberation harms\" claim lacks reliable support.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1126/science.1121629"
+}

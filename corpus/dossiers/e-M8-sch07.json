@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-sch07",
+  "source": "v0",
+  "cite": "Schmidhuber (2007). Gödel machines: Fully self-referential optimal universal self-improvers. In Goertzel & Pennachin (eds.), Artificial General Intelligence, Springer, 199–226. https://doi.org/10.1007/978-3-540-68677-4_7",
+  "year": 2007,
+  "claim_id": "C5",
+  "claim_text": "Rewrite own code only after proving the rewrite useful; \"globally optimal.\"",
+  "data": "none (theoretical); no implementation results.",
+  "status": "No empirical instantiation at scale.",
+  "relevance": "Limiting case: meta-level intervenes only with proof — the opposite of LLM self-critique, which intervenes on a hunch.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/978-3-540-68677-4_7"
+}

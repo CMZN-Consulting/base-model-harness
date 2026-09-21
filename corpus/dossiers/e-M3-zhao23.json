@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-zhao23",
+  "source": "v0",
+  "cite": "Zhao, Li, Shanks, Li, Hu, Yang & Luo (2023). Metamemory judgments have dissociable reactivity effects on item and interitem relational memory. JEP:LMC 49(4), 557–574. https://doi.org/10.1037/xlm0001160 corrected",
+  "year": 2023,
+  "claim_id": "C3",
+  "claim_text": "JOLs enhance item-specific processing but disrupt relational (temporal-order) processing (item-order account).",
+  "data": "N = 27/27/25/60. Exp 1 order reconstruction .88 (no-JOL) vs .79 (JOL), d = 0.70; Exp 2 free recall d = 0.09 (n.s.), temporal clustering d = 0.45 (JOL lower); Exp 3 recognition d = 1.00; Exp 4 order d = −0.54, recognition d = 0.61. Meta-analysis: order reconstruction g = −0.61 [−0.99, −0.23] (k = 3); free recall g = 0.32 [0.13, 0.51] (k = 8); recognition g = 0.72 [0.57, 0.87] (k = 14).",
+  "status": "Churey, Laursen & Fiacconi (2025, Metacognition & Learning, DOI 10.1007/s11409-025-09424-2) replicated reduced temporal clustering but found no consistent order-reconstruction impairment. No 2023–2025 stand-alone meta-analysis of JOL reactivity by the Yang/Shanks lab was found (their lab list shows none); their meta-analytic components are inside Li et al. 2022 (Mem Cognit 50:1061) and this paper.",
+  "relevance": "Same metacognitive act simultaneously improves one memory system and degrades another; test format determines the sign.",
+  "check": "corrected",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/xlm0001160"
+}

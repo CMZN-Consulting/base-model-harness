@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-group-mct-trd",
+  "source": "v0",
+  "cite": "Papageorgiou & Wells (2015). Cogn Ther Res 39(1):14–22. https://doi.org/10.1007/s10608-014-9632-x",
+  "year": 2015,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "N=10, baseline-controlled, 12 sessions; 70% recovered, 20% improved at post and 6 months.",
+  "status": "Uncontrolled, tiny, developer-led.",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/s10608-014-9632-x"
+}

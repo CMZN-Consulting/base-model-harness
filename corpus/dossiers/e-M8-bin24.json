@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-bin24",
+  "source": "v0",
+  "cite": "Binder et al. (2024). Looking inward. ICLR 2025 poster. arXiv:2410.13787 ; Lindsey (Anthropic, 2025). Emergent introspective awareness in LLMs. https://transformer-circuits.pub/2025/introspection/index.html",
+  "year": 2024,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "Self-prediction vs cross-prediction: Llama-70B 48.5 vs 31.8; GPT-4o 49.4 vs 36.6; GPT-4 49.6 vs 36.2; GPT-3.5 +0.8. Calibration MAD 23.0 → 8.7 (self-trained) vs 21.3 (cross). After behavior change: 35.4% new vs 21.7% old. Fails on complex/OOD tasks. Lindsey: injected concepts detected ~20% of trials (Opus 4.1) at best layer/strength; 0 false positives in 100 controls; \"failures of introspection remain the norm.\"",
+  "status": "Both single-lab; Lindsey not peer reviewed.",
+  "relevance": "Weak but causal evidence of privileged self-access; too unreliable to be the monitor in a control loop.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://transformer-circuits.pub/2025/introspection/index.html"
+}

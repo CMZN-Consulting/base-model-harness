@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-boring53",
+  "source": "v0",
+  "cite": "Boring, E. G. (1953). A history of introspection. Psychological Bulletin, 50(3), 169–189. https://doi.org/10.1037/h0090793",
+  "year": 1953,
+  "claim_id": "C2",
+  "claim_text": "Narrates introspection's rise and fall, incl. Würzburg imageless thought (Külpe/Bühler) vs Wundt/Titchener (\"stimulus error\").",
+  "data": "none.",
+  "status": "contested history — Brock (2013) shows Boring rarely checked sources and conflated Selbstbeobachtung with inner perception; Hackert & Weger (2018, European Psychologist 23(3), 217–232) argue Würzburg method was quasi-third-person and decline was social/methodological.",
+  "relevance": "Ancestor of the introspection-validity problem.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/h0090793"
+}

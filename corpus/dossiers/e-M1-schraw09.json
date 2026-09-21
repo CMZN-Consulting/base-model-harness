@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-schraw09",
+  "source": "v0",
+  "cite": "Schraw, G. (2009). A conceptual analysis of five measures of metacognitive monitoring. Metacognition and Learning, 4(1), 33–45. https://doi.org/10.1007/s11409-008-9031-3",
+  "year": 2009,
+  "claim_id": "C2",
+  "claim_text": "Absolute accuracy, relative accuracy, bias, scatter, discrimination are distinct constructs; triangulate.",
+  "data": "none.",
+  "status": "conceptual; note Double (2025, Behav Res Methods 57(3):97) found questionnaire self-reports of monitoring correlate negatively with online resolution/efficiency.",
+  "relevance": "Educational-psychology measure taxonomy; survey measures are suspect.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/s11409-008-9031-3"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-rouault18",
+  "source": "v0",
+  "cite": "Rouault, M., McWilliams, A., Allen, M. G., & Fleming, S. M. (2018). Human metacognition across domains. Personality Neuroscience, 1, e17. https://doi.org/10.1017/pen.2018.16 added re-checked ✓",
+  "year": 2018,
+  "claim_id": "C2",
+  "claim_text": "Domain-generality is modality-bound.",
+  "data": "meta-analysis: overall r=.27 [.13,.41] (k=19; I²=69.7%); perception–perception r=.55 [.34,.76] (k=9); memory–perception r=.09 [−.02,.21] (k=10, n.s.).",
+  "status": "meta-analysed.",
+  "relevance": "Weak evidence for a single \"metacognitive ability\" spanning memory and perception.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/pen.2018.16"
+}

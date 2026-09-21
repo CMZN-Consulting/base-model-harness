@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-fleming24",
+  "source": "v0",
+  "cite": "Fleming, S. M. (2024). Metacognition and confidence: A review and synthesis. Annual Review of Psychology, 75, 241–268. https://doi.org/10.1146/annurev-psych-022423-032425",
+  "year": 2024,
+  "claim_id": "C2",
+  "claim_text": "Confidence is propositional and inferential; M-ratio's independence from bias/performance \"has been challenged\"; cross-domain efficiency correlations \"often weak and variable\"; bias generality more robust; efficiency shows \"moderate\" test–retest reliability, bias stronger; interventions \"in their infancy\"; Carpenter et al. 2019 training gains may act at the private–public scale mapping (Rouy et al. 2022).",
+  "data": "review (no new numbers).",
+  "status": "authoritative review.",
+  "relevance": "Current best summary of measurement limits and intervention status.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1146/annurev-psych-022423-032425"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-a6",
+  "source": "v0",
+  "cite": "Ceylan, Anderson & Wood (2023). Sharing of misinformation is habitual, not just lazy or biased. PNAS 120(4):e2216614120. https://doi.org/10.1073/pnas.2216614120 added",
+  "year": 2023,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "N=2,476; the 15% most habitual sharers produced 30–40% of false news shared; habitual users also shared belief-incongruent content.",
+  "status": "",
+  "relevance": "Counter to M4-21/22—platform-trained habits, not reflection deficits, drive sharing.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1073/pnas.2216614120"
+}

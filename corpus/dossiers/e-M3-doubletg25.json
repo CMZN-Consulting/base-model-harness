@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-doubletg25",
+  "source": "v0",
+  "cite": "Double, Tran & Goldwater (2025). Judgments of learning impair rule-based discovery. Memory & Cognition. https://doi.org/10.3758/s13421-025-01737-6 added",
+  "year": 2025,
+  "claim_id": "C3",
+  "claim_text": "JOLs impair discovery of relational rules when surface features compete.",
+  "data": "N = 63/120/200; Exp 1 relation trials d = 0.68, cross-mapped d = 0.55; Exp 3 (rule only viable) d = 0.004.",
+  "status": "New; boundary condition established within paper.",
+  "relevance": "Monitoring hurts when the diagnostic structure is computation-heavy and an easier cue exists.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/s13421-025-01737-6"
+}

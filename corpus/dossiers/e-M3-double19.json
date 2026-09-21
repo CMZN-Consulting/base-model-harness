@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-double19",
+  "source": "v0",
+  "cite": "Double & Birney (2019). Reactivity to measures of metacognition. Frontiers in Psychology 10:2755. https://doi.org/10.3389/fpsyg.2019.02755",
+  "year": 2019,
+  "claim_id": "C3",
+  "claim_text": "Think-aloud, JOLs and confidence ratings can all be reactive; proposes an integrative \"cue-processing\" framework (measurement prompts processing of salient cues) mapped onto Nelson–Narens.",
+  "data": "Narrative review; no pooled effect sizes.",
+  "status": "Framework used by later work (Double 2025 papers); n/a for replication.",
+  "relevance": "The clearest theoretical statement that eliciting metacognition changes the monitored process, with direction set by cue diagnosticity.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3389/fpsyg.2019.02755"
+}

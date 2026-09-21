@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-mazancieux20",
+  "source": "v0",
+  "cite": "Mazancieux, A., Fleming, S. M., Souchay, C., & Moulin, C. J. A. (2020). Is there a G factor for metacognition? JEP: General, 149(9), 1788–1799. https://doi.org/10.1037/xge0000746",
+  "year": 2020,
+  "claim_id": "C2",
+  "claim_text": "Partial domain-generality of metacognitive efficiency.",
+  "data": "N=181, four 2AFC tasks; hierarchical M-ratio correlations: episodic–semantic .41 [.14,.66], episodic–perception .28 [−.03,.60], episodic–executive .44 [.24,.63], semantic–perception .69 [.36,.94], semantic–executive .41 [.16,.65], perception–executive .65 [.35,.89] (5/6 credible); confidence-level r .19–.39; d′ correlated for only 3 pairs (.23–.25).",
+  "status": "single large study; partly contradicted by Baer et al. 2026.",
+  "relevance": "Best evidence for a shared monitoring resource — moderate at best.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/xge0000746"
+}

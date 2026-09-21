@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-baars20",
+  "source": "v0",
+  "cite": "Baars, M., Wijnia, L., de Bruin, A. & Paas, F. (2020). The relation between students' effort and monitoring judgments during learning: A meta-analysis. Educ Psychol Rev 32, 979–1002. https://doi.org/10.1007/s10648-020-09569-3 added re-checked ✓",
+  "year": 2020,
+  "claim_id": "C2",
+  "claim_text": "Effort–monitoring correlation is negative under data-driven regulation; incentives/time pressure null it.",
+  "data": "k = 46 articles, 164 correlations, N = 5,819; r = −.355.",
+  "status": "Meta-analysis.",
+  "relevance": "Quantifies control→monitoring; monitoring is often effort's shadow.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1007/s10648-020-09569-3"
+}

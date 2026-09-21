@@ -1,0 +1,17 @@
+{
+  "id": "e-M7-compulsivity-confidence",
+  "source": "v0",
+  "cite": "Corrected year: Hoven, de Boer, Goudriaan, Denys, Lebreton, van Holst & Luigjes (2022). Psychiatry Clin Neurosci 76(9):437–449. https://doi.org/10.1111/pcn.13434; Hoven, Luigjes, Denys, Rouault & van Holst (2023). Nat Ment Health 1:337–345. https://doi.org/10.1038/s44220-023-00062-8",
+  "year": 2022,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "2022: 27 GD, 28 OCD, 55 controls; GD > OCD confidence (partly sex/IQ); hypothesised incentive interaction not supported; no group fMRI differences. 2023: N=489; AD → local and global under-confidence; CIT → over-confidence plus decoupling from self-beliefs; self-beliefs strongest mental-health predictor.",
+  "status": "Consistent with Rouault 2018.",
+  "relevance": "Confidence abnormalities are trait-like across levels but do not alter task performance.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1111/pcn.13434"
+}

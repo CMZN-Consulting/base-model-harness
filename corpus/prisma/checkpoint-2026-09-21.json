@@ -1,0 +1,238 @@
+{
+  "at": "2026-09-21T20:24:00Z",
+  "rows": 14616,
+  "counts": {
+    "rows": 14616,
+    "include": 843,
+    "exclude": 2845,
+    "pending": 10927,
+    "umbrella-covered": 0,
+    "retired": 1,
+    "v0_linked": 350,
+    "dual_agree": 3308,
+    "dual_disagree": 173,
+    "awaiting_human": 173
+  },
+  "screened": 3481,
+  "multiSediment": 1112,
+  "sedimentCounts": {
+    "v0": 295,
+    "v0+openalex": 38,
+    "v0+pubmed": 8,
+    "v0+pubmed+openalex": 9,
+    "dump": 31,
+    "pubmed": 888,
+    "pubmed+openalex": 506,
+    "pubmed+openalex+arxiv": 2,
+    "arxiv": 1668,
+    "openalex+arxiv": 549,
+    "openalex": 10622
+  },
+  "identifier_collisions": {
+    "merge_key": 11,
+    "doi": 11,
+    "pmid": 16,
+    "arxiv": 0,
+    "openalex": 0
+  },
+  "same_normalized_title": {
+    "groups": 2697,
+    "same_year": 2504,
+    "year_off_by_one": 135,
+    "year_gap_gt_1": 47,
+    "same_year_doi_blocks_title_merge": 1385
+  },
+  "unlinked_cross_layer": {
+    "same_title_same_year": {
+      "n": 1279,
+      "examples": [
+        {
+          "left": "e-M1-koriat97 [v0] 1997",
+          "right": "w1-c2-00277 [openalex] 1997",
+          "title": "Monitoring one's own knowledge during study: A cue-utilization approach to judgments of learning",
+          "years": "1997/1997"
+        },
+        {
+          "left": "e-M1-nelson84 [v0+openalex] 1984",
+          "right": "w1-c2-00251 [pubmed] 1984",
+          "title": "A comparison of current measures of the accuracy of feeling-of-knowing predictions",
+          "years": "1984/1984"
+        },
+        {
+          "left": "e-M2-nelsonleonesio88 [v0] 1988",
+          "right": "w1-c2-00244 [pubmed+openalex] 1988",
+          "title": "Allocation of self-paced study time and the \"labor-in-vain effect\"",
+          "years": "1988/1988"
+        },
+        {
+          "left": "e-M3-double19 [v0+pubmed+openalex] 2019",
+          "right": "w1-c2-01583 [openalex] 2019",
+          "title": "Reactivity to measures of metacognition",
+          "years": "2019/2019"
+        },
+        {
+          "left": "e-M3-schooler90 [v0] 1990",
+          "right": "w1-c3-00470 [pubmed+openalex] 1990",
+          "title": "Verbal overshadowing of visual memories: Some things are better left unsaid",
+          "years": "1990/1990"
+        },
+        {
+          "left": "e-M3-dijksterhuis06 [v0+openalex] 2006",
+          "right": "w1-c3-01779 [openalex] 2006",
+          "title": "On making the right choice: The deliberation-without-attention effect",
+          "years": "2006/2006"
+        },
+        {
+          "left": "e-M3-undorf24 [v0+openalex] 2024",
+          "right": "w1-c2-01264 [openalex] 2024",
+          "title": "Making judgments of learning either enhances or impairs memory: Evidence from 17 experiments with related and unrelated word pairs",
+          "years": "2024/2024"
+        },
+        {
+          "left": "dump-winawer-2007 [dump] 2007",
+          "right": "w1-c4-00495 [openalex] 2007",
+          "title": "Russian blues reveal effects of language on color discrimination",
+          "years": "2007/2007"
+        }
+      ]
+    },
+    "year_off_by_one": {
+      "n": 36,
+      "examples": [
+        {
+          "left": "e-M8-tye24 [v0] 2024",
+          "right": "w1-c5-00679 [arxiv] 2023",
+          "title": "LLMs cannot find reasoning errors, but can correct them given the error location",
+          "years": "2024/2023"
+        },
+        {
+          "left": "w1-c2-00007 [pubmed+openalex] 2026",
+          "right": "w1-c2-00990 [openalex] 2025",
+          "title": "Both emotional and neutral contexts increase feeling of knowing judgments despite poorer memory.",
+          "years": "2026/2025"
+        },
+        {
+          "left": "w1-c2-00010 [pubmed+openalex] 2025",
+          "right": "w1-c2-00667 [openalex] 2024",
+          "title": "Tip-of-the-Tongue and Feeling-of-Knowing Experiences Enhance Metacognitive Sensitivity of Confidence Evaluation of Semantic Memory.",
+          "years": "2025/2024"
+        },
+        {
+          "left": "w1-c2-00012 [pubmed+openalex] 2025",
+          "right": "w1-c2-01505 [openalex] 2024",
+          "title": "Curiosity and reward after unsuccessful memory recall.",
+          "years": "2025/2024"
+        },
+        {
+          "left": "w1-c2-00013 [pubmed+openalex] 2025",
+          "right": "w1-c2-01706 [openalex] 2024",
+          "title": "Exploring the domain specificity and the neural correlates of memory unawareness in Alzheimer's disease.",
+          "years": "2025/2024"
+        },
+        {
+          "left": "w1-c2-00034 [pubmed+openalex] 2022",
+          "right": "w1-c2-01772 [openalex] 2021",
+          "title": "Recruitment of Control and Representational Components of the Semantic System during Successful and Unsuccessful Access to Complex Factual K",
+          "years": "2022/2021"
+        },
+        {
+          "left": "w1-c3-00117 [pubmed+openalex] 2024",
+          "right": "w1-c3-00702 [openalex] 2023",
+          "title": "No verbal overshadowing in aphantasia: The role of visual imagery for the verbal overshadowing effect.",
+          "years": "2024/2023"
+        },
+        {
+          "left": "w1-c4-00008 [pubmed+openalex] 2026",
+          "right": "w1-c4-02610 [openalex] 2025",
+          "title": "Does Testosterone Affect Cognitive Reflection? Evidence From a Double-Blind, Randomized Controlled Study of 1,000 Participants.",
+          "years": "2026/2025"
+        }
+      ]
+    }
+  },
+  "claim_split_on_agreed_include": {
+    "n": 5,
+    "examples": [
+      {
+        "id": "w1-c3-00130",
+        "title": "The Forward Effect of Delayed Judgments of Learning Is Influenced by Difficulty in Memory and Category Learning.",
+        "a": "C3",
+        "b": "C2"
+      },
+      {
+        "id": "w1-c4-00102",
+        "title": "Mediators of change in online mindfulness-based cognitive therapy: A secondary analysis of a randomized trial of mindful",
+        "a": "C2",
+        "b": "C4"
+      },
+      {
+        "id": "w1-c4-00147",
+        "title": "Association between decentering and reductions in relapse/recurrence in mindfulness-based cognitive therapy for depressi",
+        "a": "C2",
+        "b": "C4"
+      },
+      {
+        "id": "w1-c4-00356",
+        "title": "Cognitive reflection vs. calculation in decision making.",
+        "a": "C2",
+        "b": "C4"
+      },
+      {
+        "id": "w1-c4-00467",
+        "title": "Adaptive and maladaptive self-focus in depression.",
+        "a": "C4",
+        "b": "C3"
+      }
+    ]
+  },
+  "includes_missing_stance": 827,
+  "includes_without_dossier_or_umbrella": 478,
+  "c1_scratch_already_on_index": {
+    "hits": 6395,
+    "doiHit": 75,
+    "titleYearHit": 6,
+    "titleOnlyHit": 13
+  },
+  "formal": {
+    "frozen_protocol": true,
+    "queries_hashed": true,
+    "every_retrieved_cell_decided": false,
+    "openalex_c1_incomplete": true,
+    "crossref_unrun": true,
+    "psycinfo_wos_unrun": true,
+    "dual_screen_complete": true,
+    "disagreements_open": true,
+    "stance_after_inclusion": false,
+    "includes_dossiered_or_umbrella": false,
+    "umbrella_covered_primaries": 0,
+    "prisma_reconciles": false,
+    "masthead_printable": false
+  },
+  "verdict": {
+    "formal_protocol": true,
+    "formal_locked_corpus": false,
+    "sentence": "The apparatus is formal. The index is not a locked formal corpus: cells are incomplete, most rows are undecided, and same-work rows from different sediments were not joined when a DOI on one side hid the title."
+  },
+  "unlinked_classified": {
+    "cross_layer_same_title_same_year": 1279,
+    "doi_on_one_side_only": 1208,
+    "conflicting_doi_strings": 71,
+    "doi_double_slash_would_unify": 34,
+    "arxiv_openalex_groups": 1228,
+    "pubmed_openalex_groups": 39,
+    "v0_title_twins_not_merged": 9,
+    "v0_same_doi_two_rows": 11,
+    "dump_title_hits": [
+      "dump-winawer-2007 ~ w1-c4-00495",
+      "dump-ramirez-2006 ~ w1-c4-00516"
+    ],
+    "dump_without_title_twin": 29,
+    "c1_scratch_hits": 6395,
+    "c1_scratch_doi_already_on_index": 75,
+    "agreed_include_claim_split": 5,
+    "includes_missing_stance": 827,
+    "includes_without_dossier_or_umbrella": 478,
+    "umbrella_covered_primaries": 0,
+    "rows_already_multi_sediment": 1112
+  }
+}

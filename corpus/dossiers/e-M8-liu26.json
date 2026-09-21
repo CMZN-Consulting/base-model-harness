@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-liu26",
+  "source": "v0",
+  "cite": "Liu, Gani, Lu, Thomas, Steyvers & Cohan (2026). Metacognition in LLMs: Foundations, progress, and opportunities. arXiv:2607.11881 ; also Wei et al. (2024). Metacognitive AI: Framework and the case for a neurosymbolic approach. arXiv:2406.12147 ; Liu & van der Schaar (2025). Truly self-improving agents require intrinsic metacognitive learning. ICML 2025 position. arXiv:2506.05109",
+  "year": 2026,
+  "claim_id": "C5",
+  "claim_text": "First comprehensive LLM-metacognition survey (measurement, elicitation, application); reports \"weak to moderate\" sensitivity, M-ratios ~0.62–0.92 (self-report) vs 0.85–1.05 (log-probs), reasoning traces can hurt metacognitive sensitivity, prompting harmful below ~7–9B.",
+  "data": "as above (secondary).",
+  "status": "Preprint, 2 months old.",
+  "relevance": "Consolidates the \"monitoring exists, control is conditional\" picture; flags reasoning–metacognition trade-off.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

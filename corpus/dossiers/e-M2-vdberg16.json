@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-vdberg16",
+  "source": "v0",
+  "cite": "van den Berg, R., Zylberberg, A., Kiani, R., Shadlen, M. N. & Wolpert, D. M. (2016). Confidence is the bridge between multi-stage decisions. Curr Biol 26, 3157–3168. https://doi.org/10.1016/j.cub.2016.10.021",
+  "year": 2016,
+  "claim_id": "C2",
+  "claim_text": "Second-decision bound scales up with confidence in the first when both must be correct.",
+  "data": "N = 3 (≈495 trials per confidence quantile × 7); ΔBIC for confidence-scaled bound 140.9, 46.9, 4.8; RT fits R² = 0.87–0.99.",
+  "status": "No replication info found.",
+  "relevance": "Confidence→caution coupling is sign-flexible and reward-structure-dependent.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.cub.2016.10.021"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-25",
+  "source": "v0",
+  "cite": "Kahneman, Lovallo & Sibony (2011). Before you make that big decision. HBR June 2011 · Kahneman, Sibony & Sunstein (2021). Noise. Little, Brown",
+  "year": 2011,
+  "claim_id": "C4",
+  "claim_text": "Process checklists / decision hygiene beat bias awareness.",
+  "data": "McKinsey >1,000 investments: bias-reduction efforts → +7 pp ROI (consulting data, not peer-reviewed).",
+  "status": "Practitioner; no controlled evidence.",
+  "relevance": "Argues awareness alone hasn't improved decisions—externalize the metacognition.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

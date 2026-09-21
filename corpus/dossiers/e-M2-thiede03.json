@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-thiede03",
+  "source": "v0",
+  "cite": "Thiede, K. W., Anderson, M. C. M. & Therriault, D. (2003). Accuracy of metacognitive monitoring affects learning of texts. J Educ Psychol 95, 66–73. https://doi.org/10.1037/0022-0663.95.1.66",
+  "year": 2003,
+  "claim_id": "C2",
+  "claim_text": "Delayed keyword generation raises metacomprehension accuracy → better rereading selection → better test 2 performance.",
+  "data": "N = 66 (3 groups). Monitoring-accuracy difference F(2,63) = 4.07; regulation γ (rating–reread selection) = −.79 delayed vs −.35/−.36; test 2 F(2,63) = 3.90; gains t(21) = 4.07 (delayed), 1.59 (immediate), 2.03 (none). No effect sizes; exact monitoring γs figure-only (n/r).",
+  "status": "Delayed-keyword effect on accuracy replicated (Thiede et al. 2005, JEP:LMC 31:1267); meta-analysis (Yang et al. 2023) confirms accuracy gain (+0.184) but did not meta-analyse downstream learning.",
+  "relevance": "Monitoring accuracy → control quality → learning; the chain's last link is thinly powered.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0022-0663.95.1.66"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-17",
+  "source": "v0",
+  "cite": "Mitchell, Russo & Pennington (1989). Back to the future. J Behav Decision Making 2(1):25–38. https://doi.org/10.1002/bdm.3960020103 · Klein (2007). Performing a project premortem. HBR Sept 2007 (F0709A)",
+  "year": 1989,
+  "claim_id": "C4",
+  "claim_text": "(klein) Prospective hindsight \"increases the ability to correctly identify reasons for future outcomes by 30%.\"",
+  "data": "(primary) Exp 1 N=114: sure outcomes 4.50 vs uncertain 3.30 reasons; episodic proportion .50 vs .27; Exp 2 N=108: 4.79 vs 3.23. Temporal perspective (past vs future) had minimal effect; certainty drove results.",
+  "status": "FLAG — primary measured quantity/specificity of reasons, not accuracy; Klein reports no data.",
+  "relevance": "Popular technique rests on a misdescribed finding.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1002/bdm.3960020103"
+}

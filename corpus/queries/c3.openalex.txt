@@ -1,0 +1,3 @@
+# C3 reactive — OpenAlex filter= (Amendment 3)
+# Bare think-aloud / reinvestment explode. Reactive phrases only.
+filter=type:article|preprint|review,title_and_abstract.search:"verbal overshadowing"|"JOL reactivity"|"self-explanation"|"unconscious thought"

@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-deliberatepractice",
+  "source": "v0",
+  "cite": "Macnamara, Hambrick & Oswald (2014). Psychological Science 25(8):1608–1618. https://doi.org/10.1177/0956797614535810 ; Ericsson, Krampe & Tesch-Römer (1993). Psychological Review 100(3):363–406. https://doi.org/10.1037/0033-295X.100.3.363",
+  "year": 2014,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "Deliberate practice explains 26% (games), 21% (music), 18% (sports), 4% (education), <1% (professions) of performance variance. Macnamara & Maitra 2019 (R Soc Open Sci 6:190327) did not replicate the 1993 skill-level finding.",
+  "status": "Ericsson disputed Macnamara's coding.",
+  "relevance": "Structured, monitored practice matters but leaves most variance unexplained, especially in professions.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/0956797614535810"
+}

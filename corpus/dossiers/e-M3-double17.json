@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-double17",
+  "source": "v0",
+  "cite": "Double & Birney (2017). Are you sure about that? Eliciting confidence ratings may influence performance on Raven's progressive matrices. Thinking & Reasoning 23(2), 190–206. https://doi.org/10.1080/13546783.2017.1289121",
+  "year": 2017,
+  "claim_id": "C3",
+  "claim_text": "Confidence ratings (CR) during fluid reasoning change accuracy, moderated by initial self-confidence.",
+  "data": "Exp 1: CR group outperformed no-rating control (statistics n/r). Exp 2: CR facilitated high-self-confidence participants and impaired low-self-confidence ones (Ns n/r).",
+  "status": "Follow-up Double & Birney (2019, PB&R 26:1035–1042, DOI 10.3758/s13423-018-1553-3; N = 287): no main effect; moderation by predicted ability; a \"confident\"-word prime mimicked CR, so authors attribute reactivity to priming, not introspection.",
+  "relevance": "Confidence monitoring can push reasoning either way; sign depends on self-belief.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1080/13546783.2017.1289121"
+}

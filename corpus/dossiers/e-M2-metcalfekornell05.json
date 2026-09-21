@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-metcalfekornell05",
+  "source": "v0",
+  "cite": "Metcalfe, J. & Kornell, N. (2005). A Region of Proximal Learning model of study time allocation. JML 52, 463–477. https://doi.org/10.1016/j.jml.2004.12.001",
+  "year": 2005,
+  "claim_id": "C2",
+  "claim_text": "Choice guided by JOLs (skip known, easiest-unknown first), perseverance guided by judged rate of learning.",
+  "data": "8 experiments (N = 24, 24, 24, 24, 28, 48, 42, 19). Exp 6: chosen items had higher JOL (36.7 vs 25.3), t(47) = 4.24, γ = .34; Exp 8: ΔJOL–study time r = .40; stop-JOL distribution flat (no fixed criterion).",
+  "status": "Kornell & Metcalfe 2006 (JEP:LMC 32:609) show choosing easiest-unknown items helps learning; stopping rule contested by Undorf & Ackerman 2017.",
+  "relevance": "Monitoring improves outcomes only when control rule is matched to constraints.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1016/j.jml.2004.12.001"
+}

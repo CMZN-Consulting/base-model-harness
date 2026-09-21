@@ -1,0 +1,17 @@
+{
+  "id": "dump-dylman-2023",
+  "source": "dump",
+  "cite": "Dylman & Zakrisson (2023). 2×2 language × workplace culture in Swedish–English bilinguals. Language → E/A/C; culture → neuroticism.",
+  "year": 2023,
+  "claim_id": "C4",
+  "claim_text": "Dylman & Zakrisson (2023). 2×2 language × workplace culture in Swedish–English bilinguals. Language → E/A/C; culture → neuroticism.",
+  "data": "n/r",
+  "status": "dump-seed empirical; inherited; not wave-1",
+  "relevance": "inherited from dump-from-dl-2026-09-20; not wave-1 screened",
+  "check": "not re-checked",
+  "stance": "mixed",
+  "wave": "seed",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

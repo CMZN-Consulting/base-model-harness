@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-mell14",
+  "source": "v0",
+  "cite": "Mellers et al. (2014). Psychological strategies for winning a geopolitical forecasting tournament. Psychol. Sci. 25(5):1106–1115. https://doi.org/10.1177/0956797614524255 with Chang16",
+  "year": 2014,
+  "claim_id": "C4",
+  "claim_text": "Training, teaming and tracking (top 2% into elite teams) improved calibration and resolution.",
+  "data": "Effect sizes n/r in abstract (cross-module: verify in M-forecasting).",
+  "status": "Replicated within GJP by Chang16.",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1177/0956797614524255"
+}

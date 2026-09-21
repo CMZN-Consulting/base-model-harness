@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-koriatbjork05",
+  "source": "v0",
+  "cite": "Koriat, A. & Bjork, R.A. (2005). Illusions of competence in monitoring one's knowledge during study. JEP:LMC 31(2):187–194. https://doi.org/10.1037/0278-7393.31.2.187",
+  "year": 2005,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "Exp 2 (n = 20): backward-associate pairs JOL 75.7% vs recall 60.3% (t(19) = 4.09); forward pairs 78.1% vs 78.8%; unrelated 37.3% vs 24.3%. Association direction moved recall (t = 4.00) but not JOLs (t = 1.16, ns). Koriat & Bjork 2006 (Mem Cogn 34(5):959–972): test experience and delayed JOLs remedy the bias and change study-time allocation.",
+  "status": "Foresight bias replicated by the same lab.",
+  "relevance": "Monitoring is systematically biased by information present at study but absent at test; the fix is procedural (testing), not \"more introspection\".",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0278-7393.31.2.187"
+}

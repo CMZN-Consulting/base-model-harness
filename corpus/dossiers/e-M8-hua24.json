@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-hua24",
+  "source": "v0",
+  "cite": "Huang et al. (2024). LLMs cannot self-correct reasoning yet. ICLR 2024. arXiv:2310.01798 ; Kamoi, Zhang, Zhang, Han & Zhang (2024). When can LLMs actually correct their own mistakes? TACL. arXiv:2406.01297 re-checked ✓",
+  "year": 2024,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "GPT-3.5 GSM8K 75.9→75.1→74.7; CSQA 75.8→38.1→41.8; GPT-4 GSM8K 95.5→91.5→89.0; HotpotQA 49→49→43. Oracle-label feedback inflates: +8.4 GSM8K (GPT-3.5). Flip rates GSM8K: 8.8% correct→wrong vs 7.6% wrong→correct; CSQA 39.8% vs 5.8%. SC 85.3 vs multi-agent debate 83.2 (6 responses); 88.2 vs 83.0 (9). Kamoi: no demonstrated success with prompted-LLM feedback outside \"exceptionally suited\" tasks; works with reliable external feedback or large-scale fine-tuning.",
+  "status": "These are the replication/critique papers; consistent with Stechly, Tyen.",
+  "relevance": "Same-model, no-new-information monitoring hurts; the \"meta\" prompt just re-samples a worse first-order distribution.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

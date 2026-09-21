@@ -1,0 +1,40 @@
+{"id":"w1-c3-00285","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud catalogs cognitive-error rates in simulation; those biases are first-order and are not a manipulated meta-level cause."}
+{"id":"w1-c3-00286","decision":"include","claim":"C3","reason":null,"note":"Self-explanation of pathophysiology is manipulated against silent diagnosis, with diagnostic accuracy as the first-order outcome."}
+{"id":"w1-c3-00287","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud versus retrospective reasons is a cue-elicitation method for a lens-model analysis; observers' cue use did not change with protocol."}
+{"id":"w1-c3-00288","decision":"include","claim":"C3","reason":null,"note":"Self-explanation prompts are added to integrated basic-science instruction and diagnostic accuracy is tested immediately and at delay."}
+{"id":"w1-c3-00289","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud only elicits age differences in anger and sadness, with no meta-level construct as cause."}
+{"id":"w1-c3-00290","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Qualitative think-aloud of nursing surveillance describes clinical cue-gathering, not a meta-level test."}
+{"id":"w1-c3-00291","decision":"exclude","claim":null,"reason":"measurement-only","note":"Metacognitive-knowledge codes from think-aloud are correlated with diagnostic accuracy, not manipulated or tested as a mediator."}
+{"id":"w1-c3-00292","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud usability of weight-bearing biofeedback devices has no meta-level construct."}
+{"id":"w1-c3-00293","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud usability of a weight-management website has no meta-level construct."}
+{"id":"w1-c3-00294","decision":"exclude","claim":null,"reason":"no-metalevel","note":"ADHD inference and text-probe naming during reading is first-order comprehension, not a meta-level test."}
+{"id":"w1-c3-00295","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud extracts an expert fingerprint procedure for training; the taught method is not a meta-level strategy."}
+{"id":"w1-c3-00296","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Qualitative think-aloud of nurses' reasoning uses verbalization only as a method and reports no meta-level cause."}
+{"id":"w1-c3-00297","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud classifies spontaneous first-order encoding strategies; those mnemonics are not a meta-level cause."}
+{"id":"w1-c3-00298","decision":"exclude","claim":null,"reason":"no-metalevel","note":"EHR navigator usability with think-aloud has no meta-level construct."}
+{"id":"w1-c3-00299","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Patient-portal usability and health-literacy barriers have no meta-level construct."}
+{"id":"w1-c3-00300","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Cued-recall typology of simulation decisions does not manipulate a meta-level or test it against a first-order score."}
+{"id":"w1-c3-00301","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud during AHP preference elicitation studies value-judgment consistency, not a meta-level cause of first-order thinking."}
+{"id":"w1-c3-00302","decision":"exclude","claim":null,"reason":"measurement-only","note":"Judgment-of-learning is a dependent measure beside paired-associate memory; synesthesia is not a meta-level cause."}
+{"id":"w1-c3-00303","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Protocol analysis of home-care reasoning uses think-aloud only as a method and reports no meta-level cause."}
+{"id":"w1-c3-00304","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Dashboard prototyping with think-aloud usability and SUS scores has no meta-level construct."}
+{"id":"w1-c3-00305","decision":"exclude","claim":null,"reason":"no-metalevel","note":"EHR learnability (task success, time, clicks) is interface skill, not a meta-level test."}
+{"id":"w1-c3-00306","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Comparison of electronic nursing-record usability with think-aloud has no meta-level construct."}
+{"id":"w1-c3-00307","decision":"include","claim":"C3","reason":null,"note":"Named versus unnamed intersections manipulate verbal recoding of places, and route-memory accuracy is the first-order outcome."}
+{"id":"w1-c3-00308","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud catalogs thought content under pressure; reinvestment correlates with that content, with no first-order score test of a meta-level."}
+{"id":"w1-c3-00309","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Usability of an internet CBT program with think-aloud has no meta-level construct."}
+{"id":"w1-c3-00310","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud observes skinfold technique; curricular exposure, not a meta-level, is the contrast for proficiency."}
+{"id":"w1-c3-00311","decision":"exclude","claim":null,"reason":"measurement-only","note":"JOL and later memory are parallel neural outcomes; JOL is withheld on half the items rather than used as cause or mediator."}
+{"id":"w1-c3-00312","decision":"exclude","claim":null,"reason":"no-metalevel","note":"A PBL patient-contact course is the intervention; think-aloud measures knowledge while diagnosing, not a meta-level cause."}
+{"id":"w1-c3-00313","decision":"include","claim":"C3","reason":null,"note":"Describing a face and re-reading that description are manipulated against identification accuracy, testing verbal facilitation versus overshadowing."}
+{"id":"w1-c3-00314","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud only labels exploration versus exploitation; pupil dilation predicting APM is not a meta-level cause."}
+{"id":"w1-c3-00315","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Radiology-app usability with think-aloud has no meta-level construct."}
+{"id":"w1-c3-00316","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Linguistic versus visuospatial WM load tests resources for visual inference, not a meta-level verbalization effect."}
+{"id":"w1-c3-00317","decision":"exclude","claim":null,"reason":"scale-development","note":"The paper develops and psychometrically tests the Social Media Competency Inventory."}
+{"id":"w1-c3-00318","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Interface latency is the independent variable; think-aloud only codes observations and hypotheses."}
+{"id":"w1-c3-00319","decision":"exclude","claim":null,"reason":"scale-development","note":"Pilot validation of the ANSAT competence instrument, with think-aloud used only for acceptability."}
+{"id":"w1-c3-00320","decision":"include","claim":"C3","reason":null,"note":"Think-aloud versus silent putting tests whether concurrent verbalization changes first-order putting performance."}
+{"id":"w1-c3-00321","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Think-aloud codes of analytic versus nonanalytic reasoning are correlated with MCQ accuracy without a meta-level manipulation."}
+{"id":"w1-c3-00322","decision":"exclude","claim":null,"reason":"editorial","note":"Schooler commentary on the Alogna verbal-overshadowing replication, not a new empirical test."}
+{"id":"w1-c3-00323","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Usability of a palliative-care quality tool versus paper has no meta-level construct."}
+{"id":"w1-c3-00324","decision":"exclude","claim":null,"reason":"scale-development","note":"Delphi plus think-aloud face validity for a new primary-care patient-safety questionnaire."}

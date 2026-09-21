@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-09",
+  "source": "v0",
+  "cite": "West, Meserve & Stanovich (2012). Cognitive sophistication does not attenuate the bias blind spot. JPSP 103(3):506–519. https://doi.org/10.1037/a0028857 re-checked ✓",
+  "year": 2012,
+  "claim_id": "C4",
+  "claim_text": "BBS for classic cognitive biases; larger, not smaller, with ability.",
+  "data": "S1 N=482, 7 biases, BBS d=.341–.603; BBS r with SAT .176, CRT .096, NFC .260, AOT .119; no correlation with actual bias (BF for null 27:1–420:1). S2 N=265 MTurk, d=.664–.934; CRT r=.102 n.s.",
+  "status": "A3 finds r=.20 with ICAR but no mediation; M4-08 finds negative CRT correlation.",
+  "relevance": "The strongest single blow to \"sophistication about thinking improves self-monitoring.\"",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0028857"
+}

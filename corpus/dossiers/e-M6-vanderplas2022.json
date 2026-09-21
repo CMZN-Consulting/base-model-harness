@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-vanderplas2022",
+  "source": "v0",
+  "cite": "van der Plas et al. (2022). Identifying cultural differences in metacognition. J Exp Psychol Gen. https://doi.org/10.1037/xge0001209 added",
+  "year": 2022,
+  "claim_id": "C1",
+  "claim_text": "Beijing vs London students matched on IQ/demographics: Chinese participants showed more efficient metacognition via boosted post-decision processing after errors, with no first-order difference; replicated and generalised to social advice.",
+  "data": "Effect sizes n/r.",
+  "status": "Direct replication within paper; only 8 citations — early.",
+  "relevance": "First empirical support for cultural shaping of metacognitive efficiency independent of performance.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/xge0001209"
+}

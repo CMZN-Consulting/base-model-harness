@@ -1,0 +1,17 @@
+{
+  "id": "dump-levinson-space",
+  "source": "dump",
+  "cite": "Levinson, S. C. Spatial reference frames. Absolute-language speakers keep cardinal orientation on non-verbal tasks.",
+  "year": 2003,
+  "claim_id": "C4",
+  "claim_text": "Levinson, S. C. Spatial reference frames. Absolute-language speakers keep cardinal orientation on non-verbal tasks.",
+  "data": "n/r",
+  "status": "dump-seed empirical; inherited; not wave-1",
+  "relevance": "inherited from dump-from-dl-2026-09-20; not wave-1 screened",
+  "check": "not re-checked",
+  "stance": "for",
+  "wave": "seed",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

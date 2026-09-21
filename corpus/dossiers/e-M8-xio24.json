@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-xio24",
+  "source": "v0",
+  "cite": "Xiong et al. (2024). Can LLMs express their uncertainty? ICLR 2024. arXiv:2306.13063 ; Tian et al. (2023). Just ask for calibration. EMNLP 2023. arXiv:2305.14975",
+  "year": 2024,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "Verbalized confidence overconfident; white-box vs black-box gap \"narrow, e.g., 0.522 to 0.605 in AUROC\"; all methods struggle on expert tasks. Tian: verbalized confidence beats conditional probabilities for RLHF models, \"often reducing ECE by a relative 50%.\"",
+  "status": "Consistent with Steyvers, Yoon.",
+  "relevance": "Black-box verbal monitoring is barely above chance for failure prediction on hard tasks.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

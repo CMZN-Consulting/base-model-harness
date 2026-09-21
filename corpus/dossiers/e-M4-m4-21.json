@@ -1,0 +1,17 @@
+{
+  "id": "e-M4-m4-21",
+  "source": "v0",
+  "cite": "Pennycook et al. (2021). Shifting attention to accuracy. Nature 592:590–595. https://doi.org/10.1038/s41586-021-03344-2 · Pennycook & Rand (2022). Nat Commun 13:2333. https://doi.org/10.1038/s41467-022-30073-5 · Roozenbeek, Freeman & van der Linden (2021). Psych Science 32(7):1169–1178. https://doi.org/10.1177/09567976211024535",
+  "year": 2021,
+  "claim_id": "C4",
+  "claim_text": "A single accuracy prompt improves sharing discernment.",
+  "data": "2021: Study 1 N=1,005; Twitter field N=5,379. 2022 meta-analysis: 20 experiments, N=26,863; discernment b=0.038 (71.7% over baseline); false-sharing −10%; true sharing n.s.; larger with higher CRT; null for the 32.8% failing attention checks. Replication: N=1,583 pooled; original 2.8× vs 1.4× control (interaction β=0.015, p=.017; ~50% attenuation); stage 1 (n=701) null; null among fully attentive.",
+  "status": "Replicable but smaller; moderator disagreement.",
+  "relevance": "Redirecting attention (not knowledge) changes behavior; effect scales with reflectiveness.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s41586-021-03344-2"
+}

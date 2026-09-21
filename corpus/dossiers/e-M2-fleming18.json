@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-fleming18",
+  "source": "v0",
+  "cite": "Fleming, S. M., van der Putten, E. J. & Daw, N. D. (2018). Neural mediators of changes of mind about perceptual decisions. Nat Neurosci 21, 617–624. https://doi.org/10.1038/s41593-018-0104-6",
+  "year": 2018,
+  "claim_id": "C2",
+  "claim_text": "pMFC tracks post-decision evidence; anterior PFC mediates its effect on confidence.",
+  "data": "N = 25 (behaviour), 22 (fMRI). Changes of mind 11.7%/18.4% (strong post-decision motion) vs 10.4%/14.8% (weak).",
+  "status": "Paradigm replicated in Rollwage 2020.",
+  "relevance": "Change of mind is a monitoring-mediated computation; small absolute change rates.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1038/s41593-018-0104-6"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M3-masters92",
+  "source": "v0",
+  "cite": "Masters (1992). Knowledge, knerves and know-how… British Journal of Psychology 83(3), 343–358. https://doi.org/10.1111/j.2044-8295.1992.tb02446.x — and Masters & Maxwell (2008). The theory of reinvestment. Int Rev Sport Exerc Psychol 1(2), 160–183. https://doi.org/10.1080/17509840802287218",
+  "year": 1992,
+  "claim_id": "C3",
+  "claim_text": "Skills learned with a small pool of explicit rules resist pressure; \"reinvestment\" of declarative knowledge into online control disrupts automaticity (propensity is a trait).",
+  "data": "1992: golf putting learned implicitly vs explicitly, stress via evaluation + money; explicit group deteriorated (N/effect sizes n/r).",
+  "status": "Replicated by Hardy, Mullen & Jones (1996, BJP 87:621; N = 32) and Mullen, Hardy & Oldham (2007, BJP 98:141; N = 32), both small.",
+  "relevance": "Quantity of explicit knowledge determines vulnerability to self-monitoring.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1111/j.2044-8295.1992.tb02446.x"
+}

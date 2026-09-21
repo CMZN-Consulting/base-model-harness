@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-chang16",
+  "source": "v0",
+  "cite": "Chang, Chen, Mellers & Tetlock (2016). Developing expert political judgment. Judgm. Decis. Mak. 11(5):509–526. https://doi.org/10.1017/S1930297500004599 re-checked ✓",
+  "year": 2016,
+  "claim_id": "C4",
+  "claim_text": "A <1-hour \"CHAMPS KNOW\" debiasing module improves accuracy.",
+  "data": "Brier improvement \"6 to 11% over the control condition\", consistent across tournament years; cognitive ability and practice contribute independently.",
+  "status": "Randomized; internal replication across years.",
+  "relevance": "Best causal evidence in this module that explicit metacognitive instruction improves first-order probabilistic judgment.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1017/S1930297500004599"
+}

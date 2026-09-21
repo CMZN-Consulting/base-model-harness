@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-graziano",
+  "source": "v0",
+  "cite": "Graziano & Webb (2015). Front Psychol 6:500. https://doi.org/10.3389/fpsyg.2015.00500 — Webb, Kean & Graziano (2016). J Cogn Neurosci 28:842–51. https://doi.org/10.1162/jocn_a_00931",
+  "year": 2015,
+  "claim_id": "C1",
+  "claim_text": "Awareness is a schematic model of attention used to control attention; without awareness attention is less stable, IOR reduced, more luminance-driven.",
+  "data": "Metacontrast masking; N n/r.",
+  "status": "Small literature; one of the five theories used for AI indicators (Butlin 2023).",
+  "relevance": "Direct claim that a self-model causally improves first-order control — modest behavioural effects.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3389/fpsyg.2015.00500"
+}

@@ -1,0 +1,2 @@
+# C2 causal-regulatory — PubMed
+("judgment of learning"[Title/Abstract] OR "judgements of learning"[Title/Abstract] OR "feeling of knowing"[Title/Abstract] OR metacomprehension[Title/Abstract]) AND (accuracy[Title/Abstract] OR recall[Title/Abstract] OR "study time"[Title/Abstract] OR calibration[Title/Abstract])

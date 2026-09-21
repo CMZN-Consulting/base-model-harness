@@ -1,0 +1,17 @@
+{
+  "id": "e-M5-srltheory",
+  "source": "v0",
+  "cite": "Zimmerman (2002). Theory Into Practice 41(2):64–70. https://doi.org/10.1207/s15430421tip4102_2 ; Winne & Hadwin (1998). Studying as self-regulated learning. In Hacker, Dunlosky & Graesser (Eds.), Metacognition in Educational Theory and Practice. Erlbaum. https://doi.org/10.4324/9781410602350-19 ; Pintrich (2002). Theory Into Practice 41(4):219–225. https://doi.org/10.1207/s15430421tip4104_3",
+  "year": 2002,
+  "claim_id": "C4",
+  "claim_text": "",
+  "data": "Theoretical models (forethought–performance–reflection; COPES); no effect sizes.",
+  "status": "Canonical; Jansen 2019 (ERR 28:100292) finds SRL activity only partially mediates intervention effects on achievement.",
+  "relevance": "Define the constructs the meta-analyses measure.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1207/s15430421tip4102_2"
+}

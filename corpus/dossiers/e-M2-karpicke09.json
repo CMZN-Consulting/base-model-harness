@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-karpicke09",
+  "source": "v0",
+  "cite": "Karpicke, J. D. (2009). Metacognitive control and strategy selection. JEP:General 138, 469–486. https://doi.org/10.1037/a0017341 re-checked ✓",
+  "year": 2009,
+  "claim_id": "C2",
+  "claim_text": "Once recalled, learners believe items are learned and drop them, forgoing retrieval practice.",
+  "data": "N = 30/42/48/30. Exp 1 one-week recall: .78 (repeated test) vs .39 (study) vs .35 (drop). Exp 2 self-regulated: 60% drop, 25% test, 15% study; recall .46 vs .78 experimenter-controlled, F(1,50) = 15.62.",
+  "status": "Tullis, Finley & Benjamin 2013 (Mem Cogn 41:429): appreciation of testing emerges only with guidance.",
+  "relevance": "Monitoring illusion → harmful control decision; quantified cost.",
+  "check": "confirmed",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0017341"
+}

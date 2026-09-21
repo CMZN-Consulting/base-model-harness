@@ -1,0 +1,17 @@
+{
+  "id": "e-M8-boo21",
+  "source": "v0",
+  "cite": "Booch et al. (2021). Thinking fast and slow in AI. AAAI 2021, 15042–15046. https://doi.org/10.1609/aaai.v35i17.17765 ; Ganapini et al. (2025). Fast, slow, and metacognitive thinking in AI. npj AI 1:27. https://doi.org/10.1038/s44387-025-00027-5",
+  "year": 2021,
+  "claim_id": "C5",
+  "claim_text": "",
+  "data": "SOFAI grid navigation: metacognitive arbitration beats S1-only and S2-only on reward/length with less time; S2 usage falls from 70% as S1 improves; risk-aversion=1 cuts constraint violations ~8 → ~1 per trajectory. Khandelwal et al. 2025 (arXiv:2508.17959): SOFAI-LM matches/exceeds LRMs on graph coloring/code debugging at lower time (numbers n/r).",
+  "status": "Single-group program.",
+  "relevance": "Explicit meta-controller choosing between solvers — helps when it holds a real model of solver reliability.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1609/aaai.v35i17.17765"
+}

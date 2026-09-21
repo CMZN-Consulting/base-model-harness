@@ -1,0 +1,17 @@
+{
+  "id": "dump-ramirez-2006",
+  "source": "dump",
+  "cite": "Ramírez-Esparza et al. (2006). Spanish–English BFI. Higher E/A/C in English; r=.80 rank-order; DIF not translation artifact; Simpatía in open-ended Spanish.",
+  "year": 2006,
+  "claim_id": "C4",
+  "claim_text": "Ramírez-Esparza et al. (2006). Spanish–English BFI. Higher E/A/C in English; r=.80 rank-order; DIF not translation artifact; Simpatía in open-ended Spanish.",
+  "data": "n/r",
+  "status": "dump-seed empirical; inherited; not wave-1",
+  "relevance": "inherited from dump-from-dl-2026-09-20; not wave-1 screened",
+  "check": "not re-checked",
+  "stance": "for",
+  "wave": "seed",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": null
+}

@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-galvin03",
+  "source": "v0",
+  "cite": "Galvin, S. J., Podd, J. V., Drga, V., & Whitmore, J. (2003). Type 2 tasks in the theory of signal detectability: Discrimination between correct and incorrect decisions. Psychonomic Bulletin & Review, 10(4), 843–876. https://doi.org/10.3758/BF03196546",
+  "year": 2003,
+  "claim_id": "C2",
+  "claim_text": "Type-2 ROCs derive from Type-1 distributions; Type-2 performance is constrained by Type-1; transformed Type-2 ratings are not Type-1 data.",
+  "data": "analytic.",
+  "status": "foundational (basis of meta-d′).",
+  "relevance": "Formalizes why raw confidence–accuracy association is not \"metacognition\".",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/BF03196546"
+}

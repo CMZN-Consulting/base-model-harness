@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-botvinick01",
+  "source": "v0",
+  "cite": "Botvinick, M. M., Braver, T. S., Barch, D. M., Carter, C. S. & Cohen, J. D. (2001). Conflict monitoring and cognitive control. Psychol Rev 108, 624–652. https://doi.org/10.1037/0033-295X.108.3.624",
+  "year": 2001,
+  "claim_id": "C2",
+  "claim_text": "ACC monitors response conflict and drives control adjustments (conflict adaptation).",
+  "data": "Two computational modelling studies; no behavioural N.",
+  "status": "Mayr, Awh & Laurey 2003 (Nat Neurosci 6:450): adaptation vanishes without stimulus repetitions; Braem et al. 2019 (TiCS 23:769) consensus on confound-minimized measures.",
+  "relevance": "Subpersonal monitoring→control loop; effects survive but are smaller than originally claimed.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/0033-295X.108.3.624"
+}

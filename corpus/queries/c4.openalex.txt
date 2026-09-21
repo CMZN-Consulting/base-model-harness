@@ -1,0 +1,3 @@
+# C4 doxastic — OpenAlex filter= (Amendment 3)
+# growth mindset / MBCT / evidentiality as tokens are bags. Keep quoted claim phrases + dump CFS / Russian blues.
+filter=type:article|preprint|review,title_and_abstract.search:"cognitive reflection test"|"bias blind spot"|Dunning-Kruger|"metacognitive therapy"|"cultural frame switching"|"Russian blues"|"actively open-minded thinking"

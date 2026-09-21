@@ -1,0 +1,24 @@
+{
+  "frozen": "2026-09-20",
+  "note": "Hashes are sha256 of file bytes as committed. PROTOCOL.md is frozen; query files are frozen at first wave-1 run. Amendments append to PROTOCOL.md and add a new manifest line — they do not rewrite these hashes.",
+  "files": {
+    "PROTOCOL.md": "c606b62857f0a9bf9156efa0298fa5a749028223ed615c0233dc37866c5ed929",
+    "exclusion-vocabulary.json": "3dba1f66071f6a2ec0b8f3e93f1b8339d8673f8c9c9b3b4cb589c73d58a79ad0",
+    "queries/c1.crossref.txt": "3af3e4db3a2e0f38519cc97f8dec34c932ba8187c32d025d299a69fc1863489c",
+    "queries/c1.openalex.txt": "0c7113361d2b69f9ee52045cd95a029447e0af77a4cc5b777998972654706c29",
+    "queries/c1.pubmed.txt": "cff0cf29a3f9f7e9ec440e2cf0ebbd711d20751083d5cfd83562d3b3e0a900ac",
+    "queries/c2.crossref.txt": "21630cce49fe205526ded5d1ded5f77ad30856d8a55c21801308e54c6f60c5fb",
+    "queries/c2.openalex.txt": "4e3687de28c10fca57cc6af3f2529d4dd824963f6a2b462331bb5eb2357acae0",
+    "queries/c2.pubmed.txt": "e2b899f5ea749c7d6fa06a96557b202ab011b3557abc6247b9d2e7b8b23413a7",
+    "queries/c3.crossref.txt": "5a96899fb1e28fa4393839ff92da3a743668f8cbc93a7d8147e73f687b59fcee",
+    "queries/c3.openalex.txt": "7dbe5d92ff1d91795644e4ecee42da2ad9757650175219dbf9f56695bef8b504",
+    "queries/c3.pubmed.txt": "8bf4bc171298dad112c606be8e1b3b84088474ce4856c0bbdfc7b4631b9b3517",
+    "queries/c4.crossref.txt": "ca76b6610cc10e816ccba5aaaddd95e55f2085363d068d6aa5f53a2416c90fd3",
+    "queries/c4.openalex.txt": "357ca09d631a4118e92e7b0ef503f8e7b8d7df54aca9ea59f885697760fec1d6",
+    "queries/c4.pubmed.txt": "e404f821b7b0b79ccf744386118322653aeee495ff67286bdbda29549a592df8",
+    "queries/c5.arxiv.txt": "31eb57ac96d0127c13b630466c2f5832ab67d8b3b48392c910da068d66c25a81",
+    "queries/c5.crossref.txt": "340e2938677b01f7fa74b86f38a48b6fe734ad627020630322bc9469760573d7",
+    "queries/c5.openalex.txt": "708eb25313ae1c1b1527dc90cfd571274d14d1551211212dd03a0389e452595f",
+    "queries/c5.pubmed.txt": "7854b1eba7696576753e52469a593f505a37b0c9a9809a64fdad0135db289cef"
+  }
+}

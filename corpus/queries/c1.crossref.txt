@@ -1,0 +1,5 @@
+# C1 constitutive — Crossref query.title phrases (Amendment 3)
+# Probe of query.bibliographic was 2620796. One phrase per line; union is the set.
+metacognitive efficiency
+higher-order thought
+awareness dissociation

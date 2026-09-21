@@ -1,0 +1,17 @@
+{
+  "id": "e-M1-massonrotello09",
+  "source": "v0",
+  "cite": "Masson, M. E. J., & Rotello, C. M. (2009). Sources of bias in the Goodman–Kruskal gamma coefficient. JEP: LMC, 35(2), 509–527. https://doi.org/10.1037/a0014876 added",
+  "year": 2009,
+  "claim_id": "C2",
+  "claim_text": "Empirical G \"systematically deviates from its actual value under realistic conditions\"; alternatives recommended.",
+  "data": "simulations (values n/r).",
+  "status": "single study; endorsed by Fleming & Lau 2014.",
+  "relevance": "Undermines the metamemory literature's default resolution statistic.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0014876"
+}

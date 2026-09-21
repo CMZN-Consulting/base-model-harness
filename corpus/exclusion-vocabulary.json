@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "reasons": [
+    "not-empirical",
+    "narrative-review",
+    "editorial",
+    "dissertation-only",
+    "scale-development",
+    "measurement-only",
+    "no-metalevel",
+    "no-first-order-outcome",
+    "animal-not-dissociation",
+    "theory-outside-locked-set",
+    "language",
+    "duplicate",
+    "retracted",
+    "unretrievable"
+  ],
+  "decisions": ["include", "exclude", "umbrella-covered", "pending", "retired"],
+  "stances": ["for", "against", "mixed", "null", "methods"],
+  "claims": ["C1", "C2", "C3", "C4", "C5"],
+  "fulltext": ["seen", "abstract-only", "paywalled"],
+  "locked_theory": [
+    "Flavell 1979",
+    "Nelson & Narens 1990",
+    "Ryle 1949",
+    "Fleming & Daw 2017"
+  ]
+}

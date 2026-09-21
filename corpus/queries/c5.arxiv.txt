@@ -1,0 +1,3 @@
+# C5 computational — arXiv search_query (Amendment 3: restrict to cs.AI / cs.CL / cs.LG)
+# Unrestricted probe was 23009.
+(all:"self-critique" OR all:"self-correction" OR all:"self-consistency" OR all:"process reward model" OR all:"semantic entropy" OR all:"reflection tokens") AND (cat:cs.AI OR cat:cs.CL OR cat:cs.LG)

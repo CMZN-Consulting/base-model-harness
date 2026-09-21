@@ -1,0 +1,17 @@
+{
+  "id": "e-M6-proust2013",
+  "source": "v0",
+  "cite": "Proust (2013). The Philosophy of Metacognition. OUP. https://doi.org/10.1093/acprof:oso/9780199602162.001.0001",
+  "year": 2013,
+  "claim_id": "C1",
+  "claim_text": "Procedural/evaluative metacognition (feelings of knowing) is distinct from metarepresentational mindreading and does not require concepts of mental states.",
+  "data": "Conceptual, drawing on animal and developmental data.",
+  "status": "Standard reference; opposed by Carruthers.",
+  "relevance": "Splits the thesis in two — noetic feelings can control cognition without meta-representation.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1093/acprof:oso/9780199602162.001.0001"
+}

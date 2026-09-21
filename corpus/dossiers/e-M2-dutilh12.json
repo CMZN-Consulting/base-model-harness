@@ -1,0 +1,17 @@
+{
+  "id": "e-M2-dutilh12",
+  "source": "v0",
+  "cite": "Dutilh, G., Vandekerckhove, J., Forstmann, B. U., Keuleers, E., Brysbaert, M. & Wagenmakers, E.-J. (2012). Testing theories of post-error slowing. Atten Percept Psychophys 74, 454–465. https://doi.org/10.3758/s13414-011-0243-2",
+  "year": 2012,
+  "claim_id": "C2",
+  "claim_text": "DDM decomposition: PES = increased boundary separation (+ some bias), not distraction.",
+  "data": "39 participants × 28,074 lexical-decision trials. Post-error accuracy slightly higher for low-frequency words (BF10 = 51.8); −0.7% for nonwords (BF10 = 10).",
+  "status": "Contested: Purcell & Kiani 2016 (Neuron 89:658) find bound increase plus reduced sensitivity (humans, monkeys); Wessel 2018 adaptive-orienting synthesis.",
+  "relevance": "Error monitoring → caution; benefit to accuracy marginal.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.3758/s13414-011-0243-2"
+}

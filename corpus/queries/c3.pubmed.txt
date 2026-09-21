@@ -1,0 +1,2 @@
+# C3 reactive — PubMed
+("verbal overshadowing"[Title/Abstract] OR "self-explanation"[Title/Abstract] OR "think-aloud"[Title/Abstract] OR "judgment of learning"[Title/Abstract]) AND (reactivity[Title/Abstract] OR accuracy[Title/Abstract] OR memory[Title/Abstract] OR performance[Title/Abstract])

@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-hilton01",
+  "source": "v0",
+  "cite": "Hilton (2001). The psychology of financial decision-making. J. Psychol. Financ. Markets 2(1):37–53. https://doi.org/10.1207/S15327760JPFM0201_4",
+  "year": 2001,
+  "claim_id": "C4",
+  "claim_text": "\"Seven deadly sins\" of decision-making applied to trading, dealing, analysis; selection/training/decision-aid implications.",
+  "data": "Review.",
+  "status": "",
+  "relevance": "",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1207/S15327760JPFM0201_4"
+}

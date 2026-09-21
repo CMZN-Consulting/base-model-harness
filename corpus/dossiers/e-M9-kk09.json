@@ -1,0 +1,17 @@
+{
+  "id": "e-M9-kk09",
+  "source": "v0",
+  "cite": "Kahneman & Klein (2009). Conditions for intuitive expertise: A failure to disagree. Am. Psychol. 64(6):515–526. https://doi.org/10.1037/a0016755",
+  "year": 2009,
+  "claim_id": "C4",
+  "claim_text": "Intuition is trustworthy only in predictable environments with learnable regularities; \"subjective experience is not a reliable indicator of judgment accuracy.\"",
+  "data": "Conceptual.",
+  "status": "Formalized as kind/wicked environments — Hogarth (2001, Educating Intuition, U. Chicago Press); Hogarth, Lejarraga & Soyer (2015, Curr. Dir. Psychol. Sci. 24(5):379–385).",
+  "relevance": "Confidence is diagnostic only in kind environments; most trading feedback is wicked.",
+  "check": "inherited-v0-not-full-text",
+  "stance": null,
+  "wave": "v0",
+  "fulltext": "abstract-only",
+  "locked": false,
+  "url": "https://doi.org/10.1037/a0016755"
+}

@@ -1,4 +1,4 @@
-/** Types for the claim-complete corpus. Keep in lockstep with PROTOCOL.md and exclusion-vocabulary.json. */
+/** Types for the claim-complete corpus. Keep in lockstep with exclusion-vocabulary.json and the protocol in endurance-desk-docs basemodel/metacognition/PROTOCOL.md. */
 
 export const CLAIMS = ["C1", "C2", "C3", "C4", "C5"] as const;
 export type Claim = (typeof CLAIMS)[number];

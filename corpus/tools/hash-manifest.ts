@@ -6,7 +6,7 @@ import { loadQueryFiles } from "./query-files.ts";
 
 export const CORPUS_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const HASHED_STATIC = ["PROTOCOL.md", "exclusion-vocabulary.json"] as const;
+const HASHED_STATIC = ["exclusion-vocabulary.json"] as const;
 
 export function sha256Bytes(bytes: Uint8Array | string): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -33,7 +33,7 @@ export async function buildManifest(root = CORPUS_ROOT): Promise<Manifest> {
   }
   return {
     frozen: "2026-09-20",
-    note: "Hashes are sha256 of file bytes as committed. PROTOCOL.md is frozen; query files are frozen at first wave-1 run. Amendments append to PROTOCOL.md and add a new manifest line — they do not rewrite these hashes.",
+    note: "Hashes are sha256 of file bytes as committed. Query files are frozen at the first wave-1 run. PROTOCOL.md moved to endurance-desk-docs basemodel/metacognition/PROTOCOL.md; sha256 at the move was c606b62857f0a9bf9156efa0298fa5a749028223ed615c0233dc37866c5ed929.",
     files,
   };
 }

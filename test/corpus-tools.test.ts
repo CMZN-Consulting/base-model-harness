@@ -199,11 +199,14 @@ describe("corpus index living state", () => {
     expect(rows.find((row) => row.id === "e-M2-yang23")?.umbrella).toBe("u-yang23");
   });
 
-  test("WAVE-STATUS refuses the masthead", async () => {
-    const text = await readFile(join(CORPUS_ROOT, "WAVE-STATUS.md"), "utf8");
+  test("reader prose is on the desk shelf, not in this tree", async () => {
+    const desk = join(CORPUS_ROOT, "..", "..", "endurance-desk-docs", "basemodel", "metacognition");
+    await expect(readFile(join(CORPUS_ROOT, "WAVE-STATUS.md"), "utf8")).rejects.toThrow();
+    await expect(readFile(join(CORPUS_ROOT, "PROTOCOL.md"), "utf8")).rejects.toThrow();
+    const text = await readFile(join(desk, "WAVE-STATUS.md"), "utf8");
     expect(text).toContain("unlocked");
     expect(text).not.toContain("This repository holds every English-language");
-    const c1 = await readFile(join(CORPUS_ROOT, "verdicts", "C1.md"), "utf8");
+    const c1 = await readFile(join(desk, "verdicts", "C1.md"), "utf8");
     expect(c1).toContain("Linguistic individual");
     expect(c1).toContain("not locked");
   });

@@ -1,6 +1,6 @@
 # Claim-complete corpus
 
-This tree is the machine: frozen queries, the row index, and the fetch and screen tools. The prose — protocol, wave status, verdicts, dump notes, and the census — lives only in `endurance-desk-docs` at `basemodel/metacognition/`. The sitting does not read either tree.
+This tree is the machine: frozen queries and the fetch and screen tools. The prose and the study records (`index.jsonl`, `numbers.jsonl`, `v0-entries.jsonl`) live only in `endurance-desk-docs` at `basemodel/metacognition/`. The sitting does not read either tree.
 
 Wave-1 is **unlocked**. Status and rules are on that shelf.
 
@@ -8,11 +8,11 @@ Wave-1 is **unlocked**. Status and rules are on that shelf.
 MANIFEST.json          sha256 of the frozen queries and the exclusion vocabulary
 queries/               one frozen Boolean query per claim per database
 v0/                    untouched import of the 2026-09-06 artifact
-index.jsonl            Layer A — one row per work
+index.jsonl            on the desk shelf — Layer A, one row per work
 umbrellas/             Layer B — existing SRs cover clusters
 dossiers/              Layer C — v0 + dump includes + later uncovered includes
 prisma/                flow tables
-numbers.jsonl          second-agent ledger (v0 inherited)
+numbers.jsonl          on the desk shelf — second-agent ledger (v0 inherited)
 screen/                dual-screen prompts A and B, plus vote files
 tools/                 fetch, normalize, dedup, screen, hash, build
 ```

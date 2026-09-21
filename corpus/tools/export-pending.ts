@@ -1,5 +1,6 @@
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { INDEX_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { readIndex } from "./index-io.ts";
 
@@ -31,7 +32,7 @@ async function nextBatchIndex(dir: string): Promise<number> {
 if (import.meta.main) {
   const sizeArg = process.argv.find((arg) => arg.startsWith("--size="));
   const size = sizeArg !== undefined ? Number(sizeArg.slice("--size=".length)) : BATCH;
-  const rows = await readIndex(join(CORPUS_ROOT, "index.jsonl"));
+  const rows = await readIndex(INDEX_PATH);
   const pending = rows.filter(
     (row) => row.decision === "pending" && row.screen_a === null && row.screen_b === null,
   );

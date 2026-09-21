@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { INDEX_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { prismaCounts, readIndex } from "./index-io.ts";
 import { mergeKey, normalizeDoi, normalizePmid, normalizeTitle } from "./normalize.ts";
@@ -28,7 +29,7 @@ function pair(a: IndexRow, b: IndexRow): { left: string; right: string; title: s
 }
 
 if (import.meta.main) {
-  const rows = await readIndex(join(CORPUS_ROOT, "index.jsonl"));
+  const rows = await readIndex(INDEX_PATH);
   const counts = prismaCounts(rows);
 
   const byMerge = new Map<string, IndexRow[]>();

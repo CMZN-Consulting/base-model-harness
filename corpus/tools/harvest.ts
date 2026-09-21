@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Hit, QueryFile, Retrieval } from "./schema.ts";
+import { INDEX_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import {
   countHits,
@@ -140,7 +141,7 @@ if (import.meta.main) {
     (a, b) =>
       rank(a.database) - rank(b.database) || (claimRank[a.claim] ?? 9) - (claimRank[b.claim] ?? 9),
   );
-  const indexPath = join(CORPUS_ROOT, "index.jsonl");
+  const indexPath = INDEX_PATH;
   let rows = await readIndex(indexPath);
   const audit: CellAudit[] = [];
   const already = (claim: string, database: string): boolean =>

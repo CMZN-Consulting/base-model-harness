@@ -2,6 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Claim, Database, Hit, Retrieval } from "./schema.ts";
 import { normalizeDoi, normalizePmid } from "./normalize.ts";
+import { INDEX_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { loadQueryFiles } from "./query-files.ts";
 import { ingestHits, readIndex, writeIndex } from "./index-io.ts";
@@ -399,7 +400,7 @@ if (import.meta.main) {
     wrote: false,
   };
   if (write) {
-    const indexPath = join(CORPUS_ROOT, "index.jsonl");
+    const indexPath = INDEX_PATH;
     const rows = await readIndex(indexPath);
     await writeIndex(indexPath, ingestHits(rows, result.hits, `w1-${claim.toLowerCase()}`));
     audit.wrote = true;

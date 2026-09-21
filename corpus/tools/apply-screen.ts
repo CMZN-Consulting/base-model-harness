@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { INDEX_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { readIndex, writeIndex } from "./index-io.ts";
 import { buildPrisma } from "./prisma.ts";
@@ -79,7 +80,7 @@ async function loadVoteDir(dir: string): Promise<Map<string, ScreenVote>> {
 
 if (import.meta.main) {
   const force = process.argv.includes("--force");
-  const indexPath = join(CORPUS_ROOT, "index.jsonl");
+  const indexPath = INDEX_PATH;
   const rows = await readIndex(indexPath);
   const votesA = await loadVoteDir(join(CORPUS_ROOT, "screen", "votes", "A"));
   const votesB = await loadVoteDir(join(CORPUS_ROOT, "screen", "votes", "B"));

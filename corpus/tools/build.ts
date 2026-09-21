@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { INDEX_PATH, NUMBERS_PATH, V0_ENTRIES_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT, writeManifest } from "./hash-manifest.ts";
 import { dumpWorkToRow, DUMP_WORKS } from "./dump-seed.ts";
 import { mergeKey } from "./normalize.ts";
@@ -98,7 +99,7 @@ export async function buildCorpus(root = CORPUS_ROOT): Promise<{
   umbrellas: number;
   dump: number;
 }> {
-  const indexPath = join(root, "index.jsonl");
+  const indexPath = INDEX_PATH;
   const rows = parseIndex(await readFile(indexPath, "utf8"));
   const byId = new Map(rows.map((row) => [row.id, row]));
   const byKey = new Map(rows.map((row) => [mergeKey(row), row.id]));
@@ -146,7 +147,7 @@ export async function buildCorpus(root = CORPUS_ROOT): Promise<{
   const next = [...byId.values()];
   await writeFile(indexPath, serializeIndex(next), "utf8");
 
-  const entries = (await readFile(join(root, "v0", "entries.jsonl"), "utf8"))
+  const entries = (await readFile(V0_ENTRIES_PATH, "utf8"))
     .split("\n")
     .filter((line) => line.trim().length > 0)
     .map((line) => JSON.parse(line) as V0Entry);
@@ -191,7 +192,7 @@ export async function buildCorpus(root = CORPUS_ROOT): Promise<{
     locked: false,
   }));
   await writeFile(
-    join(root, "numbers.jsonl"),
+    NUMBERS_PATH,
     ledger.map((row) => JSON.stringify(row)).join("\n") + "\n",
     "utf8",
   );

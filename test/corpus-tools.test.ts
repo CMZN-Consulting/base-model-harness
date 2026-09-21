@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { INDEX_PATH } from "../corpus/tools/desk-paths.ts";
 import { DUMP_WORKS, dumpWorkToRow } from "../corpus/tools/dump-seed.ts";
 import { buildManifest, CORPUS_ROOT, verifyManifest } from "../corpus/tools/hash-manifest.ts";
 import { ingestHits, parseIndex, prismaCounts, waveLocked } from "../corpus/tools/index-io.ts";
@@ -164,7 +165,7 @@ describe("corpus queries and manifest", () => {
 
 describe("corpus index living state", () => {
   test("v0 is 350 and wave-1 is not locked", async () => {
-    const rows = parseIndex(await readFile(join(CORPUS_ROOT, "index.jsonl"), "utf8"));
+    const rows = parseIndex(await readFile(INDEX_PATH, "utf8"));
     const v0 = rows.filter((row) => row.v0_id !== null);
     expect(v0).toHaveLength(350);
     expect(rows.some((row) => row.id === "e-M9-journals" && row.decision === "retired")).toBe(true);
@@ -190,7 +191,7 @@ describe("corpus index living state", () => {
   });
 
   test("umbrellas point at existing v0 SRs", async () => {
-    const rows = parseIndex(await readFile(join(CORPUS_ROOT, "index.jsonl"), "utf8"));
+    const rows = parseIndex(await readFile(INDEX_PATH, "utf8"));
     const ids = new Set(rows.map((row: IndexRow) => row.id));
     for (const umbrella of UMBRELLAS) {
       expect(ids.has(umbrella.index_id)).toBe(true);

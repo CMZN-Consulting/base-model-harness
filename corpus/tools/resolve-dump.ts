@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { INDEX_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { getText, parseOpenAlexWorks } from "./fetch.ts";
 import { readIndex, writeIndex } from "./index-io.ts";
@@ -29,7 +30,7 @@ export function pickDumpMatch(
 }
 
 if (import.meta.main) {
-  const indexPath = join(CORPUS_ROOT, "index.jsonl");
+  const indexPath = INDEX_PATH;
   const rows = await readIndex(indexPath);
   const audit: Array<Record<string, unknown>> = [];
   const next = [...rows];

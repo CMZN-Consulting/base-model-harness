@@ -1,6 +1,6 @@
 # Claim-complete corpus
 
-Source of truth for the living map of studies that _directly test_ C1–C5. The Claude artifact is a view. The sitting does not read this tree.
+This tree is the machine: frozen queries, the hashed protocol, the row index, and the fetch and screen tools. The reader copy of the prose — protocol, wave status, verdicts, dump notes, and the census — is `basemodel/metacognition/` in `endurance-desk-docs`. Do not edit that shelf in place. The sitting does not read either tree.
 
 Wave-1 is **unlocked**. See `WAVE-STATUS.md` and `PROTOCOL.md`.
 

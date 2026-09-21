@@ -11,9 +11,9 @@ The masthead sentence in PROTOCOL.md is the target, not a fact.
 | index total | 14,616 |
 | v0 linked | 350 |
 | dump seed | 31 |
-| include / exclude / pending | 1,081 / 3,260 / 10,274 |
-| dual-screen agree / await human | 3,749 / 0 |
-| still unscreened (have an abstract) | 10,274 |
+| include / exclude / pending | 1,219 / 3,534 / 9,862 |
+| dual-screen agree / await human | 4,161 / 68 |
+| still unscreened (have an abstract) | 9,794 |
 | no abstract → `unretrievable` | 1,620 (15 PubMed + 1,605 OpenAlex) |
 
 ## Cells
@@ -40,7 +40,7 @@ That command skips cells already on the index and continues C1 from the scratch 
 ## Why it is not locked
 
 1. OpenAlex C1 is incomplete. Crossref did not run.
-2. Retrieved rows with abstracts are still being dual-screened. Batches `035`–`058` are done; `059` onward are not.
+2. Retrieved rows with abstracts are still being dual-screened. Batches `035`–`070` are done; `071` onward are not.
 3. The 212 disagreements have a tie-break in `corpus/screen/human/rulings-*.jsonl` (32 include, 180 exclude). Overturn any line by replacing its `human` value.
 4. New includes are not dossiered or umbrella-covered.
 5. Verdicts remain inherited.

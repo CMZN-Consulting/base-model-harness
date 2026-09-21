@@ -1,0 +1,10 @@
+{"id":"w1-c5-00200","human":"exclude:no-metalevel","note":"Reasoning accuracy on six benchmarks stays comparable while a difficulty prior changes how many self-consistency samples are drawn."}
+{"id":"w1-c5-00202","human":"include C5","note":"System-1 answer entropy gates System-2 self-consistency, and reasoning performance is reported with the token and latency results."}
+{"id":"w1-c5-00212","human":"exclude:no-metalevel","note":"Instruction-following scores are first-order, but iterative error feedback is the shared benchmark harness rather than a meta-loop tested as the cause of the score."}
+{"id":"w1-c5-00216","human":"exclude:duplicate","note":"This is the same AutoLabs liquid-handler study as w1-c5-00012."}
+{"id":"w1-c5-00258","human":"exclude:measurement-only","note":"The quantified test-time result is the generative reward model's step-judgment score on ProcessBench, so the scored object is the monitor."}
+{"id":"w1-c5-00275","human":"exclude:no-metalevel","note":"Math and code benchmark scores are first-order, but regeneration is gated by negative user feedback so as to avoid self-assessment, and multipath decoding is a search change."}
+{"id":"w1-c5-00283","human":"include C5","note":"Math-benchmark and hallucination-leaderboard scores are first-order; step-level agreement across rollouts is the monitor reward inside group-relative policy optimization."}
+{"id":"w1-c5-00293","human":"exclude:no-metalevel","note":"Text-classification accuracy is first-order, but corrective in-context examples are ground-truth labels placed in the prompt, not a monitor used as cause."}
+{"id":"w1-c5-00304","human":"exclude:no-metalevel","note":"MATH, GSM8K, and AIME accuracy is first-order, but KV-cache transfer versus text re-encoding is a cheaper implementation of the same process reward."}
+{"id":"w1-c5-00313","human":"exclude:no-metalevel","note":"STEM reasoning accuracy is first-order, but thought-level pruning is a compute filter on an already-sampled self-consistency pool."}

@@ -1,0 +1,40 @@
+{"id":"w1-c5-00727","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Planning success comes from encoding the query as a satisfiability problem for an external solver."}
+{"id":"w1-c5-00728","decision":"include","claim":"C5","reason":null,"note":"A medical process-reward verifier is applied at inference and downstream medical question-answering accuracy rises by 3.2 to 6.7 points."}
+{"id":"w1-c5-00729","decision":"include","claim":"C5","reason":null,"note":"Self-consistency decoding is tested as a zero-shot classifier variant and does not raise multi-label topic accuracy."}
+{"id":"w1-c5-00730","decision":"exclude","claim":null,"reason":"no-metalevel","note":"The protocol scores whether models apply one consistent reading of an ambiguous entity."}
+{"id":"w1-c5-00731","decision":"include","claim":"C5","reason":null,"note":"The self-correction module reduces SQL execution errors, and the step-by-step system beats direct inference on identifier match rate."}
+{"id":"w1-c5-00732","decision":"exclude","claim":null,"reason":"measurement-only","note":"ECLIPSE is scored by hallucination-detection AUC on a synthetic financial question set."}
+{"id":"w1-c5-00733","decision":"include","claim":"C5","reason":null,"note":"Line-level process rewards and value initialization from a process reward model raise reinforcement-learning code generation."}
+{"id":"w1-c5-00734","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Self-consistency is a distribution-matching loss for partial point-cloud registration."}
+{"id":"w1-c5-00735","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Semantic entropy is an information-theoretic quantity over causal graphs in a theoretical analysis."}
+{"id":"w1-c5-00736","decision":"include","claim":"C5","reason":null,"note":"A step-level correctness discriminator steers chain-of-thought decoding and raises final-answer accuracy on math and symbolic tasks."}
+{"id":"w1-c5-00737","decision":"include","claim":"C5","reason":null,"note":"A process reward model selects slow, normal, fast, or skip steps, and benchmark accuracy is maintained or improved."}
+{"id":"w1-c5-00738","decision":"include","claim":"C5","reason":null,"note":"Self-consistency, a generative critic, and a trained process reward model are compared on visual multiple-choice accuracy."}
+{"id":"w1-c5-00739","decision":"include","claim":"C5","reason":null,"note":"Claim-level falsification reallocates test-time compute and raises accuracy over pass@1 and self-consistency."}
+{"id":"w1-c5-00740","decision":"include","claim":"C5","reason":null,"note":"Logic-space monitoring drops weak cross-lingual reasoning paths before voting, and accuracy stays competitive at lower token cost."}
+{"id":"w1-c5-00741","decision":"include","claim":"C5","reason":null,"note":"Process reward models from OmegaPRM, combined with weighted self-consistency, raise MATH500 and GSM8K success rates."}
+{"id":"w1-c5-00742","decision":"include","claim":"C5","reason":null,"note":"An evaluation player that builds executable verifiers is trained with planning and execution, and math and general reasoning scores rise."}
+{"id":"w1-c5-00743","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Self-consistency is a geometric property of a Bayesian space-partition prior used for regression forests."}
+{"id":"w1-c5-00744","decision":"include","claim":"C5","reason":null,"note":"Citation-quality weights alter self-consistency votes, and factuality scores rise by up to 7% on FEVER."}
+{"id":"w1-c5-00745","decision":"include","claim":"C5","reason":null,"note":"An off-the-shelf natural-language-inference model scores answer compatibility and a solver revises question-answering choices, raising accuracy."}
+{"id":"w1-c5-00746","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Self-consistency names a backward-SDE training loss for PDE solvers, scored against PINNs."}
+{"id":"w1-c5-00747","decision":"exclude","claim":null,"reason":"no-metalevel","note":"The varied factor is output length under adversarial prompts, with safety as the reported endpoint."}
+{"id":"w1-c5-00748","decision":"include","claim":"C5","reason":null,"note":"A sequential probability-ratio test stops self-consistency sampling once answers agree, and task accuracy stays comparable to full sampling."}
+{"id":"w1-c5-00749","decision":"include","claim":"C5","reason":null,"note":"Majority vote over paraphrases of the same math problem raises accuracy relative to ordinary self-consistency."}
+{"id":"w1-c5-00750","decision":"include","claim":"C5","reason":null,"note":"Self-consistency is one of the prompting conditions tested, and majority voting improves robustness on exact computation tasks."}
+{"id":"w1-c5-00751","decision":"exclude","claim":null,"reason":"no-metalevel","note":"The accuracy gain under a fixed time budget is attributed to a faster Mamba reasoner that can draw more self-consistency samples."}
+{"id":"w1-c5-00752","decision":"include","claim":"C5","reason":null,"note":"Power sampling changes self-consistency accuracy by up to 18.5 points, and a repaired target with weighted self-consistency reverses that loss."}
+{"id":"w1-c5-00753","decision":"exclude","claim":null,"reason":"no-metalevel","note":"The accuracy gain is attributed to diversified continuous latent thoughts, with self-consistency used as a scaling baseline."}
+{"id":"w1-c5-00754","decision":"include","claim":"C5","reason":null,"note":"A process reward model selects edge-cloud collaboration steps during search, and GSM8K and MATH-500 accuracy rises."}
+{"id":"w1-c5-00755","decision":"exclude","claim":null,"reason":"not-empirical","note":"The paper argues that linguistic self-reports cannot secure a model sandbox and reports no task measurement."}
+{"id":"w1-c5-00756","decision":"include","claim":"C5","reason":null,"note":"A process reward model supplies subgoal, redundancy, and action rewards for web-agent training, and task success rises."}
+{"id":"w1-c5-00757","decision":"exclude","claim":null,"reason":"not-empirical","note":"The abstract proposes an evaluator of chatbot emotional consistency and reports no experiment."}
+{"id":"w1-c5-00758","decision":"exclude","claim":null,"reason":"measurement-only","note":"DINCO is scored by how calibrated and usable its verbalized confidence is, relative to self-consistency."}
+{"id":"w1-c5-00759","decision":"include","claim":"C5","reason":null,"note":"The agent retries a failed text-game task by self-correcting, and two of six previously failed tasks are completed."}
+{"id":"w1-c5-00760","decision":"include","claim":"C5","reason":null,"note":"Best-of-5 selection with a process reward model narrows the LSAT accuracy gap, and removing the thinking trace lowers accuracy."}
+{"id":"w1-c5-00761","decision":"include","claim":"C5","reason":null,"note":"Adding self-consistency at inference moves BIRD private-test SQL accuracy from 73.56% to 75.68%."}
+{"id":"w1-c5-00762","decision":"include","claim":"C5","reason":null,"note":"Stored self-critiques are reused as task guidance, and classification accuracy rises by 8.1 points over zero-shot."}
+{"id":"w1-c5-00763","decision":"include","claim":"C5","reason":null,"note":"Graph-based claim risk scores select which generated facts to repair, and unsupported content falls while task quality is kept."}
+{"id":"w1-c5-00764","decision":"include","claim":"C5","reason":null,"note":"Prompt-level self-consistency marks uncertain training prompts for heavier reward weight, and multi-domain alignment scores rise."}
+{"id":"w1-c5-00765","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Surprisal reweighting stabilizes policy entropy in reinforcement learning, and reflection-token growth is a training side effect."}
+{"id":"w1-c5-00766","decision":"exclude","claim":null,"reason":"no-metalevel","note":"Benchmark gains come from gradient revision of diffusion latents under an expert causal topology during generation."}

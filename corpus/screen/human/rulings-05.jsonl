@@ -1,0 +1,10 @@
+{"id":"w1-c4-00063","human":"exclude:narrative-review","note":"Twelve MCT trials are summarized from a PubMed search without a pooled estimate or systematic synthesis."}
+{"id":"w1-c4-00072","human":"include C4"}
+{"id":"w1-c4-00077","human":"include C4"}
+{"id":"w1-c4-00088","human":"exclude:no-first-order-outcome","note":"The pooled pre-post effect is PTSD symptom reduction, which is not accuracy, learning, relapse, decision calibration, or a model task score."}
+{"id":"w1-c4-00091","human":"exclude:no-metalevel","note":"MBCT, psychoeducation, and treatment as usual are compared on BDNF and neuropsychological scores without a meta-level construct used as cause or mediator."}
+{"id":"w1-c4-00095","human":"exclude:measurement-only","note":"Self-versus-other predictions are compared with the actual repetition-truth effect and are not used as a cause of those truth judgments."}
+{"id":"w1-c4-00096","human":"include C4"}
+{"id":"w1-c4-00097","human":"include C4"}
+{"id":"w1-c4-00098","human":"exclude:no-metalevel","note":"Trait and state mindfulness scales predict Cognitive Reflection Test scores and are not a belief about thinking or a monitoring output used as cause."}
+{"id":"w1-c4-00099","human":"exclude:no-metalevel","note":"The network compares psychotherapy packages on depression relapse and does not isolate a belief about thinking as the cause."}

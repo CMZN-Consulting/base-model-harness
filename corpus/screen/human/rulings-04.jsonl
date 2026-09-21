@@ -1,0 +1,10 @@
+{"id":"w1-c3-00219","human":"exclude:no-metalevel","note":"Post-encounter diagnostic scores are first-order, but the contrast is a context-specificity lesson in which think-aloud is bundled with instruction rather than the verbalization cause."}
+{"id":"w1-c3-00307","human":"exclude:no-metalevel","note":"Route-direction accuracy is first-order, but heard place names are object-level labels for intersections rather than judging, verbalizing, or explaining thinking."}
+{"id":"w1-c3-00351","human":"include C4"}
+{"id":"w1-c3-00422","human":"include C3"}
+{"id":"w1-c3-00451","human":"exclude:no-first-order-outcome","note":"Conversation-based think-aloud is checked for reactivity on a consumer choice, and the abstract reports only descriptive process data with no choice accuracy, learning, or calibration score."}
+{"id":"w1-c3-00475","human":"include C3"}
+{"id":"w1-c4-00002","human":"include C4"}
+{"id":"w1-c4-00007","human":"exclude:no-metalevel","note":"Conflict-problem accuracy is first-order, but load-and-deadline answers versus later unrestricted answers contrast intuitive and deliberative solving rather than a monitoring output used as the cause."}
+{"id":"w1-c4-00036","human":"exclude:no-first-order-outcome","note":"The reported outcomes are EEG microstate dynamics and machine-learning prediction of MBCT response, while executive function is cited only as a correlate of those neural changes."}
+{"id":"w1-c4-00060","human":"include C4"}

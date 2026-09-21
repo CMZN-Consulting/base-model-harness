@@ -106,7 +106,10 @@ function applyHuman(row: IndexRow, human: string): IndexRow {
   const include = /^include\b/i.test(human);
   const exclude = /^exclude:([a-z0-9-]+)/i.exec(human);
   if (include) {
-    return { ...row, decision: "include", exclusion: null, human };
+    const named = /^include\s+(C[1-5])\b/i.exec(human);
+    const claimRaw = named?.[1]?.toUpperCase();
+    const claim = claimRaw !== undefined && CLAIM_SET.has(claimRaw) ? (claimRaw as Claim) : row.claim;
+    return { ...row, decision: "include", claim, exclusion: null, human };
   }
   if (exclude !== null) {
     const reason = exclude[1];

@@ -11,16 +11,16 @@ The masthead sentence in PROTOCOL.md is the target, not a fact.
 | index total | 14,616 |
 | v0 linked | 350 |
 | dump seed | 31 |
-| include / exclude / pending | 843 / 2,845 / 10,927 |
-| dual-screen agree / await human | 3,308 / 173 |
-| still unscreened (have an abstract) | 10,754 |
+| include / exclude / pending | 1,081 / 3,260 / 10,274 |
+| dual-screen agree / await human | 3,749 / 0 |
+| still unscreened (have an abstract) | 10,274 |
 | no abstract → `unretrievable` | 1,620 (15 PubMed + 1,605 OpenAlex) |
 
 ## Cells
 
 | cell | state |
 | --- | --- |
-| PubMed C1–C5 | ingested; dual-screen finished except disagreements |
+| PubMed C1–C5 | ingested; dual-screen finished, disagreements tied |
 | arXiv C5 | ingested 2,224 (2,217 new) |
 | OpenAlex C2 | ingested 2,089 |
 | OpenAlex C3 | ingested 1,872 |
@@ -40,8 +40,8 @@ That command skips cells already on the index and continues C1 from the scratch 
 ## Why it is not locked
 
 1. OpenAlex C1 is incomplete. Crossref did not run.
-2. 10,754 retrieved rows with abstracts are not dual-screened. Batches `035`–`046` are done; `047` onward are not.
-3. 173 disagreements await a human (`corpus/screen/disagreements.jsonl`).
+2. Retrieved rows with abstracts are still being dual-screened. Batches `035`–`058` are done; `059` onward are not.
+3. The 212 disagreements have a tie-break in `corpus/screen/human/rulings-*.jsonl` (32 include, 180 exclude). Overturn any line by replacing its `human` value.
 4. New includes are not dossiered or umbrella-covered.
 5. Verdicts remain inherited.
 6. PsycINFO / Web of Science have not run.

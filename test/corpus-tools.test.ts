@@ -129,6 +129,7 @@ describe("corpus screen", () => {
     });
     const next = applyDualScreen(row, a, b, "include C3");
     expect(next.decision).toBe("include");
+    expect(next.claim).toBe("C3");
   });
 
   test("vote file apply skips rows missing one side", () => {

@@ -214,5 +214,9 @@ describe("corpus index living state", () => {
     await expect(readFile(join(CORPUS_ROOT, "dossiers", moved), "utf8")).rejects.toThrow();
     const dossier = await readFile(join(desk, "dossiers", moved), "utf8");
     expect(dossier).toContain("e-M1-koriat97");
+    const m7 = "e-M7-affect-labeling.json";
+    await expect(readFile(join(CORPUS_ROOT, "dossiers", m7), "utf8")).rejects.toThrow();
+    const m7dossier = await readFile(join(desk, "dossiers", m7), "utf8");
+    expect(m7dossier).toContain("e-M7-affect-labeling");
   });
 });

@@ -2,14 +2,14 @@
   "wave": "wave-1",
   "locked": false,
   "lock_reasons": [
-    "9862 rows still pending",
+    "17511 rows still pending",
     "854 included rows have neither dossier nor umbrella",
     "68 disagreements await a human"
   ],
-  "rows": 14616,
-  "retrieved": 14290,
+  "rows": 22265,
+  "retrieved": 21942,
   "screened": 4441,
-  "pending": 9862,
+  "pending": 17511,
   "include": 1219,
   "exclude": 3534,
   "umbrella_covered": 0,

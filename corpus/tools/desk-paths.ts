@@ -16,3 +16,5 @@ export const DESK_METACOGNITION = join(
 export const INDEX_PATH = join(DESK_METACOGNITION, "index.jsonl");
 export const NUMBERS_PATH = join(DESK_METACOGNITION, "numbers.jsonl");
 export const V0_ENTRIES_PATH = join(DESK_METACOGNITION, "v0-entries.jsonl");
+/** Layer C dossiers, once a module has been moved. The harness copy is deleted in the same landing. */
+export const DOSSIERS_DIR = join(DESK_METACOGNITION, "dossiers");

@@ -210,5 +210,9 @@ describe("corpus index living state", () => {
     const c1 = await readFile(join(desk, "verdicts", "C1.md"), "utf8");
     expect(c1).toContain("Linguistic individual");
     expect(c1).toContain("not locked");
+    const moved = "e-M1-koriat97.json";
+    await expect(readFile(join(CORPUS_ROOT, "dossiers", moved), "utf8")).rejects.toThrow();
+    const dossier = await readFile(join(desk, "dossiers", moved), "utf8");
+    expect(dossier).toContain("e-M1-koriat97");
   });
 });

@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { INDEX_PATH, NUMBERS_PATH, V0_ENTRIES_PATH } from "./desk-paths.ts";
+import { DOSSIERS_DIR, INDEX_PATH, NUMBERS_PATH, V0_ENTRIES_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT, writeManifest } from "./hash-manifest.ts";
 import { dumpWorkToRow, DUMP_WORKS } from "./dump-seed.ts";
 import { mergeKey } from "./normalize.ts";
@@ -152,7 +152,21 @@ export async function buildCorpus(root = CORPUS_ROOT): Promise<{
     .filter((line) => line.trim().length > 0)
     .map((line) => JSON.parse(line) as V0Entry);
 
-  const dossiersDir = join(root, "dossiers");
+  const dossiersDir = root === CORPUS_ROOT ? DOSSIERS_DIR : join(root, "dossiers");
+  if (root === CORPUS_ROOT) {
+    const harnessDir = join(root, "dossiers");
+    let leftover: string[] = [];
+    try {
+      leftover = (await readdir(harnessDir)).filter((name) => name.endsWith(".json"));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    if (leftover.length > 0) {
+      throw new Error(
+        `${leftover.length} dossier files are still in the harness. Finish the desk move before rebuilding, or the rebuild would land every remaining dossier in one commit.`,
+      );
+    }
+  }
   await emptyDir(dossiersDir);
   let dossierCount = 0;
   for (const entry of entries) {

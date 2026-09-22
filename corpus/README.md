@@ -1,6 +1,6 @@
 # Claim-complete corpus
 
-This tree is the machine: frozen queries and the fetch and screen tools. The prose, the study records (`index.jsonl`, `numbers.jsonl`, `v0-entries.jsonl`), and the M1, M3, M4, and M7 dossiers live only in `endurance-desk-docs` at `basemodel/metacognition/`. Later dossier modules are still here until their chunk lands. The sitting does not read either tree.
+This tree is the machine: frozen queries and the fetch and screen tools. The prose, the study records (`index.jsonl`, `numbers.jsonl`, `v0-entries.jsonl`), and the M1, M3, M4, M5, and M7 dossiers live only in `endurance-desk-docs` at `basemodel/metacognition/`. Later dossier modules are still here until their chunk lands. The sitting does not read either tree.
 
 Wave-1 is **unlocked**. Status and rules are on that shelf.
 
@@ -10,7 +10,7 @@ queries/               one frozen Boolean query per claim per database
 v0/                    untouched import of the 2026-09-06 artifact
 index.jsonl            on the desk shelf — Layer A, one row per work
 umbrellas/             Layer B — existing SRs cover clusters
-dossiers/              Layer C still here, except modules M1, M3, M4, and M7, which are on the desk shelf
+dossiers/              Layer C still here, except modules M1, M3, M4, M5, and M7, which are on the desk shelf
 prisma/                flow tables
 numbers.jsonl          on the desk shelf — second-agent ledger (v0 inherited)
 screen/                dual-screen prompts A and B, plus vote files

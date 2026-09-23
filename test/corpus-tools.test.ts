@@ -230,5 +230,9 @@ describe("corpus index living state", () => {
     await expect(readFile(join(CORPUS_ROOT, "dossiers", m5), "utf8")).rejects.toThrow();
     const m5dossier = await readFile(join(desk, "dossiers", m5), "utf8");
     expect(m5dossier).toContain("e-M5-abrami15");
+    const m2 = "e-M2-ackerman14.json";
+    await expect(readFile(join(CORPUS_ROOT, "dossiers", m2), "utf8")).rejects.toThrow();
+    const m2dossier = await readFile(join(desk, "dossiers", m2), "utf8");
+    expect(m2dossier).toContain("e-M2-ackerman14");
   });
 });

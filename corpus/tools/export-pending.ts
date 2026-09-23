@@ -1,6 +1,6 @@
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { INDEX_PATH } from "./desk-paths.ts";
+import { INDEX_PATH, SCREEN_DIR } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { readIndex } from "./index-io.ts";
 
@@ -37,14 +37,15 @@ if (import.meta.main) {
     (row) => row.decision === "pending" && row.screen_a === null && row.screen_b === null,
   );
   const missing = pending.filter(
-    (row) => row.abstract === undefined || row.abstract === null || row.abstract.trim().length === 0,
+    (row) =>
+      row.abstract === undefined || row.abstract === null || row.abstract.trim().length === 0,
   );
   const ready = pending.filter(
     (row) => row.abstract !== undefined && row.abstract !== null && row.abstract.trim().length > 0,
   );
 
-  const votesDirA = join(CORPUS_ROOT, "screen", "votes", "A");
-  const votesDirB = join(CORPUS_ROOT, "screen", "votes", "B");
+  const votesDirA = join(SCREEN_DIR, "votes", "A");
+  const votesDirB = join(SCREEN_DIR, "votes", "B");
   const batchDir = join(CORPUS_ROOT, "screen", "batches");
   await mkdir(votesDirA, { recursive: true });
   await mkdir(votesDirB, { recursive: true });

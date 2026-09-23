@@ -246,5 +246,13 @@ describe("corpus index living state", () => {
     await expect(readFile(join(CORPUS_ROOT, "dossiers", m9), "utf8")).rejects.toThrow();
     const m9dossier = await readFile(join(desk, "dossiers", m9), "utf8");
     expect(m9dossier).toContain("e-M9-ar82");
+    for (const moved of [
+      join("screen", "votes", "A", "000.jsonl"),
+      join("screen", "votes", "B", "000.jsonl"),
+      join("screen", "disagreements.jsonl"),
+    ]) {
+      await expect(readFile(join(CORPUS_ROOT, moved), "utf8")).rejects.toThrow();
+      await readFile(join(desk, moved), "utf8");
+    }
   });
 });

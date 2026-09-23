@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { INDEX_PATH } from "./desk-paths.ts";
+import { INDEX_PATH, PRISMA_DIR, SCREEN_DIR } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { readIndex, writeIndex } from "./index-io.ts";
 import { buildPrisma } from "./prisma.ts";
@@ -82,13 +82,16 @@ if (import.meta.main) {
   const force = process.argv.includes("--force");
   const indexPath = INDEX_PATH;
   const rows = await readIndex(indexPath);
-  const votesA = await loadVoteDir(join(CORPUS_ROOT, "screen", "votes", "A"));
-  const votesB = await loadVoteDir(join(CORPUS_ROOT, "screen", "votes", "B"));
+  const votesA = await loadVoteDir(join(SCREEN_DIR, "votes", "A"));
+  const votesB = await loadVoteDir(join(SCREEN_DIR, "votes", "B"));
   const result = applyVotes(rows, votesA, votesB, force);
   await writeIndex(indexPath, result.rows);
-  await mkdir(join(CORPUS_ROOT, "prisma"), { recursive: true });
+  await mkdir(PRISMA_DIR, { recursive: true });
   const table = buildPrisma(result.rows, "wave-1");
-  await writeFile(join(CORPUS_ROOT, "prisma", "wave-1.json"), `${JSON.stringify(table, null, 2)}\n`);
+  await writeFile(
+    join(CORPUS_ROOT, "prisma", "wave-1.json"),
+    `${JSON.stringify(table, null, 2)}\n`,
+  );
   console.log(
     JSON.stringify({
       votes_a: votesA.size,

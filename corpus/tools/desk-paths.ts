@@ -18,3 +18,7 @@ export const NUMBERS_PATH = join(DESK_METACOGNITION, "numbers.jsonl");
 export const V0_ENTRIES_PATH = join(DESK_METACOGNITION, "v0-entries.jsonl");
 /** Layer C dossiers, once a module has been moved. The harness copy is deleted in the same landing. */
 export const DOSSIERS_DIR = join(DESK_METACOGNITION, "dossiers");
+/** The dual screen: prompts, both vote sets, the human rulings and the disagreements file, on the desk shelf since 2026-09-23. */
+export const SCREEN_DIR = join(DESK_METACOGNITION, "screen");
+/** PRISMA flow tables and the harvest scratch, on the desk shelf since 2026-09-23. */
+export const PRISMA_DIR = join(DESK_METACOGNITION, "prisma");

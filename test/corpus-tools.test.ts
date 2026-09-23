@@ -251,6 +251,7 @@ describe("corpus index living state", () => {
       join("screen", "votes", "B", "000.jsonl"),
       join("screen", "disagreements.jsonl"),
       join("screen", "batches", "000.jsonl"),
+      join("screen", "batches", "315.jsonl"),
     ]) {
       await expect(readFile(join(CORPUS_ROOT, moved), "utf8")).rejects.toThrow();
       await readFile(join(desk, moved), "utf8");

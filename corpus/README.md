@@ -1,17 +1,17 @@
 # Claim-complete corpus
 
-This tree is the machine: frozen queries and the fetch and screen tools. The prose, the study records (`index.jsonl`, `numbers.jsonl`, `v0-entries.jsonl`), and all of Layer C and Layer B (the dossiers and the umbrellas) live only in `endurance-desk-docs` at `basemodel/metacognition/`. Later dossier modules are still here until their chunk lands. The sitting does not read either tree.
+This tree is the machine: frozen queries and the fetch and screen tools. The prose, the study records (`index.jsonl`, `numbers.jsonl`, `v0-entries.jsonl`), and all of Layer C and Layer B (the dossiers and the umbrellas), the PRISMA tables, the harvest scratch, the v0 import and the machine's verdict and dump-seed records live only in `endurance-desk-docs` at `basemodel/metacognition/`. Later dossier modules are still here until their chunk lands. The sitting does not read either tree.
 
 Wave-1 is **unlocked**. Status and rules are on that shelf.
 
 ```
 MANIFEST.json          sha256 of the frozen queries and the exclusion vocabulary
 queries/               one frozen Boolean query per claim per database
-v0/                    untouched import of the 2026-09-06 artifact
+v0/                    the untouched 2026-09-06 import, on the desk shelf since 2026-09-23 (nothing here)
 index.jsonl            on the desk shelf — Layer A, one row per work
 umbrellas/             Layer B, on the desk shelf since 2026-09-23 (nothing here)
 dossiers/              Layer C, all of it on the desk shelf since 2026-09-23 (nothing here)
-prisma/                flow tables
+prisma/                flow tables and the harvest scratch, on the desk shelf since 2026-09-23 (nothing here)
 numbers.jsonl          on the desk shelf — second-agent ledger (v0 inherited)
 screen/                dual-screen prompts A and B, plus vote files
 tools/                 fetch, normalize, dedup, screen, hash, build

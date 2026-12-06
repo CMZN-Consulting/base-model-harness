@@ -2,8 +2,7 @@
 #
 # Properties of this image:
 #   - no credentials are copied in (.dockerignore excludes .env*; nothing is fetched at build time);
-#   - no third-party code at runtime: the harness has zero runtime dependencies, so `bun install`
-#     is not run here — the dev dependencies (TypeScript, formatter, Bun types) stay on the host;
+#   - the harness uses the Bun runtime in the base image and needs no additional packages;
 #   - runs as the unprivileged `bun` user; the record lives on a volume, nothing else is writable.
 # Network isolation is the job of compose.yaml (internal-only network, no published ports).
 
@@ -12,7 +11,7 @@ FROM oven/bun:1-slim@sha256:cb3bbbb08e13a4a2ff400f24c7a2a1d5efa83f6ef8544d52d95a
 
 WORKDIR /app
 
-COPY package.json bunfig.toml tsconfig.json compose.yaml ./
+COPY LICENSE package.json bunfig.toml tsconfig.json compose.yaml ./
 COPY src ./src
 COPY test ./test
 

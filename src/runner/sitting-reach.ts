@@ -327,7 +327,7 @@ async function rewritePage(
 /**
  * Everything one hand-over produces: the requests above it, each way's turns, the joined block.
  * `content` is the page up to the hand-over, what a way hears; `requestsFrom` is the same stretch as
- * the sitting reads it for the writer's own lines (kaya-writer.ts `writersView`), so a reach: line
+ * the sitting reads it for the writer's own lines (sitting-writer.ts `writersView`), so a reach: line
  * that came back on the page is never a request. Without it the two are one.
  */
 export async function speakReachedWaysDetailed(

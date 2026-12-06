@@ -1,5 +1,5 @@
 /**
- * The sitting's seat on mycelium chat. Kaya holds this id; Granite continues the room rather than
+ * The sitting's seat on mycelium chat. Room-A holds this id; Granite continues the room rather than
  * answering a second Self: prompt. Incoming envelopes are sanitized at ingest (Promise line 2: the
  * stripping is logged as a `strip_log` entry the week shows as a fact line) and land as
  * EXTERNAL_RECORD (titles on the index, bodies via recall:). The seat only listens: the one frame
@@ -18,7 +18,7 @@ import type { RecordStore } from "../record/store.ts";
 import { sanitize, SANITIZER_VERSION } from "../reader/sanitize.ts";
 
 export const DEFAULT_CHAT_WS_URL = "ws://127.0.0.1:9210/chat/ws";
-export const KAYA_SEAT = "kaya";
+export const SITTING_SEAT = "room-a";
 /** The fleet's production chat port: never a target of the sitting. */
 export const PROD_CHAT_PORT = "9110";
 
@@ -212,7 +212,7 @@ export type ChatBus = {
   readonly close: () => void;
 };
 
-export function openKayaChat(opts: {
+export function openRoomAChat(opts: {
   readonly url: string;
   readonly secret?: string;
   readonly onEnvelope: (env: ChatEnvelope) => void;
@@ -228,7 +228,7 @@ export function openKayaChat(opts: {
   }
 
   socket.addEventListener("open", () => {
-    socket.send(JSON.stringify({ type: "hello", id: KAYA_SEAT }));
+    socket.send(JSON.stringify({ type: "hello", id: SITTING_SEAT }));
   });
   socket.addEventListener("message", (event) => {
     let parsed: unknown;
@@ -243,7 +243,7 @@ export function openKayaChat(opts: {
       (parsed as { ok?: unknown }).ok === true
     ) {
       const id = (parsed as { id?: unknown }).id;
-      if (id === KAYA_SEAT) opts.onStatus("on the bus as kaya");
+      if (id === SITTING_SEAT) opts.onStatus("on the bus as room-a");
       return;
     }
     if (
@@ -257,7 +257,7 @@ export function openKayaChat(opts: {
       return;
     }
     const env = parseChatEnvelope(parsed);
-    if (env !== undefined && env.from !== KAYA_SEAT) opts.onEnvelope(env);
+    if (env !== undefined && env.from !== SITTING_SEAT) opts.onEnvelope(env);
   });
   socket.addEventListener("error", () => {
     opts.onStatus("chat bus quiet (no mycelium on this url)");

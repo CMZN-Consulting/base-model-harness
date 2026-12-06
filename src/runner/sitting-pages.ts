@@ -27,7 +27,7 @@ import {
 import { bodyFields, CLASS_SCAFFOLD_FRAMED } from "./emp5-record.ts";
 import { CLASS_NORMAL_MODE } from "./emp6-day.ts";
 
-export const SITTING_PREFIX = "kaya-sitting-";
+export const SITTING_PREFIX = "room-a-sitting-";
 export const TYPE_TYPED = "TYPED";
 export const CLASS_JOINED = "SELF: joined";
 export const TYPE_ANNOTATION = "ANNOTATION";
@@ -334,7 +334,7 @@ export function isShelf(entry: Entry): boolean {
 }
 
 /**
- * An example page of E-0024 on the shelf (kaya-examples.ts): a shelf entry that names its page id.
+ * An example page of E-0024 on the shelf (sitting-examples.ts): a shelf entry that names its page id.
  * The readers', never the writer's; it lands only on the day it first stands.
  */
 export function isExamplePage(entry: Entry): boolean {
@@ -368,13 +368,13 @@ export function isPass(entry: Entry): boolean {
 export const SHELF_SOURCES: Readonly<Record<string, string>> = {
   // seq 12: "Does thinking about thinking change the thinking itself?"
   "840e6479f36453935e375f2bce0698c0a33965c884d46e7cd7d0b9df593df4b6":
-    "The Metacognition Corpus, a digest of published research written by assistant agents for the desk lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
+    "The Metacognition Corpus, a digest of published research written by assistant agents for the lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
   // seq 13: "One sentence, five claims"
   caabb78a3ee06f489ff6c61d880fa13ce0b90a4853847999a135fb66a89056c7:
-    "The Metacognition Corpus, a digest of published research written by assistant agents for the desk lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
+    "The Metacognition Corpus, a digest of published research written by assistant agents for the lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
   // seq 14: "Measurement primer"
   d0b760cc8cb3c99188b0b8f0961af37943f7899d15ecd79ba62343b10c1b0c49:
-    "The Metacognition Corpus, a digest of published research written by assistant agents for the desk lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
+    "The Metacognition Corpus, a digest of published research written by assistant agents for the lead on 2026-09-06, from papers by named researchers; set on this shelf 2026-09-15",
 };
 
 /** A shelf entry's attribution in words: its own `source`, the registry's, or an honest unknown. */
@@ -413,7 +413,7 @@ export function seenHashes(entries: readonly Entry[]): ReadonlySet<Hash> {
       if (typeof opening === "object" && opening !== null) {
         const shelf = (opening as Record<string, unknown>)["shelf"];
         if (typeof shelf === "string") seen.add(shelf);
-        // The pages the example-pages switch stood in the opening (kaya-examples.ts).
+        // The pages the example-pages switch stood in the opening (sitting-examples.ts).
         const examples = (opening as Record<string, unknown>)["examples"];
         if (Array.isArray(examples)) {
           for (const h of examples) if (typeof h === "string") seen.add(h);

@@ -1,5 +1,5 @@
 /**
- * The example-pages switch in Kaya's room (the DA's spec of 2026-09-18, §2–§6): the E-0024 example
+ * The example-pages switch in Room-A's room (the reviewer's spec of 2026-09-18, §2–§6): the E-0024 example
  * pages on the room's shelf, one enum per room.
  *
  *   off            the ordinary shelf, and the pages are not in the index nor in reach of recall:
@@ -18,7 +18,7 @@
  * 2026-09-15 nights, what the ways said in its words), and everything else that has stood (the
  * shelf, the example pages and the shared page among it, letters, typed lines) comes back only
  * through the lookup for outside material, whose line is sitting configuration still to be named
- * by the DA (`example_pages_lookup`, unset: then nothing brings the outside pool back). Under `off`
+ * by the reviewer (`example_pages_lookup`, unset: then nothing brings the outside pool back). Under `off`
  * the room's one pool is as it was.
  *
  * A page lands in the record on the day it first stands, as a shelf entry of the readers' (never
@@ -60,12 +60,12 @@ import {
   isRun,
   isShelf,
   shelfSourceOf,
-} from "./kaya-pages.ts";
+} from "./sitting-pages.ts";
 import {
   landSharedShelf,
   sharedShelfChunk,
   type ShelfChunk,
-} from "./kaya-shelf.ts";
+} from "./sitting-shelf.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
 const fieldsOf = (entry: Entry): Fields =>
@@ -79,7 +79,7 @@ const ROTATING: readonly ExamplePages[] = ["beside", "instead"];
 export type ExampleSetting = {
   readonly value: ExamplePages;
   readonly perDay: number;
-  /** The line for outside material, once the DA has named it; unset, nothing brings that pool back. */
+  /** The line for outside material, once the reviewer has named it; unset, nothing brings that pool back. */
   readonly lookup?: string;
 };
 
@@ -142,12 +142,12 @@ export type ExamplePage = {
 
 export type ExampleSet = {
   readonly manifestSha256: string;
-  /** The manifest's `order.kaya`, whole: the shared page first, then the room's pages. */
+  /** The manifest's `order["room-a"]`, whole: the shared page first, then the room's pages. */
   readonly order: readonly string[];
   /** The rotation that stands: `order` less the withheld possibilities (EXAMPLE_PAGES_WITHHELD). */
   readonly rotation: readonly string[];
   readonly pages: ReadonlyMap<string, ExamplePage>;
-  /** The shared page as it lands on any shelf (kaya-shelf.ts: its text trimmed, its title the first line). */
+  /** The shared page as it lands on any shelf (sitting-shelf.ts: its text trimmed, its title the first line). */
   readonly shared: { readonly fileSha256: string; readonly chunk: ShelfChunk };
 };
 
@@ -197,9 +197,9 @@ export async function loadExampleSet(
   const rows = manifest["pages"];
   if (!Array.isArray(rows)) refuse("the manifest has no pages");
   const orders = manifest["order"] as Fields | undefined;
-  const order = orders?.["kaya"];
+  const order = orders?.["room-a"];
   if (!Array.isArray(order) || !order.every((id) => typeof id === "string")) {
-    refuse("the manifest has no order.kaya");
+    refuse("the manifest has no order['room-a']");
   }
 
   let shared: ExampleSet["shared"] | undefined;
@@ -214,7 +214,7 @@ export async function loadExampleSet(
       shared = { fileSha256: row["sha256"] as string, chunk };
       continue;
     }
-    if (row["room"] !== "kaya") continue;
+    if (row["room"] !== "room-a") continue;
     const possibility = row["possibility"];
     const version = row["version"];
     const line = row["line"];
@@ -298,16 +298,16 @@ function checkOrder(
   known: ReadonlyMap<string, ExamplePage>,
 ): void {
   if (order[0] !== SHARED_PAGE_ID)
-    refuse("order.kaya does not begin with the shared page");
+    refuse("order['room-a'] does not begin with the shared page");
   const seen = new Set<string>();
   for (const id of order) {
     if (id !== SHARED_PAGE_ID && !known.has(id))
-      refuse(`order.kaya names ${id}, not a page of this room`);
-    if (seen.has(id)) refuse(`order.kaya names ${id} twice`);
+      refuse(`order["room-a"] names ${id}, not a page of this room`);
+    if (seen.has(id)) refuse(`order["room-a"] names ${id} twice`);
     seen.add(id);
   }
   for (const id of pages.keys())
-    if (!seen.has(id)) refuse(`order.kaya leaves out ${id}`);
+    if (!seen.has(id)) refuse(`order["room-a"] leaves out ${id}`);
   for (let i = 0; i < order.length; i += 1) {
     const a = pages.get(order[i] as string);
     const b = pages.get(order[(i + 1) % order.length] as string);
@@ -317,7 +317,7 @@ function checkOrder(
       a.possibility === b.possibility &&
       a.version !== b.version
     ) {
-      refuse(`order.kaya puts ${a.id} and ${b.id} side by side`);
+      refuse(`order["room-a"] puts ${a.id} and ${b.id} side by side`);
     }
   }
   const sharedAt = order.indexOf(SHARED_PAGE_ID);
@@ -328,7 +328,9 @@ function checkOrder(
       EXAMPLE_LOOKUP_POSSIBILITIES.includes(page.possibility) &&
       at < sharedAt
     ) {
-      refuse(`order.kaya puts the lookup page ${id} before the shared page`);
+      refuse(
+        `order["room-a"] puts the lookup page ${id} before the shared page`,
+      );
     }
   });
 }

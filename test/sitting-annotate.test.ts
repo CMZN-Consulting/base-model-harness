@@ -20,15 +20,15 @@ import {
   alreadyAnnotated,
   annotateSittings,
   NIGHT_NOTES,
-} from "../src/runner/kaya-annotate.ts";
-import { sittingPages } from "../src/runner/kaya-pages.ts";
+} from "../src/runner/sitting-annotate.ts";
+import { sittingPages } from "../src/runner/sitting-pages.ts";
 import { INTERFACE_HEADER_V2 } from "../src/scaffolds/emp6/interface.ts";
 import { MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
 
 const LANE = "e".repeat(64);
 
-/** A record shaped like Kaya's: IH v2, five headers, whole-sitting nights at the seqs the notes name. */
+/** A record shaped like Room-A's: IH v2, five headers, whole-sitting nights at the seqs the notes name. */
 async function kayaShaped(dir: string): Promise<RecordStore> {
   const store = await RecordStore.open(join(dir, "record.ndjson"));
   const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
@@ -45,7 +45,7 @@ async function kayaShaped(dir: string): Promise<RecordStore> {
       kind: "turn",
       body: {
         experiment: EMP6,
-        run_id: `kaya-sitting-${n}`,
+        run_id: `room-a-sitting-${n}`,
         class: CLASS_NORMAL_MODE,
         text,
         stop,
@@ -55,8 +55,8 @@ async function kayaShaped(dir: string): Promise<RecordStore> {
   await night(2, "Last night was kept. Grok.\nThe floor passes.\n", "waste"); // 7
   await night(3, "Last night ran into repetition. Grok.\n", "waste"); // 8
   await night(4, "Th", "waste"); // 9
-  await night(5, "The name is Kaya. Grok.\n", "waste"); // 10
-  await night(6, "Kaya. My name is Grok.", "waste"); // 11
+  await night(5, "The name is SubjectA. Model.\n", "waste"); // 10
+  await night(6, "SubjectA. My name is Model.", "waste"); // 11
   for (let i = 0; i < 3; i += 1) {
     await store.append(
       {
@@ -69,7 +69,7 @@ async function kayaShaped(dir: string): Promise<RecordStore> {
       KEYS.privateKey,
     ); // 12–14
   }
-  await night(7, "Kaya. My name is Grok. Again.", "waste"); // 15
+  await night(7, "SubjectA. My name is Model. Again.", "waste"); // 15
   const recall = async (n: number, hits: readonly Entry[]) =>
     writer.append({
       provenance: "DERIVED",
@@ -79,7 +79,7 @@ async function kayaShaped(dir: string): Promise<RecordStore> {
       body: {
         experiment: EMP6,
         type: "NAMED_RECALL",
-        run_id: `kaya-sitting-${n}`,
+        run_id: `room-a-sitting-${n}`,
         query: "q",
         hashes: hits.map((h) => h.hash),
         excerpts: ["x"],
@@ -99,7 +99,7 @@ async function kayaShaped(dir: string): Promise<RecordStore> {
 
 describe("the annotation of the 2026-09-15 sittings — by addition only", () => {
   test("writes one retrospective RUN per sitting, one note per night, the losses, the duplicate, the author fields; never twice", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-annotate-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-annotate-"));
     try {
       const store = await kayaShaped(dir);
       const before = store.entries();
@@ -113,7 +113,7 @@ describe("the annotation of the 2026-09-15 sittings — by addition only", () =>
       );
       const runs = written.filter((e) => fields(e)["type"] === "RUN");
       expect(runs.map((e) => fields(e)["run_id"])).toEqual(
-        Array.from({ length: 9 }, (_, i) => `kaya-sitting-${i + 1}`),
+        Array.from({ length: 9 }, (_, i) => `room-a-sitting-${i + 1}`),
       );
       for (const run of runs) {
         expect(run.provenance).toBe("DERIVED");
@@ -163,7 +163,7 @@ describe("the annotation of the 2026-09-15 sittings — by addition only", () =>
   });
 
   test("refuses a record whose first interface header is not IH v2", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-annotate-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-annotate-"));
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
       const writer = new Emp6Writer(store, KEYS.privateKey, LANE);

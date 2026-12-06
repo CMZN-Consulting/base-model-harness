@@ -14,10 +14,10 @@ import {
   parseChatEnvelope,
   signChatWsUrl,
   resolveChatWsUrl,
-} from "../src/runner/kaya-chat.ts";
+} from "../src/runner/sitting-chat.ts";
 import { KEYS } from "./emp6-day-helpers.ts";
 
-describe("kaya chat landing", () => {
+describe("sitting chat landing", () => {
   test("titles name the letter; bodies stay off the title line", () => {
     expect(chatTitle("dm", "fable")).toBe("fable, a letter.");
     expect(chatTitle("feed", "grok")).toBe("grok, on the feed.");
@@ -27,7 +27,7 @@ describe("kaya chat landing", () => {
   });
 
   test("hello acks and errors are not envelopes", () => {
-    expect(parseChatEnvelope({ ok: true, id: "kaya" })).toBeUndefined();
+    expect(parseChatEnvelope({ ok: true, id: "room-a" })).toBeUndefined();
     expect(parseChatEnvelope({ ok: false, error: "taken" })).toBeUndefined();
     expect(
       parseChatEnvelope({
@@ -89,7 +89,7 @@ describe("kaya chat landing", () => {
   });
 
   test("a letter is sanitized at ingest: the stripping is its own entry, the letter carries the clean text", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-chat-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-chat-"));
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
       const raw = "the cliff holds.<!-- and so does this hidden text -->\u200b";
@@ -128,7 +128,7 @@ describe("kaya chat landing", () => {
   });
 
   test("a landed letter is EXTERNAL_RECORD with a foreign hash", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-chat-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-chat-"));
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
       const env = {

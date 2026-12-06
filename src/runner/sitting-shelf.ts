@@ -13,11 +13,11 @@ import { bodyFields } from "./emp5-record.ts";
 const ROOT = join(import.meta.dir, "../..");
 export const SHELF_CORPUS_PATH = join(
   ROOT,
-  "data/kaya/shelf-metacognition.jsonl",
+  "data/sitting/shelf-metacognition.jsonl",
 );
 /**
- * The shared shelf (the desk lead, 2026-09-18): pages written once for both rooms, one `.md` file each, the
- * first line the title; Esda's lab ingests the same directory into its shelf database. The first page is
+ * The shared shelf (the lead, 2026-09-18): pages written once for both rooms, one `.md` file each, the
+ * first line the title; the reference lab's lab ingests the same directory into its shelf database. The first page is
  * "Example pages on the shelf, and how to tell them".
  */
 export const SHARED_SHELF_DIR = join(

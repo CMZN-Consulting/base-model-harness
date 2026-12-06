@@ -1,7 +1,7 @@
 /**
  * Relay for the panel's dev chat bus (Mycelium WS): `listen` prints incoming envelopes, `post`
- * sends one feed message as a given panel id. For the desk lead to hand-copy into
- * ~/Workspace/sim/tools/devroom.ts — not wired into this repo. Uses the feed, not a group,
+ * sends one feed message as a given panel id. For the lead to hand-copy into
+ * tools/devroom.ts — not wired into this repo. Uses the feed, not a group,
  * because a group's id is runtime-minted and unnameable across independent process runs.
  * The secret is read from a name of its own, never the fleet's IPC bus secret: the panel must
  * never hold that one, so the relay is built unable to use it, and starts working the day the
@@ -11,7 +11,7 @@ import { createHmac } from "node:crypto";
 
 const PINNED_CHAT_URL = "ws://127.0.0.1:9210/chat/ws"; // hard pin — excludes the prod bus (9110) too
 // Allowlist, not a denylist: only the panel may post, under its own seats — arda, opus, fable,
-// grok, esda and kaya are all refused by construction, by never being in this set.
+// reserved participant names are refused by construction, by never being in this set.
 const ALLOWED_POST_IDS = new Set(["l0", "l1", "r0", "r1", "manager"]);
 const OBSERVER_ID = "devroom"; // listen's hello id — an observer seat, not a speaker
 const ACK_TIMEOUT_MS = 5000; // a few seconds is plenty for a same-host dev bus round-trip

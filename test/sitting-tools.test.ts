@@ -51,17 +51,17 @@ import {
   renderRecallReturn,
   renderShelf,
 } from "../src/runner/emp6-stores.ts";
-import { landChatEnvelope } from "../src/runner/kaya-chat.ts";
+import { landChatEnvelope } from "../src/runner/sitting-chat.ts";
 import {
   attributionOf,
   seenHashes,
   shelfSourceOf,
-} from "../src/runner/kaya-pages.ts";
+} from "../src/runner/sitting-pages.ts";
 import {
   gatherRequests,
   parseReachLine,
   speakReachedWaysDetailed,
-} from "../src/runner/kaya-reach.ts";
+} from "../src/runner/sitting-reach.ts";
 import {
   completedToolLine,
   runSitting,
@@ -69,12 +69,12 @@ import {
   type SittingDeps,
   type SittingOptions,
   type SittingSampler,
-} from "../src/runner/kaya-session.ts";
-import { landMetacognitionShelf } from "../src/runner/kaya-shelf.ts";
+} from "../src/runner/sitting-session.ts";
+import { landMetacognitionShelf } from "../src/runner/sitting-shelf.ts";
 import {
   SittingWriter,
   type SittingConfig,
-} from "../src/runner/kaya-writer.ts";
+} from "../src/runner/sitting-writer.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
 
 const LANE = "e".repeat(64);
@@ -132,7 +132,7 @@ async function withRecord(
     dir: string;
   }) => Promise<void>,
 ): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "kaya-tools-"));
+  const dir = await mkdtemp(join(tmpdir(), "sitting-tools-"));
   try {
     const store = await RecordStore.open(
       join(dir, "record.ndjson"),
@@ -386,12 +386,12 @@ describe("recall: only what has stood in this room, each part under its attribut
         {
           title: "Granite",
           text: "Granite is a rock that holds.\nMore on granite.",
-          source: "a note by the desk lead, 2026-09-18",
+          source: "a note by the lead, 2026-09-18",
         },
         {
           title: "Basalt",
           text: "Basalt is another rock entirely.\nMore on basalt.",
-          source: "a note by the desk lead, 2026-09-18",
+          source: "a note by the lead, 2026-09-18",
         },
       ]);
       const entries = store.entries();
@@ -410,7 +410,7 @@ describe("recall: only what has stood in this room, each part under its attribut
       expect(picked?.entry.hash).toBe(granite.hash);
       expect(picked?.attribution).toBe(
         fill(ATTRIBUTION_SHELF, {
-          source: "a note by the desk lead, 2026-09-18",
+          source: "a note by the lead, 2026-09-18",
         }),
       );
       expect(renderShelf(picked)).toContain(
@@ -448,14 +448,14 @@ describe("recall: only what has stood in this room, each part under its attribut
             date: after[after.length - 2]!.ts.slice(0, 10),
           }),
           fill(ATTRIBUTION_SHELF, {
-            source: "a note by the desk lead, 2026-09-18",
+            source: "a note by the lead, 2026-09-18",
           }),
         ].sort(),
       );
       const rendered = renderRecallReturn("rock", hits);
       expect(rendered).toContain("[the writer's own words, from the page of");
       expect(rendered).toContain(
-        "[from the shelf: a note by the desk lead, 2026-09-18; not the writer's]",
+        "[from the shelf: a note by the lead, 2026-09-18; not the writer's]",
       );
       expect(rendered).not.toMatch(/[0-9a-f]{16} · /);
     });
@@ -584,7 +584,7 @@ describe("the tool lines in a sitting: end:, work:, recreation:", () => {
   };
 
   async function sit(script: readonly Scripted[], typed: readonly string[]) {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-tools-sit-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-tools-sit-"));
     const store = await RecordStore.open(join(dir, "record.ndjson"));
     const queue = [...typed];
     let meta: Meta | undefined;

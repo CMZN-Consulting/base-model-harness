@@ -1,5 +1,5 @@
 /**
- * The common room's mailbox (bridge spec §2): what the always-on listener (`kaya-listen.ts`)
+ * The common room's mailbox (bridge spec §2): what the always-on listener (`sitting-listen.ts`)
  * receives lands here, outside the signed record. A sitting reads it back for DM letters and for
  * `listen:`; the writer's memory holds only what she reaches for (spec §0, §3) — nothing here is
  * hers until a sitting pulls it in.
@@ -16,7 +16,7 @@ export type MailboxRow = {
   readonly from: string;
   readonly kind: MailboxKind;
   readonly group?: string;
-  /** Sanitized at ingest (kaya-listen.ts); never the raw wire body. */
+  /** Sanitized at ingest (sitting-listen.ts); never the raw wire body. */
   readonly body: string;
   /** sha256 of `body`. */
   readonly sha256: string;

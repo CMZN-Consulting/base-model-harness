@@ -1,7 +1,7 @@
 /**
  * Rumination and repeating: the absorbing state. A page that has entered it is closed where the
  * repetition began. Line-level (the same line again and again, a copied block, a two-form tail) and,
- * on the tail of the page, Esda's compression / type-token measures.
+ * on the tail of the page, the reference lab's compression / type-token measures.
  *
  * Calibrated 2026-09-18 (ruling R6, after six of nine sittings were closed by this rule) against
  * ordinary prose the harness holds — the room letters, the interface headers, the README, the shelf —

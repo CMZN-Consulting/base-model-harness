@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""infini-gram exact-count check (Part C) for a base-model-lab room's night.
+"""infini-gram exact-count check (Part C) for a local-lab room's night.
 
 Queries the public infini-gram API (https://infini-gram.io) for the exact count of
 short phrases across large open pretraining corpora (Dolma, RedPajama, the Pile, C4,

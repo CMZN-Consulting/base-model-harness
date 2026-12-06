@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Originality check (Part A, local/exact) for a base-model-lab room's night.
+"""Originality check (Part A, local/exact) for a local-lab room's night.
 
 Compares one night's content against (1) its own served page, (2) every earlier
 night of the same room, and (3) the shelf (hippocampus/shelf.db) -- word 5-gram
@@ -7,7 +7,7 @@ and 8-gram share, content-word share, and longest common consecutive word run
 for each, plus a closeness ranking among earlier nights and a per-sentence
 copied / vocabulary-only / neither split.
 
-Read-only against ~/Workspace/base-model-lab: opens the shelf sqlite file with
+Read-only against $BASE_MODEL_LAB_DIR: opens the shelf sqlite file with
 mode=ro, and never writes into the lab. Output JSON + the extracted night text
 are written under --outdir (default: current directory), never under the lab.
 
@@ -19,6 +19,7 @@ omitted, it is found by globbing prefixes/wake-ROOM-d{SEED}w*.md.
 """
 
 import argparse
+import os
 import glob
 import json
 import re
@@ -26,7 +27,7 @@ import sqlite3
 import sys
 from collections import defaultdict
 
-LAB = "/home/uzan/Workspace/base-model-lab"
+LAB = os.environ.get("BASE_MODEL_LAB_DIR", ".")
 
 STOPWORDS = set(
     """

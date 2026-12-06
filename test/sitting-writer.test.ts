@@ -15,11 +15,11 @@ import {
   recallPool,
   renderIndex,
 } from "../src/runner/emp6-stores.ts";
-import { pageName, sittingPages } from "../src/runner/kaya-pages.ts";
+import { pageName, sittingPages } from "../src/runner/sitting-pages.ts";
 import {
   SittingWriter,
   type SittingConfig,
-} from "../src/runner/kaya-writer.ts";
+} from "../src/runner/sitting-writer.ts";
 import { INTERFACE_HEADER_V3 } from "../src/scaffolds/emp6/interface.ts";
 import { MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
@@ -56,7 +56,7 @@ async function withSitting(
     open: () => Promise<Entry>;
   }) => Promise<void>,
 ): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "kaya-writer-"));
+  const dir = await mkdtemp(join(tmpdir(), "sitting-writer-"));
   try {
     const store = await RecordStore.open(join(dir, "record.ndjson"));
     const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
@@ -88,7 +88,7 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
       expect(run.kind).toBe("experiment");
       expect(run.provenance).toBe("DERIVED");
       expect(fields(run)["type"]).toBe("RUN");
-      expect(fields(run)["run_id"]).toBe("kaya-sitting-10");
+      expect(fields(run)["run_id"]).toBe("room-a-sitting-10");
       expect(fields(run)["typist"]).toBe("Grok");
       expect(fields(run)["typist_id"]).toBe("grok");
       expect(run.derived_from).toHaveLength(1 + MODES.length);

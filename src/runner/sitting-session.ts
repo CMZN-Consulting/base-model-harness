@@ -3,9 +3,9 @@
  * n_keep), a visible mirror (curation, not the whole store), a visible shelf, the index of names,
  * the week's events, a daily page. Type at `>`; an empty line continues; `.sleep` ends the sitting
  * from outside; Ctrl-C is mercy. Repetition closes the page where it began. `recall:` is Reach;
- * `reach:` is EMP-6's named-way request. The sitting holds the kaya seat on a chat bus, listening.
+ * `reach:` is EMP-6's named-way request. The sitting holds the room-a seat on a chat bus, listening.
  *
- * Rebuilt 2026-09-18 around `SittingWriter` (kaya-writer.ts): every burst is recorded the moment it
+ * Rebuilt 2026-09-18 around `SittingWriter` (sitting-writer.ts): every burst is recorded the moment it
  * ends, typed lines are the typist's under the typist's name, the page's provenance is kept beside
  * its bytes, every sitting opens with a RUN entry and closes with one stop entry. `runSitting` is
  * exported so a scripted sampler and a scripted typist can drive a whole sitting under test; the
@@ -74,32 +74,32 @@ import {
   readMailboxRows,
   type HeardRow,
   type MailboxRow,
-} from "./kaya-mailbox.ts";
+} from "./sitting-mailbox.ts";
 import {
   appendOutboxRow,
   nextOutboxId,
   readOutboxRows,
   type OutboxRow,
-} from "./kaya-outbox.ts";
+} from "./sitting-outbox.ts";
 import {
   landMetacognitionShelf,
   landSharedShelf,
   type ShelfChunk,
-} from "./kaya-shelf.ts";
+} from "./sitting-shelf.ts";
 import {
   completedHandOver,
   REACH_BLOCK_GRAMMAR,
   RECALL_GRAMMAR,
   speakReachedWaysDetailed,
-} from "./kaya-reach.ts";
+} from "./sitting-reach.ts";
 import {
   landChatEnvelopeDetailed,
-  openKayaChat,
+  openRoomAChat,
   resolveChatWsUrl,
   type ChatBus,
   type ChatEnvelope,
-} from "./kaya-chat.ts";
-import { lastPageText, nextSittingNumber, runIdOf } from "./kaya-pages.ts";
+} from "./sitting-chat.ts";
+import { lastPageText, nextSittingNumber, runIdOf } from "./sitting-pages.ts";
 import {
   exampleRunRecord,
   hideExamplePages,
@@ -110,9 +110,9 @@ import {
   rotationFor,
   standExamplePages,
   type Rotation,
-} from "./kaya-examples.ts";
+} from "./sitting-examples.ts";
 import type { ShelfPassage } from "./emp6-stores.ts";
-import { SittingWriter, type SittingConfig } from "./kaya-writer.ts";
+import { SittingWriter, type SittingConfig } from "./sitting-writer.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export const END_OF_TODAY = "End of today.";
@@ -141,9 +141,9 @@ export function completedToolLine(
 }
 
 /**
- * The one test for a line the sitting acts on (the DA's ruling 4, F4): where the last complete line
+ * The one test for a line the sitting acts on (the reviewer's ruling 4, F4): where the last complete line
  * of `view` that `test` accepts begins, when it begins at or after `from`. With `view` the writer's
- * view of the page (kaya-writer.ts) and `from` the start of the writer's burst, a line is acted on
+ * view of the page (sitting-writer.ts) and `from` the start of the writer's burst, a line is acted on
  * only in the burst that wrote it: never inside a return, a joined block, a typed line or a letter,
  * and never a second time.
  */
@@ -261,7 +261,7 @@ export type SittingDeps = {
   };
   /**
    * The common room's mailbox (bridge spec §2), present only when `common_room` is "on" — a
-   * sitting never opens its own chat socket then (two connections cannot both be `kaya`), so
+   * sitting never opens its own chat socket then (two connections cannot both be `room-a`), so
    * `deps.chat` and `deps.mailbox` are mutually exclusive in practice.
    */
   readonly mailbox?: {
@@ -301,7 +301,7 @@ export type SittingOptions = {
   /** The author under whose hand the interface header is registered when the record lacks it. */
   readonly interfaceWrittenBy: string;
   /**
-   * The example-pages switch of this room (kaya-examples.ts): `off` when absent. Set by the seat's
+   * The example-pages switch of this room (sitting-examples.ts): `off` when absent. Set by the seat's
    * hand, never by anything written on a page; an invalid value refuses the sitting.
    */
   readonly example_pages?: ExamplePages;
@@ -310,7 +310,7 @@ export type SittingOptions = {
   /**
    * The line for outside material under the switch (spec §5 as amended, ruling D29): the shelf,
    * letters and typed lines come back through it and never through `recall:`. Still to be named by
-   * the DA; unset, nothing brings them back. Ignored under `off`.
+   * the reviewer; unset, nothing brings them back. Ignored under `off`.
    */
   readonly example_pages_lookup?: string;
   /** Bridge spec §1: the common-room switch. Absent reads as "off" — byte-identical to before it existed. */
@@ -1066,22 +1066,22 @@ export async function runSitting(
 // The command-line wrapper: the real server, stdin, Ctrl-C, the record on disk.
 
 export const ROOT = join(import.meta.dir, "../..");
-const DATA = join(ROOT, "data/kaya");
+const DATA = join(ROOT, "data/sitting");
 const KV = join(DATA, "kv");
 export const RECORD = join(DATA, "record.ndjson");
 export const KEY_PATH = join(DATA, "ed25519.pem");
-const META_PATH = join(KV, "kaya.json");
-const BURN_BIN = "kaya.burn.bin";
-const LIVE_BIN = "kaya.live.bin";
+const META_PATH = join(KV, "room-a.json");
+const BURN_BIN = "room-a.burn.bin";
+const LIVE_BIN = "room-a.live.bin";
 const CTX = 8192;
 const BURST = 256;
 /**
- * The example-pages switch of this room (the DA's spec of 2026-09-18): `off` until the flip, which is
+ * The example-pages switch of this room (the reviewer's spec of 2026-09-18): `off` until the flip, which is
  * the seat's hand (Arda's, at a week start). The per-day count is decided at the flip.
  */
 const EXAMPLE_PAGES: ExamplePages = "off";
 const EXAMPLE_PAGES_PER_DAY = 1;
-/** The line for outside material: to be named by the DA (spec §5 as amended); unset until then. */
+/** The line for outside material: to be named by the reviewer (spec §5 as amended); unset until then. */
 const EXAMPLE_PAGES_LOOKUP: string | undefined = undefined;
 const MAILBOX_PATH = join(DATA, "mailbox.ndjson");
 const HEARD_PATH = join(DATA, "heard.ndjson");
@@ -1121,7 +1121,7 @@ export function typistFromArgs(argv: readonly string[]): string {
   const name = at === -1 ? undefined : argv[at + 1];
   if (name === undefined || name.trim().length === 0) {
     throw new Error(
-      "a sitting names its typist: bun run kaya -- --typist NAME (nobody is not a name)",
+      "a sitting names its typist: bun run sitting -- --typist NAME (nobody is not a name)",
     );
   }
   return name.trim();
@@ -1236,8 +1236,8 @@ async function main(): Promise<void> {
   const props = await sampler.props();
   const model = { url, ...(await modelFacts(props)) };
   // Bridge spec §1: the switch. Off is byte-identical to before it existed — the sitting opens its
-  // own chat socket exactly as today. On, the always-on listener (kaya-listen.ts) holds `kaya` on
-  // the bus instead (two connections cannot both be kaya), and this sitting reads its mailbox.
+  // own chat socket exactly as today. On, the always-on listener (sitting-listen.ts) holds `room-a` on
+  // the bus instead (two connections cannot both be room-a), and this sitting reads its mailbox.
   const commonRoomOn =
     process.env["KAYA_COMMON_ROOM"]?.trim().toLowerCase() === "on";
   const chat: SittingDeps["chat"] = commonRoomOn
@@ -1255,7 +1255,7 @@ async function main(): Promise<void> {
             onEnvelope: (env: ChatEnvelope) => void,
             onStatus: (line: string) => void,
           ) =>
-            openKayaChat({
+            openRoomAChat({
               url: chatUrl,
               ...(hmac !== undefined && hmac.length > 0
                 ? { secret: hmac }

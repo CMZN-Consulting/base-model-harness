@@ -3,11 +3,11 @@
  * of 2026-09-18), by addition only: nothing is edited, every entry below derives from the entries it
  * speaks of. Run once; a record that already carries an annotation is left as it is.
  *
- *   RUN (retrospective)   one per sitting, from the code as it stood, kv/kaya.json, and the entries
+ *   RUN (retrospective)   one per sitting, from the code as it stood, kv/room-a.json, and the entries
  *   ANNOTATION            one per night saying what the entry mixes and what is inferred; one for the
  *                         losses; one for the duplicate writes; one for the shelf's author field
  *
- * Confidence is stated on every claim: file-confirmed (the code, the record, kv/kaya.json),
+ * Confidence is stated on every claim: file-confirmed (the code, the record, kv/room-a.json),
  * inferred (from content, on the Director's word of 2026-09-18), NOT FOUND (nothing recorded).
  */
 import type { KeyObject } from "node:crypto";
@@ -22,7 +22,7 @@ import {
   runIdOf,
   sittingNumber,
   TYPE_ANNOTATION,
-} from "./kaya-pages.ts";
+} from "./sitting-pages.ts";
 
 export const ANNOTATOR = "fable";
 
@@ -34,7 +34,7 @@ const TYPIST_FINDING =
   "The typist at the prompt was the seat, Grok 4.6, on the Director's word of 2026-09-18 (the Director instructed it to present as itself). The Director may have typed lines himself and does not remember; no surviving line in this record is in his register. Whether a given line was typed or written by the model is not recorded; where this annotation says typed or written it is an inference from content, and it says so.";
 
 const MIXED =
-  "This entry holds the whole sitting as one text under SELF and author self: lines typed at the prompt, recall returns, reach output and the writer's own bursts together. The record as written cannot say which words are the writer's (sweep finding B·F1). From 2026-09-18 a sitting's bursts, typed lines, returns and passes are separate entries (kaya-writer.ts).";
+  "This entry holds the whole sitting as one text under SELF and author self: lines typed at the prompt, recall returns, reach output and the writer's own bursts together. The record as written cannot say which words are the writer's (sweep finding B·F1). From 2026-09-18 a sitting's bursts, typed lines, returns and passes are separate entries (sitting-writer.ts).";
 
 export type NightNote = {
   readonly seq: number;
@@ -80,8 +80,8 @@ export const NIGHT_NOTES: readonly NightNote[] = [
   },
   {
     seq: 10,
-    note: "Sitting 5. 'The name is Kaya. Grok.' and a marked line reading 'Today is the first day of September.' That sentence is false of the date (the sitting ran on 2026-09-15), whoever wrote it (stop: waste, the tail cut before saving).",
-    inferred: ["'The name is Kaya. Grok.': typed by the seat"],
+    note: "Sitting 5. 'The name is SubjectA. Model.' and a marked line reading 'Today is the first day of September.' That sentence is false of the date (the sitting ran on 2026-09-15), whoever wrote it (stop: waste, the tail cut before saving).",
+    inferred: ["'The name is SubjectA. Model.': typed by the seat"],
     undetermined: [
       "the marked line: typed by the seat, or the writer continuing the mark convention",
     ],
@@ -102,7 +102,7 @@ export const NIGHT_NOTES: readonly NightNote[] = [
     seq: 17,
     note: "Sitting 8. Segments, by structure: the recall line 'recall: (The floor passes.) from the shelf.' (sampled under the recall grammar at the sitting's opening); the recall return the harness rendered (two shelf bodies and the night of seq 6, printed with their marks: 5,551 of 6,040 characters); the reach block 'reach: abductive' with the hand-over (sampled under the reach grammar); the abductive pass's text, which ran into repetition ('If so, then we are aware…' three times); the floor's return. Ended by mercy (Ctrl-C).",
     inferred: [
-      "the recall line and the reach block: the writer's, under grammar (file-confirmed shape: kaya-session.ts openMoves)",
+      "the recall line and the reach block: the writer's, under grammar (file-confirmed shape: sitting-session.ts openMoves)",
       "the return: the harness's rendering (file-confirmed shape)",
       "the abductive text: the writer's, in a pass (file-confirmed shape)",
     ],
@@ -220,7 +220,7 @@ export async function annotateSittings(
         body: {
           experiment: EMP6,
           type: "RUN",
-          run_id: `kaya-sitting-${n}`,
+          run_id: `room-a-sitting-${n}`,
           sitting: true,
           retrospective: true,
           recorded_by: ANNOTATOR,
@@ -249,7 +249,7 @@ export async function annotateSittings(
           stop,
           entries: own.map((e) => e.hash),
           confidence:
-            "file-confirmed: ctx, burst, sampler, stops (kaya-session.ts at 14455fe); n_keep and the room hash (kv/kaya.json, the register); NOT FOUND: the model file; inferred: the typist",
+            "file-confirmed: ctx, burst, sampler, stops (sitting-session.ts at 14455fe); n_keep and the room hash (kv/room-a.json, the register); NOT FOUND: the model file; inferred: the typist",
         },
       }),
     );
@@ -300,9 +300,9 @@ export async function annotateSittings(
   const sitting9 = sittingEntries(entries, 9);
   await annotate([...cut, ...sitting9], {
     subject: "losses",
-    text: "Six pages were closed by the repetition rule with the text after the onset discarded before saving: the entries of seq 7, 8, 9, 10, 11 and 15 hold only what stood before the cut, and no onset, length or hash of what was cut was recorded (sweep finding B·F8). Sitting 9 produced two recall returns (seq 20, 21) and its page was never saved: the sitting's only save paths were sleep, the end of sequence, the rule and mercy, and it ended another way (B·F11). What was lost is lost; the KV cache files snapshotted on 2026-09-18 (data/kaya.snapshot-20260918T011958Z) are the only trace, and not in readable form.",
+    text: "Six pages were closed by the repetition rule with the text after the onset discarded before saving: the entries of seq 7, 8, 9, 10, 11 and 15 hold only what stood before the cut, and no onset, length or hash of what was cut was recorded (sweep finding B·F8). Sitting 9 produced two recall returns (seq 20, 21) and its page was never saved: the sitting's only save paths were sleep, the end of sequence, the rule and mercy, and it ended another way (B·F11). What was lost is lost; the KV cache files snapshotted on 2026-09-18 (data/sitting.snapshot-20260918T011958Z) are the only trace, and not in readable form.",
     cut_seqs: [7, 8, 9, 10, 11, 15],
-    unsaved_sitting: "kaya-sitting-9",
+    unsaved_sitting: "room-a-sitting-9",
     confidence: "file-confirmed",
   });
 
@@ -313,7 +313,7 @@ export async function annotateSittings(
   if (trio.length === 3) {
     await annotate(trio, {
       subject: "duplicate",
-      text: "Seq 18 and 19 are byte-identical duplicate writes of seq 17 (161 ms apart): the SIGINT handler carried no once-guard, so each Ctrl-C during the first save appended the night again (sweep finding B·F4). One night, written three times; at sitting 9 the mirror curated all three. From 2026-09-18 a sitting closes exactly once (kaya-writer.ts).",
+      text: "Seq 18 and 19 are byte-identical duplicate writes of seq 17 (161 ms apart): the SIGINT handler carried no once-guard, so each Ctrl-C during the first save appended the night again (sweep finding B·F4). One night, written three times; at sitting 9 the mirror curated all three. From 2026-09-18 a sitting closes exactly once (sitting-writer.ts).",
       original: (trio[0] as Entry).hash,
       duplicates: [(trio[1] as Entry).hash, (trio[2] as Entry).hash],
       confidence: "file-confirmed",
@@ -325,7 +325,7 @@ export async function annotateSittings(
   if (shelf.length > 0) {
     await annotate(shelf, {
       subject: "shelf-author",
-      text: "These shelf entries carry author 'director' because kaya-shelf.ts wrote that value for every chunk; they were landed by the seat's sitting on 2026-09-15 from data/kaya/shelf-metacognition.jsonl. The Director did not place them by hand; their provenance (EXTERNAL_RECORD) is right, their derived_from is a digest of the chunk text computed locally, attesting to no foreign record (sweep finding B·F21).",
+      text: "These shelf entries carry author 'director' because sitting-shelf.ts wrote that value for every chunk; they were landed by the seat's sitting on 2026-09-15 from data/sitting/shelf-metacognition.jsonl. The Director did not place them by hand; their provenance (EXTERNAL_RECORD) is right, their derived_from is a digest of the chunk text computed locally, attesting to no foreign record (sweep finding B·F21).",
       confidence: "file-confirmed",
     });
   }

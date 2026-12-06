@@ -22,11 +22,11 @@ import {
   pageName,
   sittingNumber,
   sittingPages,
-} from "../src/runner/kaya-pages.ts";
+} from "../src/runner/sitting-pages.ts";
 import {
   SittingWriter,
   type SittingConfig,
-} from "../src/runner/kaya-writer.ts";
+} from "../src/runner/sitting-writer.ts";
 import {
   INTERFACE_HEADER_V2,
   INTERFACE_HEADER_V3,
@@ -37,7 +37,7 @@ import { KEYS } from "./emp6-day-helpers.ts";
 
 const LANE = "e".repeat(64);
 
-/** A record shaped like Kaya's of 2026-09-15: IH v2, headers, then whole-sitting nights under SELF. */
+/** A record shaped like Room-A's of 2026-09-15: IH v2, headers, then whole-sitting nights under SELF. */
 async function legacyRecord(
   dir: string,
 ): Promise<{ store: RecordStore; writer: Emp6Writer }> {
@@ -67,7 +67,7 @@ async function legacyRecord(
       kind: "turn",
       body: {
         experiment: EMP6,
-        run_id: `kaya-sitting-${n}`,
+        run_id: `room-a-sitting-${n}`,
         class: CLASS_NORMAL_MODE,
         text,
         stop,
@@ -79,12 +79,12 @@ async function legacyRecord(
 
 describe("pages of the room — the 2026-09-15 nights read as they are, later sittings assembled", () => {
   test("sitting numbers are read from run ids, and the next sitting counts past every one named", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-pages-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-pages-"));
     try {
       const { store } = await legacyRecord(dir);
-      expect(sittingNumber("kaya-sitting-7")).toBe(7);
+      expect(sittingNumber("room-a-sitting-7")).toBe(7);
       expect(sittingNumber("emp6-day-0")).toBeUndefined();
-      expect(sittingNumber("kaya-sitting-x")).toBeUndefined();
+      expect(sittingNumber("room-a-sitting-x")).toBeUndefined();
       expect(nextSittingNumber(store.entries())).toBe(3);
       expect(nextSittingNumber([])).toBe(1);
     } finally {
@@ -93,7 +93,7 @@ describe("pages of the room — the 2026-09-15 nights read as they are, later si
   });
 
   test("a legacy night is one page, mixed as it was, named by its first line, never in the mirror, within reach of recall:", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-pages-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-pages-"));
     try {
       const { store } = await legacyRecord(dir);
       const pages = sittingPages(store.entries());
@@ -124,7 +124,7 @@ describe("pages of the room — the 2026-09-15 nights read as they are, later si
   });
 
   test("a sitting under the v3 letter stands in the mirror, chosen by the words it shares with the last page", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-pages-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-pages-"));
     try {
       const { store, writer } = await legacyRecord(dir);
       await writeInterfaceHeader(writer, {
@@ -170,10 +170,10 @@ describe("pages of the room — the 2026-09-15 nights read as they are, later si
       }
       const pages = sittingPages(store.entries());
       expect(pages.map((page) => page.runId)).toEqual([
-        "kaya-sitting-1",
-        "kaya-sitting-2",
-        "kaya-sitting-3",
-        "kaya-sitting-4",
+        "room-a-sitting-1",
+        "room-a-sitting-2",
+        "room-a-sitting-3",
+        "room-a-sitting-4",
       ]);
       expect(
         pages

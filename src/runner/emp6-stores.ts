@@ -93,7 +93,7 @@ import {
   TYPE_ANNOTATION,
   TYPE_TYPED,
   type SittingPage,
-} from "./kaya-pages.ts";
+} from "./sitting-pages.ts";
 import {
   ATTRIBUTION_SHELF,
   LISTEN_EMPTY,
@@ -406,7 +406,7 @@ export function roomNights(entries: readonly Entry[]): readonly Entry[] {
 export const MIRROR_FROM_ROOM_VERSION = 3;
 
 /**
- * The sittings whose page brought an example page back by recall: (kaya-examples.ts), by run id.
+ * The sittings whose page brought an example page back by recall: (sitting-examples.ts), by run id.
  * An example page never enters the mirror, not even inside a page of the room that recalled it; a
  * record that holds no example page holds no such sitting.
  */
@@ -567,7 +567,7 @@ export function pickShelfPassage(
 
 /**
  * The shelf as it stands in the room: always in view. `examples` are the pages the example-pages
- * switch stands (kaya-examples.ts): each after the ordinary passage, if one stands, under its own
+ * switch stands (sitting-examples.ts): each after the ordinary passage, if one stands, under its own
  * attribution line, a blank line between passages as between the mirror's pages, and the shelf's
  * own end line after the last. With none, the shelf is exactly what it was before the switch.
  */

@@ -1,15 +1,16 @@
-/** Runs the one-time annotation (kaya-annotate.ts) against the record on disk, once. */
+/** Runs the one-time annotation (sitting-annotate.ts) against the record on disk, once. */
 import { createPrivateKey } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { RecordStore } from "../record/store.ts";
 import { emp6LaneHash } from "../scaffolds/emp6/index.ts";
-import { alreadyAnnotated, annotateSittings } from "./kaya-annotate.ts";
+import { alreadyAnnotated, annotateSittings } from "./sitting-annotate.ts";
 
 const ROOT = join(import.meta.dir, "../..");
 const RECORD =
-  process.env["KAYA_RECORD"] ?? join(ROOT, "data/kaya/record.ndjson");
-const KEY_PATH = process.env["KAYA_KEY"] ?? join(ROOT, "data/kaya/ed25519.pem");
+  process.env["SITTING_RECORD"] ?? join(ROOT, "data/sitting/record.ndjson");
+const KEY_PATH =
+  process.env["SITTING_KEY"] ?? join(ROOT, "data/sitting/ed25519.pem");
 
 const store = await RecordStore.open(RECORD);
 if (alreadyAnnotated(store.entries())) {

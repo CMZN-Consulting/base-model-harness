@@ -4,9 +4,9 @@
  * next reach; correct one by restoring an earlier version, with the fact line the page will show.
  * A reason may be given for the record; it never reaches the page.
  *
- *   bun run kaya:pages                       list
- *   bun run kaya:pages keep MODE VERSION [-- reason…]
- *   bun run kaya:pages correct MODE TO_VERSION [-- reason…]
+ *   bun run sitting:pages                       list
+ *   bun run sitting:pages keep MODE VERSION [-- reason…]
+ *   bun run sitting:pages correct MODE TO_VERSION [-- reason…]
  */
 import { createPrivateKey } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -26,8 +26,9 @@ import { Emp6Writer } from "./emp6-record.ts";
 
 const ROOT = join(import.meta.dir, "../..");
 const RECORD =
-  process.env["KAYA_RECORD"] ?? join(ROOT, "data/kaya/record.ndjson");
-const KEY_PATH = process.env["KAYA_KEY"] ?? join(ROOT, "data/kaya/ed25519.pem");
+  process.env["SITTING_RECORD"] ?? join(ROOT, "data/sitting/record.ndjson");
+const KEY_PATH =
+  process.env["SITTING_KEY"] ?? join(ROOT, "data/sitting/ed25519.pem");
 
 function modeOf(value: string | undefined): Mode {
   if (value === undefined || !(MODES as readonly string[]).includes(value)) {

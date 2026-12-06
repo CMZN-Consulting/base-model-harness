@@ -1,8 +1,8 @@
 /**
  * `say:`'s outbox (bridge spec §4): a line is held here the moment `say:` fires, and left alone
  * until the typist releases or declines it. Append-only, event-sourced like the mailbox — each
- * status change is a new row naming the same `id`, so `kaya-session.ts` (hold), `kaya-say.ts`
- * (release/decline) and `kaya-listen.ts` (post/refuse) never need to coordinate a write lock.
+ * status change is a new row naming the same `id`, so `sitting-session.ts` (hold), `sitting-say.ts`
+ * (release/decline) and `sitting-listen.ts` (post/refuse) never need to coordinate a write lock.
  */
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { dirname } from "node:path";

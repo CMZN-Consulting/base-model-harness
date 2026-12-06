@@ -3,7 +3,7 @@ import {
   completedHandOver,
   REACH_BLOCK_GRAMMAR,
   RECALL_GRAMMAR,
-} from "../src/runner/kaya-reach.ts";
+} from "../src/runner/sitting-reach.ts";
 import { gatherBlock, joinBlock } from "../src/runner/emp6-day.ts";
 import {
   HAND_OVER,

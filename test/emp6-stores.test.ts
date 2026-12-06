@@ -55,7 +55,7 @@ import { INDEX_FULL_MAX, ROOM_LETTER } from "../src/scaffolds/emp6/room.ts";
 import { CLASS_NORMAL_MODE } from "../src/runner/emp6-day.ts";
 import { EMP6 } from "../src/runner/emp6-record.ts";
 import { sha256Hex } from "../src/record/canonical.ts";
-import { landChatEnvelope } from "../src/runner/kaya-chat.ts";
+import { landChatEnvelope } from "../src/runner/sitting-chat.ts";
 import { HAND_OVER } from "../src/scaffolds/emp6/markers.ts";
 import { MM_DUMP, SLOT_MARKER } from "../src/scaffolds/emp6/mm.ts";
 import {

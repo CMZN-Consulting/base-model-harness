@@ -33,7 +33,7 @@ export async function buildManifest(root = CORPUS_ROOT): Promise<Manifest> {
   }
   return {
     frozen: "2026-09-20",
-    note: "Hashes are sha256 of file bytes as committed. Query files are frozen at the first wave-1 run. PROTOCOL.md moved to endurance-desk-docs basemodel/metacognition/PROTOCOL.md; sha256 at the move was c606b62857f0a9bf9156efa0298fa5a749028223ed615c0233dc37866c5ed929.",
+    note: "Hashes are sha256 of file bytes as committed. Query files are frozen at the first wave-1 run. PROTOCOL.md moved to study-records basemodel/metacognition/PROTOCOL.md; sha256 at the move was c606b62857f0a9bf9156efa0298fa5a749028223ed615c0233dc37866c5ed929.",
     files,
   };
 }

@@ -9,10 +9,10 @@ import {
   outboxState,
   readOutboxRows,
   type OutboxRow,
-} from "../src/runner/kaya-outbox.ts";
+} from "../src/runner/sitting-outbox.ts";
 
 async function withDir(body: (dir: string) => Promise<void>): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "kaya-outbox-"));
+  const dir = await mkdtemp(join(tmpdir(), "sitting-outbox-"));
   try {
     await body(dir);
   } finally {
@@ -25,7 +25,7 @@ const held = (id: string, words = "hello there"): OutboxRow => ({
   at: "2026-09-18T10:00:00.000Z",
   status: "held",
   words,
-  run_id: "kaya-sitting-1",
+  run_id: "room-a-sitting-1",
   entry_hash: "a".repeat(64),
 });
 

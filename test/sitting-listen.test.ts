@@ -6,13 +6,13 @@ import {
   appendOutboxRow,
   outboxState,
   readOutboxRows,
-} from "../src/runner/kaya-outbox.ts";
+} from "../src/runner/sitting-outbox.ts";
 import {
   assertListenerUrl,
   runListener,
   type ListenerDeps,
-} from "../src/runner/kaya-listen.ts";
-import { readMailboxRows } from "../src/runner/kaya-mailbox.ts";
+} from "../src/runner/sitting-listen.ts";
+import { readMailboxRows } from "../src/runner/sitting-mailbox.ts";
 
 type ServerHandle = {
   readonly url: string;
@@ -72,7 +72,7 @@ function startMockChat(): ServerHandle {
 }
 
 async function withDir(body: (dir: string) => Promise<void>): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "kaya-listen-"));
+  const dir = await mkdtemp(join(tmpdir(), "sitting-listen-"));
   try {
     await body(dir);
   } finally {
@@ -109,7 +109,7 @@ function baseDeps(dir: string, url: string, signal: AbortSignal): ListenerDeps {
   };
 }
 
-describe("kaya-listen: URL refusals (§2)", () => {
+describe("sitting-listen: URL refusals (§2)", () => {
   test("refuses the production port and any host but loopback", () => {
     expect(() => assertListenerUrl("ws://127.0.0.1:9110/chat/ws")).toThrow(
       /production/,
@@ -123,7 +123,7 @@ describe("kaya-listen: URL refusals (§2)", () => {
   });
 });
 
-describe("kaya-listen: hearing the room (§2), against a local mock server only", () => {
+describe("sitting-listen: hearing the room (§2), against a local mock server only", () => {
   test("an allowed sender lands in the mailbox, sanitized; a disallowed one is dropped, never shown", async () => {
     await withDir(async (dir) => {
       const server = startMockChat();
@@ -131,14 +131,14 @@ describe("kaya-listen: hearing the room (§2), against a local mock server only"
       try {
         const deps = baseDeps(dir, server.url, controller.signal);
         const run = runListener(deps);
-        await untilTrue(() => server.sockets.has("kaya"));
-        server.send("kaya", {
+        await untilTrue(() => server.sockets.has("room-a"));
+        server.send("room-a", {
           kind: "feed",
           from: "arda",
           body: "hello room",
           type: "chat",
         });
-        server.send("kaya", {
+        server.send("room-a", {
           kind: "feed",
           from: "a-stranger",
           body: "not on the list",
@@ -176,14 +176,14 @@ describe("kaya-listen: hearing the room (§2), against a local mock server only"
           log: (l: string) => lines.push(l),
         };
         const run = runListener(deps);
-        await untilTrue(() => server.sockets.has("kaya"));
+        await untilTrue(() => server.sockets.has("room-a"));
         // Force-close from the server side by disconnecting the underlying socket.
         for (const ws of server.sockets.values())
           (ws as unknown as { close(): void }).close();
         await untilTrue(() => lines.some((l) => l.includes("reconnecting")));
         await untilTrue(
           () =>
-            server.sockets.has("kaya") &&
+            server.sockets.has("room-a") &&
             lines.filter((l) => l.includes("on the bus")).length >= 2,
         );
         controller.abort();
@@ -195,23 +195,23 @@ describe("kaya-listen: hearing the room (§2), against a local mock server only"
     });
   });
 
-  test("a released line is posted verbatim under kaya; a degenerate one is refused, never posted", async () => {
+  test("a released line is posted verbatim under room-a; a degenerate one is refused, never posted", async () => {
     await withDir(async (dir) => {
       const server = startMockChat();
       const controller = new AbortController();
       try {
         const deps = baseDeps(dir, server.url, controller.signal);
         const run = runListener(deps);
-        await untilTrue(() => server.sockets.has("kaya"));
+        await untilTrue(() => server.sockets.has("room-a"));
         // The mock server acks any well-formed feed frame; a genuine post is what flips the row to
-        // "released" (kaya-listen.ts only writes that after the frame is sent), so reading the
+        // "released" (sitting-listen.ts only writes that after the frame is sent), so reading the
         // outbox back is the same observation a real reviewer would make from outside the process.
         await appendOutboxRow(deps.outboxPath, {
           id: "say-1",
           at: "2026-09-18T10:00:00.000Z",
           status: "release_requested",
           words: "hello, common room",
-          run_id: "kaya-sitting-1",
+          run_id: "room-a-sitting-1",
           entry_hash: "a".repeat(64),
         });
         const signColumn = Array.from({ length: 40 }, () => "!!!").join(" ");
@@ -220,7 +220,7 @@ describe("kaya-listen: hearing the room (§2), against a local mock server only"
           at: "2026-09-18T10:00:00.000Z",
           status: "release_requested",
           words: signColumn,
-          run_id: "kaya-sitting-1",
+          run_id: "room-a-sitting-1",
           entry_hash: "b".repeat(64),
         });
         await untilTrue(async () => {

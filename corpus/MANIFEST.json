@@ -1,6 +1,6 @@
 {
   "frozen": "2026-09-20",
-  "note": "Hashes are sha256 of file bytes as committed. Query files are frozen at the first wave-1 run. PROTOCOL.md moved to endurance-desk-docs basemodel/metacognition/PROTOCOL.md; sha256 at the move was c606b62857f0a9bf9156efa0298fa5a749028223ed615c0233dc37866c5ed929.",
+  "note": "Hashes are sha256 of file bytes as committed. Query files are frozen at the first wave-1 run. PROTOCOL.md moved to study-records basemodel/metacognition/PROTOCOL.md; sha256 at the move was c606b62857f0a9bf9156efa0298fa5a749028223ed615c0233dc37866c5ed929.",
   "files": {
     "exclusion-vocabulary.json": "3dba1f66071f6a2ec0b8f3e93f1b8339d8673f8c9c9b3b4cb589c73d58a79ad0",
     "queries/c1.crossref.txt": "3af3e4db3a2e0f38519cc97f8dec34c932ba8187c32d025d299a69fc1863489c",

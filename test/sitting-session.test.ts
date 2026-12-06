@@ -12,14 +12,14 @@ import type {
 } from "../src/sampler/llama-client.ts";
 import type { StreamedPiece } from "../src/sampler/llama-stream.ts";
 import { renderOpening } from "../src/runner/emp6-stores.ts";
-import { sittingPages } from "../src/runner/kaya-pages.ts";
+import { sittingPages } from "../src/runner/sitting-pages.ts";
 import {
   runSitting,
   type Meta,
   type SittingDeps,
   type SittingOptions,
   type SittingSampler,
-} from "../src/runner/kaya-session.ts";
+} from "../src/runner/sitting-session.ts";
 import { FACT_CLOSED, FACT_REPETITION } from "../src/scaffolds/emp6/facts.ts";
 import { INTERFACE_HEADER_V5 } from "../src/scaffolds/emp6/interface.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
@@ -127,7 +127,7 @@ async function withDeps(
   dir?: string,
 ): Promise<void> {
   const own = dir === undefined;
-  const at = dir ?? (await mkdtemp(join(tmpdir(), "kaya-session-")));
+  const at = dir ?? (await mkdtemp(join(tmpdir(), "sitting-session-")));
   try {
     const store = await RecordStore.open(join(at, "record.ndjson"));
     const sampler = new ScriptSampler(script);
@@ -190,7 +190,7 @@ describe("a whole sitting, scripted — the record it leaves", () => {
       async ({ deps, sampler, store }) => {
         const outcome = await runSitting(deps, OPTIONS);
         const entries = store.entries();
-        expect(outcome.runId).toBe("kaya-sitting-1");
+        expect(outcome.runId).toBe("room-a-sitting-1");
         // The record opens with IH v5 (under the director's hand, saying who wrote it) and the headers.
         const ih = entries.find(
           (e) => fields(e)["type"] === "INTERFACE_VERSION",
@@ -383,7 +383,7 @@ describe("a whole sitting, scripted — the record it leaves", () => {
   });
 
   test("a second sitting numbers itself after the first, and its mirror shows the first page", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-session-two-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-session-two-"));
     try {
       await withDeps(
         [
@@ -402,7 +402,7 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         [],
         async ({ deps, sampler, store }) => {
           const outcome = await runSitting(deps, OPTIONS);
-          expect(outcome.runId).toBe("kaya-sitting-2");
+          expect(outcome.runId).toBe("room-a-sitting-2");
           const prompt = String(sampler.streamed[0]?.["prompt"]);
           expect(prompt).toContain("[a page from this room]\nrecall: cliff");
           expect(prompt).toContain("Granite is a cliff that holds.");

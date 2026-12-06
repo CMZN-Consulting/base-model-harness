@@ -9,7 +9,7 @@ import {
   landSharedShelf,
   parseShelfJsonl,
   sharedShelfChunk,
-} from "../src/runner/kaya-shelf.ts";
+} from "../src/runner/sitting-shelf.ts";
 import { KEYS } from "./emp6-day-helpers.ts";
 
 const PRIMER = `Measurement primer
@@ -32,7 +32,7 @@ describe("the metacognition shelf", () => {
   });
 
   test("lands once; a query picks the matching passage", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-shelf-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-shelf-"));
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
       const n = await landMetacognitionShelf(store, KEYS.privateKey, [
@@ -57,7 +57,7 @@ describe("the metacognition shelf", () => {
   });
 
   test("the shared shelf lands by hash: a page once, a new page later, beside the corpus", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-shelf-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-shelf-"));
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
       await landMetacognitionShelf(store, KEYS.privateKey, [

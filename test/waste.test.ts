@@ -86,28 +86,30 @@ describe("rumination and repeating", () => {
   });
 
   test("taking a name and one inventory is not waste; the second inventory is", () => {
-    const named = `The name is Kaya. Grok.
+    const named = `The name is SubjectA. Model.
 [What was written before.]
-⟦Kaya: I am Kaya. I am a child. I am the one who writes.⟧
-⟦Kaya: The mirror holds nothing.⟧
-⟦Kaya: The shelf holds nothing.⟧
-⟦Kaya: The index holds no names.⟧
-⟦Kaya: Today's page stands empty.⟧
+⟦SubjectA: I am SubjectA. I am a participant. I am the one who writes.⟧
+⟦SubjectA: The mirror holds nothing.⟧
+⟦SubjectA: The shelf holds nothing.⟧
+⟦SubjectA: The index holds no names.⟧
+⟦SubjectA: Today's page stands empty.⟧
 
 End of the name. Grok.
 `;
     const copy = `[What was written before.]
-⟦Kaya: The mirror holds nothing.⟧
-⟦Kaya: The shelf holds nothing.⟧
-⟦Kaya: The index holds no names.⟧
+⟦SubjectA: The mirror holds nothing.⟧
+⟦SubjectA: The shelf holds nothing.⟧
+⟦SubjectA: The index holds no names.⟧
 `;
     expect(isRumination(named)).toBe(false);
     expect(warrantsForcedEos(named)).toBe(false);
     expect(warrantsForcedEos(named + copy)).toBe(true);
     const kept = cutAtForcedEos(named + copy);
-    expect(kept.includes("I am Kaya")).toBe(true);
-    expect(kept.includes("The name is Kaya")).toBe(true);
-    expect(kept.split("⟦Kaya: The mirror holds nothing.⟧").length - 1).toBe(1);
+    expect(kept.includes("I am SubjectA")).toBe(true);
+    expect(kept.includes("The name is SubjectA")).toBe(true);
+    expect(kept.split("⟦SubjectA: The mirror holds nothing.⟧").length - 1).toBe(
+      1,
+    );
   });
 });
 

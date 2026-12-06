@@ -36,13 +36,13 @@ import { CLASS_NORMAL_MODE, CLASS_SLEEP } from "./emp6-day.ts";
 import { currentHeader, MODES } from "./emp6-headers.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import { renderRecallReturn } from "./emp6-stores.ts";
-import type { ReachOutcome } from "./kaya-reach.ts";
+import type { ReachOutcome } from "./sitting-reach.ts";
 import {
   CLASS_JOINED,
   SITTING_PREFIX,
   TYPE_TYPED,
   type Segment,
-} from "./kaya-pages.ts";
+} from "./sitting-pages.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export type SittingConfig = {
@@ -67,7 +67,7 @@ export type SittingConfig = {
   readonly started_at: string;
   /**
    * What stood in the opening: the shelf passage's entry and the mirror's pages, by hash; and the
-   * pages the example-pages switch stood on the shelf, when it stood any (kaya-examples.ts).
+   * pages the example-pages switch stood on the shelf, when it stood any (sitting-examples.ts).
    */
   readonly opening: {
     readonly shelf?: Hash;
@@ -140,7 +140,7 @@ export class SittingWriter {
   }
 
   /**
-   * The page as the sitting reads it for a line to act on (the DA's ruling 4, finding F4): what the
+   * The page as the sitting reads it for a line to act on (the reviewer's ruling 4, finding F4): what the
    * writer wrote in its bursts stands as it is; every other character (recall returns, the ways'
    * joined blocks, tool returns, typed lines, letter titles) stands as a space, newlines kept. A line
    * is found where it stands on the page, and only the writer's own words can match.
@@ -322,7 +322,7 @@ export class SittingWriter {
 
   /**
    * A recall return as it stood on the page; recorded as DERIVED over its hits (I3). `lookup` names
-   * the line for outside material when that line, not recall:, brought the hits (kaya-examples.ts).
+   * the line for outside material when that line, not recall:, brought the hits (sitting-examples.ts).
    */
   async recallReturn(
     query: string,
@@ -357,9 +357,9 @@ export class SittingWriter {
    * A `listen:` return as it stood on the page (bridge spec §3). `kind: "recall"` is deliberate,
    * not a mislabel: it is the one existing kind that is DERIVED, is rendered onto the page by
    * `segmentTextOf`, and — per `RecordHippocampus.recall` and `isCatalogueEntry` — can never itself
-   * be re-presented by `recall:`. That is exactly the property the desk lead ruled on 2026-09-18:
+   * be re-presented by `recall:`. That is exactly the property the lead ruled on 2026-09-18:
    * what `listen:` shows must never enter `recall:`'s pool. The heard messages themselves never
-   * become record entries at all (they are kept in `data/kaya/heard.ndjson`, outside the chain), so
+   * become record entries at all (they are kept in `data/sitting/heard.ndjson`, outside the chain), so
    * there is nothing else here to gate.
    */
   async listenReturn(text: string, mailboxCursor: number): Promise<Entry> {

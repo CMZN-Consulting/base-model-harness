@@ -1,9 +1,9 @@
 /**
- * The always-on listener (bridge spec §2): the one process that holds `kaya` on the dev chat bus
+ * The always-on listener (bridge spec §2): the one process that holds `room-a` on the dev chat bus
  * while `common_room` is "on". A sitting never opens its own socket then — two connections cannot
- * both be `kaya` — so this is the harness's single point of contact with mycelium, both ways:
+ * both be `room-a` — so this is the harness's single point of contact with mycelium, both ways:
  * everything it hears lands in the mailbox for a sitting to read back, and a released `say:` line
- * (bridge spec §4) is posted from here, under the same identity, once `kaya-say.ts` asks for it.
+ * (bridge spec §4) is posted from here, under the same identity, once `sitting-say.ts` asks for it.
  *
  * Reconnect is silent by design (§2): connection state is a stdout line, never the record, the
  * mailbox or a page. Nothing here reads a `.env` file; the secret's value is never logged.
@@ -11,11 +11,11 @@
 import { join } from "node:path";
 import { sanitize } from "../reader/sanitize.ts";
 import {
-  KAYA_SEAT,
+  SITTING_SEAT,
   assertNotProductionBus,
   parseChatEnvelope,
   signChatWsUrl,
-} from "./kaya-chat.ts";
+} from "./sitting-chat.ts";
 import {
   appendMailboxRow,
   isAllowed,
@@ -23,15 +23,15 @@ import {
   mailboxRow,
   type Allowlist,
   type MailboxKind,
-} from "./kaya-mailbox.ts";
+} from "./sitting-mailbox.ts";
 import {
   appendOutboxRow,
   isDegenerateSayText,
   outboxState,
   readOutboxRows,
-} from "./kaya-outbox.ts";
+} from "./sitting-outbox.ts";
 
-/** §2: refuse any host but loopback, on top of kaya-chat's own production-port refusal. */
+/** §2: refuse any host but loopback, on top of sitting-chat's own production-port refusal. */
 export function assertListenerUrl(url: string): string {
   const checked = assertNotProductionBus(url);
   const parsed = new URL(checked);
@@ -136,8 +136,8 @@ function connectOnce(deps: ListenerDeps): Promise<void> {
     };
 
     socket.addEventListener("open", () => {
-      deps.log("connecting as kaya");
-      socket.send(JSON.stringify({ type: "hello", id: KAYA_SEAT }));
+      deps.log("connecting as room-a");
+      socket.send(JSON.stringify({ type: "hello", id: SITTING_SEAT }));
     });
 
     socket.addEventListener("message", (event) => {
@@ -150,9 +150,9 @@ function connectOnce(deps: ListenerDeps): Promise<void> {
       if (typeof parsed !== "object" || parsed === null) return;
       const frame = parsed as Record<string, unknown>;
       if (frame["ok"] === true) {
-        if (!helloed && frame["id"] === KAYA_SEAT) {
+        if (!helloed && frame["id"] === SITTING_SEAT) {
           helloed = true;
-          deps.log("on the bus as kaya");
+          deps.log("on the bus as room-a");
           outboxTimer = setInterval(() => {
             pollOutbox().catch(() => undefined);
           }, deps.outboxPollMs);
@@ -164,7 +164,7 @@ function connectOnce(deps: ListenerDeps): Promise<void> {
         return;
       }
       const env = parseChatEnvelope(parsed);
-      if (env === undefined || env.from === KAYA_SEAT) return;
+      if (env === undefined || env.from === SITTING_SEAT) return;
       const { clean } = sanitize(env.body);
       const row = mailboxRow({
         received_at: deps.now().toISOString(),
@@ -213,7 +213,7 @@ export async function runListener(deps: ListenerDeps): Promise<void> {
 
 if (import.meta.main) {
   const ROOT = join(import.meta.dir, "../..");
-  const DATA = join(ROOT, "data/kaya");
+  const DATA = join(ROOT, "data/sitting");
   const secretEnvName =
     process.env["KAYA_CHAT_SECRET_ENV"] ?? "IPC_HMAC_SECRET";
   const secret = process.env[secretEnvName];
@@ -231,7 +231,7 @@ if (import.meta.main) {
     droppedPath: join(DATA, "mailbox.dropped.ndjson"),
     outboxPath: join(DATA, "outbox.ndjson"),
     outboxPollMs: 5000,
-    log: (line) => process.stdout.write(`[kaya-listen] ${line}\n`),
+    log: (line) => process.stdout.write(`[sitting-listen] ${line}\n`),
     now: () => new Date(),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     signal: controller.signal,

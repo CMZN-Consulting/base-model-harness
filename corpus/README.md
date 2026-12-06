@@ -1,6 +1,6 @@
 # Claim-complete corpus
 
-This tree is the machine: frozen queries and the fetch and screen tools. The prose, the study records (`index.jsonl`, `numbers.jsonl`, `v0-entries.jsonl`), and all of Layer C and Layer B (the dossiers and the umbrellas), the PRISMA tables, the harvest scratch, the v0 import, the machine's verdict and dump-seed records, and the dual screen's prompts, both vote sets, the human rulings and the disagreements file live only in `endurance-desk-docs` at `basemodel/metacognition/`. Nothing of the screening material is here any more: the last chunk landed on 2026-09-24. The sitting does not read either tree.
+This tree is the machine: frozen queries and the fetch and screen tools. The prose, the study records (`index.jsonl`, `numbers.jsonl`, `v0-entries.jsonl`), and all of Layer C and Layer B (the dossiers and the umbrellas), the PRISMA tables, the harvest scratch, the v0 import, the machine's verdict and dump-seed records, and the dual screen's prompts, both vote sets, the human rulings and the disagreements file live only in `study-records` at `basemodel/metacognition/`. Nothing of the screening material is here any more: the last chunk landed on 2026-09-24. The sitting does not read either tree.
 
 Wave-1 is **unlocked**. Status and rules are on that shelf.
 
@@ -25,4 +25,4 @@ bun corpus/tools/fetch.ts --claim C1 --database openalex --max 0
 
 Live wave-1 ingest refuses to write unless `--write --i-am-starting-wave-1` is passed.
 
-Public CI tests the corpus tools with synthetic rows and checks the committed manifest. When `endurance-desk-docs` is checked out beside the harness, `bun test` also runs three checks against the private shelf. Run `bun run test:desk` to require those records explicitly.
+Public CI tests the corpus tools with synthetic rows and checks the committed manifest. When `study-records` is checked out beside the harness, `bun test` also runs three checks against the private shelf. Run `bun run test:desk` to require those records explicitly.

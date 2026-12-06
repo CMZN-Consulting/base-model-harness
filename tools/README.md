@@ -1,7 +1,7 @@
 Originality-check tools
 
 Two scripts, meant to run together on any night from any room in either lab
-(`base-model-lab`, `basemodel-harness`): `originality_check.py` (Part A, local and
+(`local-lab`, `basemodel-harness`): `originality_check.py` (Part A, local and
 exact) and `infinigram_check.py` (Part C, an outside instrument). Both are read-only
 against the lab they check and write their output only where you point `--outdir`,
 never back into the lab. `verbatim_check.py` in this same directory is unrelated (a

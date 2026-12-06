@@ -4,14 +4,9 @@ import { fileURLToPath } from "node:url";
 const CORPUS_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The only copy of the corpus records. Sibling repo, not a second file in this tree. */
-export const DESK_METACOGNITION = join(
-  CORPUS_ROOT,
-  "..",
-  "..",
-  "endurance-desk-docs",
-  "basemodel",
-  "metacognition",
-);
+export const DESK_METACOGNITION =
+  process.env["CORPUS_RECORDS_DIR"] ??
+  join(CORPUS_ROOT, "..", "..", "study-records", "basemodel", "metacognition");
 
 export const INDEX_PATH = join(DESK_METACOGNITION, "index.jsonl");
 export const NUMBERS_PATH = join(DESK_METACOGNITION, "numbers.jsonl");

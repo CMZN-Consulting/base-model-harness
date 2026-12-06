@@ -1,5 +1,5 @@
 /**
- * What the sitting reads of a page (the DA's ruling 4 of 2026-09-18, findings F3 and F4): the
+ * What the sitting reads of a page (the reviewer's ruling 4 of 2026-09-18, findings F3 and F4): the
  * repetition rule reads only the writer's own words, and a line is acted on only where the writer
  * wrote it. Returned text (recall returns, the ways' joined blocks, tool returns), typed lines and
  * letter titles are never counted and never acted on. Every sitting here is a real `runSitting`
@@ -18,16 +18,16 @@ import type {
 } from "../src/sampler/llama-client.ts";
 import type { StreamedPiece } from "../src/sampler/llama-stream.ts";
 import { HAND_OVER } from "../src/scaffolds/emp6/markers.ts";
-import { runIdOf, sittingPages } from "../src/runner/kaya-pages.ts";
+import { runIdOf, sittingPages } from "../src/runner/sitting-pages.ts";
 import {
   runSitting,
   type Meta,
   type SittingDeps,
   type SittingOptions,
   type SittingSampler,
-} from "../src/runner/kaya-session.ts";
-import type { ShelfChunk } from "../src/runner/kaya-shelf.ts";
-import type { ChatEnvelope } from "../src/runner/kaya-chat.ts";
+} from "../src/runner/sitting-session.ts";
+import type { ShelfChunk } from "../src/runner/sitting-shelf.ts";
+import type { ChatEnvelope } from "../src/runner/sitting-chat.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
 
 type Scripted = {
@@ -141,7 +141,7 @@ async function withRoom(
     }>,
   ) => Promise<void>,
 ): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "kaya-own-"));
+  const dir = await mkdtemp(join(tmpdir(), "sitting-own-"));
   let meta: Meta | undefined;
   let tick = 0;
   try {

@@ -1,10 +1,10 @@
 /**
  * The typist's act on a held `say:` line (bridge spec §4): release it to the common room, or
- * decline it with a reason. Posting itself happens in `kaya-listen.ts`, under `kaya` — this script
+ * decline it with a reason. Posting itself happens in `sitting-listen.ts`, under `room-a` — this script
  * only changes the outbox's state and records who did it and when.
  *
- *   bun run kaya-say -- --release ID --typist NAME
- *   bun run kaya-say -- --decline ID --why TEXT --typist NAME
+ *   bun run sitting-say -- --release ID --typist NAME
+ *   bun run sitting-say -- --decline ID --why TEXT --typist NAME
  */
 import type { KeyObject } from "node:crypto";
 import { RecordStore } from "../record/store.ts";
@@ -14,20 +14,20 @@ import {
   isDegenerateSayText,
   outboxState,
   readOutboxRows,
-} from "./kaya-outbox.ts";
+} from "./sitting-outbox.ts";
 import {
   loadKey,
   OUTBOX_PATH,
   RECORD,
   typistFromArgs,
-} from "./kaya-session.ts";
+} from "./sitting-session.ts";
 
 function flagValue(argv: readonly string[], flag: string): string | undefined {
   const at = argv.indexOf(flag);
   return at === -1 ? undefined : argv[at + 1];
 }
 
-export type KayaSayDeps = {
+export type RoomASayDeps = {
   readonly outboxPath: string;
   readonly recordPath: string;
   readonly signer: KeyObject;
@@ -35,7 +35,9 @@ export type KayaSayDeps = {
 };
 
 /** Real files by default (the CLI); a test passes its own tmpdir paths and a throwaway key. */
-async function resolvedDeps(deps?: Partial<KayaSayDeps>): Promise<KayaSayDeps> {
+async function resolvedDeps(
+  deps?: Partial<RoomASayDeps>,
+): Promise<RoomASayDeps> {
   return {
     outboxPath: deps?.outboxPath ?? OUTBOX_PATH,
     recordPath: deps?.recordPath ?? RECORD,
@@ -44,9 +46,9 @@ async function resolvedDeps(deps?: Partial<KayaSayDeps>): Promise<KayaSayDeps> {
   };
 }
 
-export async function runKayaSay(
+export async function runSittingSay(
   argv: readonly string[],
-  depsIn?: Partial<KayaSayDeps>,
+  depsIn?: Partial<RoomASayDeps>,
 ): Promise<string> {
   const typist = typistFromArgs(argv).trim().toLowerCase();
   const releaseId = flagValue(argv, "--release");
@@ -100,7 +102,7 @@ export async function runKayaSay(
       },
       signer,
     );
-    return `${id} released; the listener posts it under kaya next`;
+    return `${id} released; the listener posts it under room-a next`;
   }
 
   const why = flagValue(argv, "--why");
@@ -137,7 +139,7 @@ export async function runKayaSay(
 
 if (import.meta.main) {
   try {
-    process.stdout.write(`${await runKayaSay(process.argv.slice(2))}\n`);
+    process.stdout.write(`${await runSittingSay(process.argv.slice(2))}\n`);
   } catch (error) {
     process.stderr.write(
       `${String(error instanceof Error ? error.message : error)}\n`,

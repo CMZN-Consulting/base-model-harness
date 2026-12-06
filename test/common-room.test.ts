@@ -16,15 +16,15 @@ import {
   mailboxRow,
   type HeardRow,
   type MailboxRow,
-} from "../src/runner/kaya-mailbox.ts";
+} from "../src/runner/sitting-mailbox.ts";
 import {
   appendOutboxRow,
   nextOutboxId,
   outboxState,
   readOutboxRows,
   type OutboxRow,
-} from "../src/runner/kaya-outbox.ts";
-import { runKayaSay } from "../src/runner/kaya-say.ts";
+} from "../src/runner/sitting-outbox.ts";
+import { runSittingSay } from "../src/runner/sitting-say.ts";
 import {
   completedListenLine,
   completedSayLine,
@@ -34,7 +34,7 @@ import {
   type SittingDeps,
   type SittingOptions,
   type SittingSampler,
-} from "../src/runner/kaya-session.ts";
+} from "../src/runner/sitting-session.ts";
 import {
   LISTEN_EMPTY,
   LISTEN_END,
@@ -332,7 +332,7 @@ describe("listen: (bridge spec §3)", () => {
     expect(room.heard.map((h) => h.speaker)).toEqual(["fable"]);
   });
 
-  test("what listen: shows never enters recall's pool (the desk lead's 2026-09-18 ruling)", async () => {
+  test("what listen: shows never enters recall's pool (the lead's 2026-09-18 ruling)", async () => {
     const room = fixtureRoom([
       mailboxRow({
         received_at: "t1",
@@ -478,7 +478,7 @@ describe("say: WORDS (bridge spec §4)", () => {
   });
 });
 
-describe("kaya-say: release and decline (bridge spec §4)", () => {
+describe("sitting-say: release and decline (bridge spec §4)", () => {
   /** A real record with one entry (standing in for the say: tool-return) so `entry_hash` resolves. */
   async function withOutbox(
     body: (ctx: {
@@ -487,7 +487,7 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
       entryHash: string;
     }) => Promise<void>,
   ) {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-say-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-say-"));
     try {
       const recordPath = join(dir, "record.ndjson");
       const store = await RecordStore.open(recordPath);
@@ -515,14 +515,14 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
     at: "2026-09-18T10:00:00.000Z",
     status: "held",
     words: "hello, common room",
-    run_id: "kaya-sitting-1",
+    run_id: "room-a-sitting-1",
     entry_hash: entryHash,
   });
 
   test("release moves a held line to release_requested and records who and when", async () => {
     await withOutbox(async ({ outboxPath, recordPath, entryHash }) => {
       await appendOutboxRow(outboxPath, heldRow(entryHash));
-      const message = await runKayaSay(
+      const message = await runSittingSay(
         ["--release", "say-1", "--typist", "Grok"],
         {
           outboxPath,
@@ -549,12 +549,12 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
     await withOutbox(async ({ outboxPath, recordPath, entryHash }) => {
       await appendOutboxRow(outboxPath, heldRow(entryHash));
       await expect(
-        runKayaSay(["--decline", "say-1", "--typist", "Grok"], {
+        runSittingSay(["--decline", "say-1", "--typist", "Grok"], {
           outboxPath,
           recordPath,
         }),
       ).rejects.toThrow(/--why/);
-      const message = await runKayaSay(
+      const message = await runSittingSay(
         [
           "--decline",
           "say-1",
@@ -589,7 +589,7 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
         ...heldRow(entryHash),
         words: signColumn,
       });
-      const message = await runKayaSay(
+      const message = await runSittingSay(
         ["--release", "say-1", "--typist", "Grok"],
         {
           outboxPath,
@@ -607,7 +607,7 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
   test("releasing an id that is not held is refused", async () => {
     await withOutbox(async ({ outboxPath, recordPath }) => {
       await expect(
-        runKayaSay(["--release", "say-9", "--typist", "Grok"], {
+        runSittingSay(["--release", "say-9", "--typist", "Grok"], {
           outboxPath,
           recordPath,
         }),

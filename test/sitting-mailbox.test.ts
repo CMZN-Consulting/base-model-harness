@@ -12,10 +12,10 @@ import {
   loadAllowlist,
   mailboxRow,
   readMailboxRows,
-} from "../src/runner/kaya-mailbox.ts";
+} from "../src/runner/sitting-mailbox.ts";
 
 async function withDir(body: (dir: string) => Promise<void>): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "kaya-mailbox-"));
+  const dir = await mkdtemp(join(tmpdir(), "sitting-mailbox-"));
   try {
     await body(dir);
   } finally {

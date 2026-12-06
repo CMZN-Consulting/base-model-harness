@@ -1,5 +1,5 @@
 /**
- * The example-pages switch in Kaya's room (the DA's spec of 2026-09-18). Each describe names the
+ * The example-pages switch in Room-A's room (the reviewer's spec of 2026-09-18). Each describe names the
  * spec line it proves; every sitting here is a real `runSitting` driven by a scripted sampler.
  */
 import { describe, expect, test } from "bun:test";
@@ -58,7 +58,7 @@ import {
   rotationDays,
   rotationFor,
   type ExampleSet,
-} from "../src/runner/kaya-examples.ts";
+} from "../src/runner/sitting-examples.ts";
 import {
   attributionOf,
   isExamplePage,
@@ -67,15 +67,18 @@ import {
   runIdOf,
   seenHashes,
   sittingPages,
-} from "../src/runner/kaya-pages.ts";
+} from "../src/runner/sitting-pages.ts";
 import {
   runSitting,
   type Meta,
   type SittingDeps,
   type SittingOptions,
   type SittingSampler,
-} from "../src/runner/kaya-session.ts";
-import { sharedShelfChunk, type ShelfChunk } from "../src/runner/kaya-shelf.ts";
+} from "../src/runner/sitting-session.ts";
+import {
+  sharedShelfChunk,
+  type ShelfChunk,
+} from "../src/runner/sitting-shelf.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
 
 const LANE = "e".repeat(64);
@@ -86,7 +89,7 @@ const fileOf = async (id: string): Promise<string> =>
       EXAMPLE_PAGES_DIR,
       id === "shared"
         ? "shared/example-pages-on-the-shelf.txt"
-        : `pages/kaya/${id}.txt`,
+        : `pages/room-a/${id}.txt`,
     ),
     "utf8",
   );
@@ -200,7 +203,7 @@ const CORPUS: ShelfChunk = {
  * The opening's look line, a new one every sitting and matching nothing: the room's repetition rule
  * reads the whole page, returns included, and a return that repeats a line three times (the same
  * look line brought back, or three parts under one date's attribution line) would close the writer's
- * next burst, which is not what these tests are about (reported to the DA as its own finding).
+ * next burst, which is not what these tests are about (reported to the reviewer as its own finding).
  */
 let looks = 0;
 const letter = (n: number): string => String.fromCharCode(97 + (n % 26));
@@ -211,7 +214,7 @@ function look(): Scripted {
     stop_type: "limit",
   };
 }
-/** A room large enough to hold every page of the rotation in one opening (Kaya's is 8192 tokens). */
+/** A room large enough to hold every page of the rotation in one opening (Room-A's is 8192 tokens). */
 const WIDE = { ctx: 65536 } as const;
 /** A reach burst that stops before its own hand-over. */
 const REACH_SHORT: Scripted = {
@@ -236,7 +239,7 @@ class Room {
   private meta: Meta | undefined;
   private constructor(readonly dir: string) {}
   static async make(): Promise<Room> {
-    return new Room(await mkdtemp(join(tmpdir(), "kaya-examples-")));
+    return new Room(await mkdtemp(join(tmpdir(), "sitting-examples-")));
   }
   get path(): string {
     return join(this.dir, "record.ndjson");
@@ -339,7 +342,7 @@ const runOn = (date: string, value: string, perDay = 1): Entry =>
 
 // ---------------------------------------------------------------------------------------------
 
-/** A line for outside material, for these tests only: the DA has not named the room's yet. */
+/** A line for outside material, for these tests only: the reviewer has not named the room's yet. */
 const LOOKUP = "look:";
 const WITH_LOOKUP = { example_pages_lookup: LOOKUP } as const;
 const lookFor = (words: string): Scripted => ({
@@ -387,7 +390,7 @@ describe("spec §2 — one enum per room, default off; an invalid value fails lo
 
   test("the sitting configuration as committed sets off, one a day, and no lookup line", async () => {
     const source = await readFile(
-      new URL("../src/runner/kaya-session.ts", import.meta.url),
+      new URL("../src/runner/sitting-session.ts", import.meta.url),
       "utf8",
     );
     expect(source).toContain('const EXAMPLE_PAGES: ExamplePages = "off";');
@@ -447,13 +450,13 @@ describe("spec §2 — one enum per room, default off; an invalid value fails lo
 });
 
 describe("the page set — every page's sha256 checked against the manifest when it loads; a mismatch refuses", () => {
-  test("26 pages and the shared page, verified; order.kaya as the manifest gives it; the rotation withholds possibility 9", async () => {
+  test("26 pages and the shared page, verified; order['room-a'] as the manifest gives it; the rotation withholds possibility 9", async () => {
     expect(SET.pages.size).toBe(26);
     expect(SET.order).toHaveLength(27);
     const manifest = JSON.parse(
       await readFile(join(EXAMPLE_PAGES_DIR, "manifest.json"), "utf8"),
     );
-    expect(SET.order).toEqual(manifest.order.kaya);
+    expect(SET.order).toEqual(manifest.order["room-a"]);
     expect(SET.manifestSha256).toBe(
       sha256Hex(await readFile(join(EXAMPLE_PAGES_DIR, "manifest.json"))),
     );
@@ -488,7 +491,7 @@ describe("the page set — every page's sha256 checked against the manifest when
   const tamper = async (
     edit: (dir: string) => Promise<void>,
   ): Promise<string> => {
-    const dir = await mkdtemp(join(tmpdir(), "kaya-examples-set-"));
+    const dir = await mkdtemp(join(tmpdir(), "sitting-examples-set-"));
     await cp(EXAMPLE_PAGES_DIR, dir, { recursive: true });
     await edit(dir);
     return dir;
@@ -501,11 +504,11 @@ describe("the page set — every page's sha256 checked against the manifest when
       await writeFile(path, JSON.stringify(m));
     };
   const orderOf = (m: Record<string, unknown>) =>
-    (m["order"] as Record<string, string[]>)["kaya"]!;
+    (m["order"] as Record<string, string[]>)["room-a"]!;
 
   test("one byte changed in a page refuses the set, and a sitting under the switch refuses before anything is written", async () => {
     const dir = await tamper(async (d) => {
-      const path = join(d, "pages/kaya/p03-A.txt");
+      const path = join(d, "pages/room-a/p03-A.txt");
       await writeFile(
         path,
         (await readFile(path, "utf8")).replace("stone", "Stone"),
@@ -544,7 +547,7 @@ describe("the page set — every page's sha256 checked against the manifest when
       [
         /p01-A: carries a signature line/,
         async (d) => {
-          const path = join(d, "pages/kaya/p01-A.txt");
+          const path = join(d, "pages/room-a/p01-A.txt");
           const signed = `${await readFile(path, "utf8")}— written by L0 on 2026-09-18\n`;
           await writeFile(path, signed);
           await withManifest((m) => {
@@ -564,13 +567,13 @@ describe("the page set — every page's sha256 checked against the manifest when
         }),
       ],
       [
-        /order.kaya leaves out p05-B/,
+        /order\["room-a"\] leaves out p05-B/,
         withManifest(
           (m) => void orderOf(m).splice(orderOf(m).indexOf("p05-B"), 1),
         ),
       ],
       [
-        /order.kaya puts p01-A and p01-B side by side/,
+        /order\["room-a"\] puts p01-A and p01-B side by side/,
         withManifest((m) => {
           const order = orderOf(m);
           order.splice(order.indexOf("p01-B"), 1);
@@ -579,7 +582,7 @@ describe("the page set — every page's sha256 checked against the manifest when
       ],
       [
         // Side by side only once p09 is withheld: p08-A and p08-B meet where p09-A stood between them.
-        /order.kaya puts p08-A and p08-B side by side/,
+        /order\["room-a"\] puts p08-A and p08-B side by side/,
         withManifest((m) => {
           const order = orderOf(m);
           order.splice(order.indexOf("p08-B"), 1);
@@ -587,7 +590,7 @@ describe("the page set — every page's sha256 checked against the manifest when
         }),
       ],
       [
-        /order.kaya does not begin with the shared page/,
+        /order\['room-a'\] does not begin with the shared page/,
         withManifest((m) => {
           const order = orderOf(m);
           order.splice(order.indexOf("p01-A"), 1);
@@ -785,7 +788,7 @@ describe("spec §3 — rotation: deterministic from the room's days and the reco
 
   test("the module holds no random source and reads no clock of its own", async () => {
     const source = await readFile(
-      new URL("../src/runner/kaya-examples.ts", import.meta.url),
+      new URL("../src/runner/sitting-examples.ts", import.meta.url),
       "utf8",
     );
     expect(source).not.toMatch(
@@ -843,7 +846,7 @@ describe("spec §5 — never under the writer's name", () => {
         example_page: "p01-A",
         written_by: "the readers",
         written_on: "2026-09-18",
-        author_cell: "Core#L0",
+        author_cell: "Cell-L0",
         line: "end:",
         page_sha256: page("p01-A").fileSha256,
       });
@@ -973,7 +976,7 @@ describe("spec §5 — never under the writer's name", () => {
       expect((fields(lookup)["excerpts"] as string[])[0]).toBe(
         page("p01-A").text,
       );
-      // The framing is recall:'s own strings (an open question for the DA: the lookup has none of its own).
+      // The framing is recall:'s own strings (an open question for the reviewer: the lookup has none of its own).
       expect(
         String(fields(lookup)["text"]).startsWith(
           `[recalled: ${title}]\n${SPEC_LINE["end:"]}\n${await fileOf("p01-A")}`,
@@ -1376,7 +1379,7 @@ describe("spec §5 — never under the writer's name", () => {
         expect(String(last["prompt"])).toMatch(/\nend:\n/);
         // In the sitting, end: is read only as a stopping word of the writer's own burst or on a typed line.
         const source = await readFile(
-          new URL("../src/runner/kaya-session.ts", import.meta.url),
+          new URL("../src/runner/sitting-session.ts", import.meta.url),
           "utf8",
         );
         expect(source.match(/TOOL_END\b/g)?.length).toBe(4); // import, BURST_STOPS, stopping_word, typed line

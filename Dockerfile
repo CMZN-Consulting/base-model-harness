@@ -1,17 +1,27 @@
 # basemodel-harness — the only sanctioned runtime (G7).
 #
 # Properties of this image:
-#   - no credentials are copied in (.dockerignore excludes .env*; nothing is fetched at build time);
-#   - the harness uses the Bun runtime in the base image and needs no additional packages;
+#   - only the listed application files are copied from the build context;
+#   - the image uses Bun from its base and Git for the history tests;
 #   - runs as the unprivileged `bun` user; the record lives on a volume, nothing else is writable.
 # Network isolation is the job of compose.yaml (internal-only network, no published ports).
 
 # Pinned by digest (the tag is multi-arch; this digest is the manifest list as pulled).
-FROM oven/bun:1-slim@sha256:cb3bbbb08e13a4a2ff400f24c7a2a1d5efa83f6ef8544d52d95a519631e2fc61
+FROM docker.io/oven/bun:1-slim@sha256:cb3bbbb08e13a4a2ff400f24c7a2a1d5efa83f6ef8544d52d95a519631e2fc61
+
+# Use the signed Debian snapshot for Git and its dependencies.
+ARG DEBIAN_SNAPSHOT=20261201T000000Z
+RUN apt-get --snapshot "$DEBIAN_SNAPSHOT" update \
+    && apt-get --snapshot "$DEBIAN_SNAPSHOT" install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 COPY LICENSE NOTICE package.json bunfig.toml tsconfig.json compose.yaml ./
+COPY bin/workplace-adapt-raw bin/workplace-adapt-raw.json ./bin/
+COPY corpus/MANIFEST.json corpus/exclusion-vocabulary.json ./corpus/
+COPY corpus/queries/c[1-5].*.txt ./corpus/queries/
+COPY corpus/tools/*.ts ./corpus/tools/
 COPY src ./src
 COPY test ./test
 

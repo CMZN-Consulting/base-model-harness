@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+if [ "${1-}" != "--workplace-seat-v1" ]; then
+  echo 'workplace-adapt-raw: expected --workplace-seat-v1 as the first argument' >&2
+  exit 2
+fi
+shift
+
+if ! command -v bun > /dev/null 2>&1; then
+  echo 'workplace-adapt-raw: bun is missing from the seat PATH' >&2
+  exit 127
+fi
+adapter=$(realpath -e -- "$0")
+exec bun "${adapter%/*}/../src/runner/raw-complete.ts" "$@"

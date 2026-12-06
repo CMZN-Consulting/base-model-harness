@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "harness": "local-base",
+  "capabilities": {
+    "mail": "manual",
+    "readiness": "process",
+    "approvals": "none"
+  }
+}

@@ -116,6 +116,27 @@ server's stop reason go to stderr. An unspecified reason is printed as `unknown`
 This mode keeps no conversation record, loads no resident identity, and sends no history or
 chat template. The selected server controls its own model, sampling defaults, and logging.
 
+#### Run the raw client in a Workplace seat
+
+Select `harness : local-base` in the seat's `run/START.typify`. Set the site's
+`local-base` launch in `programs/HARNESSES.typify` to an argument list like this,
+replacing the example adapter path with its absolute path on the site.
+
+```text
+local-base : ["/path/to/base-model-harness/bin/workplace-adapt-raw", "--workplace-seat-v1", "--endpoint", "http://127.0.0.1:8080", "--max-tokens", "64"]
+```
+
+Give the seat read access to the harness checkout, execution access to the adapter,
+and Bun on its `PATH`. Keep `workplace-adapt-raw.json` beside the executable for
+the frame to read. The adapter checks the API marker, then replaces its process
+with the raw client in the seat's working directory. Terminal input, output,
+signals and exit status go directly to that client.
+
+The descriptor declares process-level readiness. The client prints the model
+endpoint's health separately in the pane. Mail handling is manual and the raw
+client has no tool approvals. Only text submitted to the client becomes a model
+prompt. [Workplace seat adapters](https://github.com/CMZN-Consulting/tmux-workplace/wiki)
+
 ```
 bun test                          # the invariant suites (todo tests listed, not run)
 bun run typecheck                 # tsc --noEmit, strict

@@ -4,10 +4,18 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(
   new URL("../src/runner/raw-complete.ts", import.meta.url),
 );
+const adapter = fileURLToPath(
+  new URL("../bin/workplace-adapt-raw", import.meta.url),
+);
 
-async function run(endpoint: string, input: string, limit = "8") {
+async function run(
+  endpoint: string,
+  input: string,
+  limit = "8",
+  launch = [process.execPath, cli],
+) {
   const child = Bun.spawn(
-    [process.execPath, cli, "--endpoint", endpoint, "--max-tokens", limit],
+    [...launch, "--endpoint", endpoint, "--max-tokens", limit],
     {
       stdin: new Blob([input]),
       stdout: "pipe",
@@ -54,6 +62,38 @@ test("pipes preserve the full raw prompt and completion bytes; the actual stop r
   expect(bodies).toEqual([
     { prompt, n_predict: 8, cache_prompt: false, stream: false },
   ]);
+});
+
+test("the v1 seat adapter forwards the raw request, completion, and exit status", async () => {
+  const prompt = "  operator input\n$HOME ; ---\n";
+  const requests: unknown[] = [];
+  using service = fixture(async (request) => {
+    if (request.method === "GET") return Response.json({ status: "ok" });
+    requests.push(await request.json());
+    return Response.json({ content: " reply\n", stop_type: "limit" });
+  });
+  const launch = [adapter, "--workplace-seat-v1"];
+  expect(await run(service.endpoint, prompt, "7", launch)).toEqual({
+    code: 0,
+    stdout: " reply\n",
+    stderr: "stop: limit\n",
+  });
+  expect((await run(service.endpoint, prompt, "7 9", launch)).code).toBe(1);
+  expect(service.paths).toEqual(["GET /health", "POST /completion"]);
+  expect(requests).toEqual([
+    { prompt, n_predict: 7, cache_prompt: false, stream: false },
+  ]);
+});
+
+test("the raw adapter requires v1 before it can contact the endpoint", async () => {
+  using service = fixture(() => Response.json({ status: "ok" }));
+  for (const prefix of [[adapter], [adapter, "--workplace-seat-v2"]]) {
+    const result = await run(service.endpoint, "x", "8", prefix);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("expected --workplace-seat-v1");
+    expect(result.stdout).toBe("");
+  }
+  expect(service.paths).toEqual([]);
 });
 
 test("a stop with no reported cause stays unknown", async () => {

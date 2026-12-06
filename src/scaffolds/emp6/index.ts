@@ -4,7 +4,11 @@
  * together with the EMP-5 frames E1–E4 and S0 it reuses unchanged.
  */
 import { canonicalize, sha256Hex } from "../../record/canonical.ts";
-import { derivePrivateHeader, headerHash, type PrivateHeader } from "../../runner/emp6-headers.ts";
+import {
+  derivePrivateHeader,
+  headerHash,
+  type PrivateHeader,
+} from "../../runner/emp6-headers.ts";
 import { E_FRAMES, S0_CONTROL } from "../emp5/index.ts";
 import { frameHash } from "../emp5/frame.ts";
 import { E5_ABDUCTIVE } from "./e5-abductive.ts";
@@ -28,10 +32,21 @@ import {
 import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "./markers.ts";
 import { M1_FIVE } from "./m1-five.ts";
 import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "./mm.ts";
-import { DAY_HEADING, TODAY_HEADING, WEEK_END, WEEK_HEADING } from "./morning.ts";
+import {
+  DAY_HEADING,
+  TODAY_HEADING,
+  WEEK_END,
+  WEEK_HEADING,
+} from "./morning.ts";
 import { CONTROL_HEADERS } from "./controls.ts";
 import { MODES, type Mode } from "./modes.ts";
-import { RECALL_EMPTY, RECALL_END, RECALL_HEAD, RECALL_SEP, RECALL_TAIL } from "./recall.ts";
+import {
+  RECALL_EMPTY,
+  RECALL_END,
+  RECALL_HEAD,
+  RECALL_SEP,
+  RECALL_TAIL,
+} from "./recall.ts";
 import {
   INDEX_EMPTY,
   INDEX_END,
@@ -90,9 +105,13 @@ export {
 /** The frame each mode's private header derives from: EMP-5's E1–E4 and EMP-6's E5. */
 export const MODE_FRAMES = [...E_FRAMES, E5_ABDUCTIVE] as const;
 
-export const ORIGINAL_HEADERS: Readonly<Record<Mode, PrivateHeader>> = Object.fromEntries(
-  MODES.map((mode, index) => [mode, derivePrivateHeader(mode, MODE_FRAMES[index] as never)]),
-) as Record<Mode, PrivateHeader>;
+export const ORIGINAL_HEADERS: Readonly<Record<Mode, PrivateHeader>> =
+  Object.fromEntries(
+    MODES.map((mode, index) => [
+      mode,
+      derivePrivateHeader(mode, MODE_FRAMES[index] as never),
+    ]),
+  ) as Record<Mode, PrivateHeader>;
 
 export type Emp6RegisterLine = {
   readonly id: string;
@@ -100,11 +119,16 @@ export type Emp6RegisterLine = {
   readonly hash: string;
 };
 
-const hashOf = (value: unknown): string => sha256Hex(canonicalize(value as never));
+const hashOf = (value: unknown): string =>
+  sha256Hex(canonicalize(value as never));
 
 export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
   return [
-    { id: "IH", version: INTERFACE_HEADER_V1.version, hash: sha256Hex(INTERFACE_HEADER_V1.text) },
+    {
+      id: "IH",
+      version: INTERFACE_HEADER_V1.version,
+      hash: sha256Hex(INTERFACE_HEADER_V1.text),
+    },
     {
       id: "IH:v2",
       version: INTERFACE_HEADER_V2.version,
@@ -193,7 +217,13 @@ export function emp6RegisterOf(): readonly Emp6RegisterLine[] {
     {
       id: "REACH",
       version: "emp6-reach/1",
-      hash: hashOf({ RECALL_HEAD, RECALL_TAIL, RECALL_END, RECALL_EMPTY, RECALL_SEP }),
+      hash: hashOf({
+        RECALL_HEAD,
+        RECALL_TAIL,
+        RECALL_END,
+        RECALL_EMPTY,
+        RECALL_SEP,
+      }),
     },
     {
       id: "ROOM",
@@ -463,6 +493,8 @@ export const EMP6_REGISTER: readonly Emp6RegisterLine[] = [
   },
 ];
 
-export function emp6LaneHash(register: readonly Emp6RegisterLine[] = emp6RegisterOf()): string {
+export function emp6LaneHash(
+  register: readonly Emp6RegisterLine[] = emp6RegisterOf(),
+): string {
   return sha256Hex(canonicalize(register as never));
 }

@@ -67,11 +67,16 @@ export type Entry = Unhashed & {
 };
 
 export function isProvenance(value: unknown): value is Provenance {
-  return typeof value === "string" && (PROVENANCES as readonly string[]).includes(value);
+  return (
+    typeof value === "string" &&
+    (PROVENANCES as readonly string[]).includes(value)
+  );
 }
 
 export function isKind(value: unknown): value is EntryKind {
-  return typeof value === "string" && (KINDS as readonly string[]).includes(value);
+  return (
+    typeof value === "string" && (KINDS as readonly string[]).includes(value)
+  );
 }
 
 /** The only top-level fields an entry has. Any other field would sit outside the hash preimage. */
@@ -90,17 +95,26 @@ export const ENTRY_FIELDS: ReadonlySet<string> = new Set([
 
 /** Structural check of a parsed NDJSON line. Chain validity is checked by `verifyChain`. */
 export function isEntryShape(value: unknown): value is Entry {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false;
   const candidate = value as Record<string, unknown>;
-  if (Object.keys(candidate).some((key) => !ENTRY_FIELDS.has(key))) return false;
-  if (!Number.isInteger(candidate["seq"]) || (candidate["seq"] as number) < 0) return false;
+  if (Object.keys(candidate).some((key) => !ENTRY_FIELDS.has(key)))
+    return false;
+  if (!Number.isInteger(candidate["seq"]) || (candidate["seq"] as number) < 0)
+    return false;
   if (typeof candidate["ts"] !== "string") return false;
-  if (!isHex64(candidate["prev_hash"]) || !isHex64(candidate["hash"])) return false;
-  if (!isProvenance(candidate["provenance"]) || !isKind(candidate["kind"])) return false;
+  if (!isHex64(candidate["prev_hash"]) || !isHex64(candidate["hash"]))
+    return false;
+  if (!isProvenance(candidate["provenance"]) || !isKind(candidate["kind"]))
+    return false;
   if (typeof candidate["author"] !== "string") return false;
   if (!("body" in candidate) || candidate["body"] === undefined) return false;
   const derived = candidate["derived_from"];
-  if (derived !== undefined && !(Array.isArray(derived) && derived.every(isHex64))) return false;
+  if (
+    derived !== undefined &&
+    !(Array.isArray(derived) && derived.every(isHex64))
+  )
+    return false;
   const sig = candidate["sig"];
   if (sig !== undefined && typeof sig !== "string") return false;
   return true;

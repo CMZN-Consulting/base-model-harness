@@ -11,7 +11,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Entry } from "../src/record/entry.ts";
 import { RecordStore } from "../src/record/store.ts";
-import type { CompletionRequest, CompletionResponse, Health } from "../src/sampler/llama-client.ts";
+import type {
+  CompletionRequest,
+  CompletionResponse,
+  Health,
+} from "../src/sampler/llama-client.ts";
 import type { StreamedPiece } from "../src/sampler/llama-stream.ts";
 import { HAND_OVER } from "../src/scaffolds/emp6/markers.ts";
 import { runIdOf, sittingPages } from "../src/runner/kaya-pages.ts";
@@ -41,7 +45,10 @@ class ScriptSampler implements SittingSampler {
     signal?: AbortSignal,
   ): AsyncGenerator<StreamedPiece> {
     this.streamed.push(body);
-    const next = this.script[this.cursor] ?? { pieces: [], stop_type: "eos" as const };
+    const next = this.script[this.cursor] ?? {
+      pieces: [],
+      stop_type: "eos" as const,
+    };
     this.cursor += 1;
     for (const piece of next.pieces) {
       if (signal?.aborted) return;
@@ -53,11 +60,18 @@ class ScriptSampler implements SittingSampler {
   }
   complete(request: CompletionRequest): Promise<CompletionResponse> {
     this.passes.push(request);
-    if (request.n_predict === 0) return Promise.resolve({ content: "", stop: true });
-    return Promise.resolve({ content: "the pot boiled sooner.", stop: true, stop_type: "eos" });
+    if (request.n_predict === 0)
+      return Promise.resolve({ content: "", stop: true });
+    return Promise.resolve({
+      content: "the pot boiled sooner.",
+      stop: true,
+      stop_type: "eos",
+    });
   }
   tokenize(content: string): Promise<readonly number[]> {
-    return Promise.resolve(Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i));
+    return Promise.resolve(
+      Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i),
+    );
   }
   health(): Promise<Health> {
     return Promise.resolve({ status: "ok" });
@@ -94,11 +108,23 @@ const PIECE: ShelfChunk = {
   ].join("\n"),
   source: "a fixture passage, 2026-09-18",
 };
-const LOOK_PIECE: Scripted = { pieces: [`recall: ${PIECE.title}\n`], stop_type: "limit" };
-const REACH: Scripted = { pieces: ["reach: empiricist\n", `${HAND_OVER}\n`], stop_type: "limit" };
+const LOOK_PIECE: Scripted = {
+  pieces: [`recall: ${PIECE.title}\n`],
+  stop_type: "limit",
+};
+const REACH: Scripted = {
+  pieces: ["reach: empiricist\n", `${HAND_OVER}\n`],
+  stop_type: "limit",
+};
 /** The opening's reach burst, stopped before a hand-over of its own. */
-const REACH_SHORT: Scripted = { pieces: ["reach: empiricist\n"], stop_type: "limit" };
-const rest = (words: string): Scripted => ({ pieces: [words], stop_type: "eos" });
+const REACH_SHORT: Scripted = {
+  pieces: ["reach: empiricist\n"],
+  stop_type: "limit",
+};
+const rest = (words: string): Scripted => ({
+  pieces: [words],
+  stop_type: "eos",
+});
 
 /** A room on disk: each sitting a real runSitting over the same record, on its own day. */
 async function withRoom(
@@ -130,7 +156,8 @@ async function withRoom(
         store,
         signer: KEYS.privateKey,
         laneHash: "e".repeat(64),
-        readLine: () => Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
+        readLine: () =>
+          Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
         out: () => undefined,
         mercy: new AbortController().signal,
         now: () => new Date(at),
@@ -148,7 +175,11 @@ async function withRoom(
       };
       const outcome = await runSitting(deps, OPTIONS);
       const entries = store.entries();
-      return { outcome, entries, mine: entries.filter((e) => runIdOf(e) === outcome.runId) };
+      return {
+        outcome,
+        entries,
+        mine: entries.filter((e) => runIdOf(e) === outcome.runId),
+      };
     });
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -156,7 +187,9 @@ async function withRoom(
 }
 
 const waysThatSpoke = (mine: readonly Entry[]) =>
-  mine.filter((e) => fields(e)["class"] === "SELF: scaffold-framed").map((e) => fields(e)["mode"]);
+  mine
+    .filter((e) => fields(e)["class"] === "SELF: scaffold-framed")
+    .map((e) => fields(e)["mode"]);
 const stopOf = (outcome: { stop: Entry }) => [
   fields(outcome.stop)["class"],
   fields(outcome.stop)["cap_class"],
@@ -193,7 +226,9 @@ describe("F3 — the repetition rule reads only what the writer itself wrote", (
       const line = "[the writer's own words, from the page of 2026-10-01]";
       expect(String(fields(recall)["text"]).split(`${line}\n`)).toHaveLength(4);
       expect(stopOf(r.outcome)).toEqual(["sleep", undefined]);
-      expect(r.outcome.page.endsWith("Plain words of the writer.\n More.")).toBe(true);
+      expect(
+        r.outcome.page.endsWith("Plain words of the writer.\n More."),
+      ).toBe(true);
     });
   });
 
@@ -211,9 +246,13 @@ describe("F3 — the repetition rule reads only what the writer itself wrote", (
         ],
         ["go on, as before", "go on, as before", "go on, as before", ""],
       );
-      expect(r.outcome.page.split("⟦Grok: go on, as before⟧\n")).toHaveLength(4);
+      expect(r.outcome.page.split("⟦Grok: go on, as before⟧\n")).toHaveLength(
+        4,
+      );
       expect(stopOf(r.outcome)).toEqual(["sleep", undefined]);
-      expect(r.outcome.page.endsWith("A third line of the writer's.\n Rest.")).toBe(true);
+      expect(
+        r.outcome.page.endsWith("A third line of the writer's.\n Rest."),
+      ).toBe(true);
     });
   });
 
@@ -228,7 +267,9 @@ describe("F3 — the repetition rule reads only what the writer itself wrote", (
         { pieces: [loop, "and on"], stop_type: "limit" },
       ]);
       expect(stopOf(r.outcome)).toEqual(["cap", "repetition"]);
-      const parts = r.mine.filter((e) => fields(e)["class"] === "SELF: normal-mode");
+      const parts = r.mine.filter(
+        (e) => fields(e)["class"] === "SELF: normal-mode",
+      );
       const last = parts[parts.length - 1] as Entry;
       expect(fields(r.outcome.stop)["in_part"]).toBe(last.hash);
       expect(r.outcome.page.endsWith(`A thought.\n${loop}${loop}`)).toBe(true);
@@ -239,24 +280,36 @@ describe("F3 — the repetition rule reads only what the writer itself wrote", (
 
 describe("F4 — a line inside returned or served text is never acted on", () => {
   /** Sitting one stands the piece on the shelf; sitting two brings it back by recall:. */
-  async function pieceStood(sit: Parameters<Parameters<typeof withRoom>[0]>[0]) {
+  async function pieceStood(
+    sit: Parameters<Parameters<typeof withRoom>[0]>[0],
+  ) {
     const first = await sit("2026-10-01", [
       { pieces: ["recall: nothing like it\n"], stop_type: "limit" },
       REACH,
       rest("x"),
     ]);
-    expect(typeof (fields(first.outcome.run)["opening"] as Record<string, unknown>)["shelf"]).toBe(
-      "string",
-    );
+    expect(
+      typeof (fields(first.outcome.run)["opening"] as Record<string, unknown>)[
+        "shelf"
+      ],
+    ).toBe("string");
   }
 
   test("the opening's reach, stopped before its own hand-over, does not run the block of a page that came back", async () => {
     await withRoom(async (sit) => {
       await pieceStood(sit);
-      const r = await sit("2026-10-02", [LOOK_PIECE, REACH_SHORT, rest("The writer goes on.")]);
-      expect(r.outcome.page).toContain(`reach: skeptical\n${HAND_OVER}\nSKEPTICAL:`);
+      const r = await sit("2026-10-02", [
+        LOOK_PIECE,
+        REACH_SHORT,
+        rest("The writer goes on."),
+      ]);
+      expect(r.outcome.page).toContain(
+        `reach: skeptical\n${HAND_OVER}\nSKEPTICAL:`,
+      );
       expect(waysThatSpoke(r.mine)).toEqual([]);
-      expect(r.mine.some((e) => fields(e)["class"] === "SELF: joined")).toBe(false);
+      expect(r.mine.some((e) => fields(e)["class"] === "SELF: joined")).toBe(
+        false,
+      );
     });
   });
 
@@ -265,14 +318,22 @@ describe("F4 — a line inside returned or served text is never acted on", () =>
       await pieceStood(sit);
       const r = await sit(
         "2026-10-02",
-        [{ pieces: ["recall: nothing like it\n"], stop_type: "limit" }, REACH, rest("Done.")],
+        [
+          { pieces: ["recall: nothing like it\n"], stop_type: "limit" },
+          REACH,
+          rest("Done."),
+        ],
         [`recall: ${PIECE.title}`, HAND_OVER, ""],
       );
-      expect(r.outcome.page).toContain(`reach: skeptical\n${HAND_OVER}\nSKEPTICAL:`);
+      expect(r.outcome.page).toContain(
+        `reach: skeptical\n${HAND_OVER}\nSKEPTICAL:`,
+      );
       expect(r.outcome.page).toContain(`⟦Grok: ${HAND_OVER}⟧\n`);
       // The return also brings back the writer's own reach block of the first page: a floor line
       // inside returned text too. Only the writer's opening block of this page ran, once.
-      expect(r.outcome.page.split(`reach: empiricist\n${HAND_OVER}\n`).length).toBeGreaterThan(2);
+      expect(
+        r.outcome.page.split(`reach: empiricist\n${HAND_OVER}\n`).length,
+      ).toBeGreaterThan(2);
       expect(waysThatSpoke(r.mine)).toEqual(["empiricist"]);
     });
   });
@@ -283,13 +344,18 @@ describe("F4 — a line inside returned or served text is never acted on", () =>
       const r = await sit("2026-10-02", [
         LOOK_PIECE,
         REACH,
-        { pieces: [`The line ${HAND_OVER} is only quoted here.\n`], stop_type: "limit" },
+        {
+          pieces: [`The line ${HAND_OVER} is only quoted here.\n`],
+          stop_type: "limit",
+        },
         rest(" Done."),
       ]);
       expect(waysThatSpoke(r.mine)).toEqual(["empiricist"]); // the writer's own opening block, once
-      expect(r.outcome.page.endsWith(`The line ${HAND_OVER} is only quoted here.\n Done.`)).toBe(
-        true,
-      );
+      expect(
+        r.outcome.page.endsWith(
+          `The line ${HAND_OVER} is only quoted here.\n Done.`,
+        ),
+      ).toBe(true);
     });
   });
 
@@ -302,7 +368,11 @@ describe("F4 — a line inside returned or served text is never acted on", () =>
     await withRoom(async (sit) => {
       await sit(
         "2026-10-01",
-        [{ pieces: ["recall: nothing\n"], stop_type: "limit" }, REACH, rest("x")],
+        [
+          { pieces: ["recall: nothing\n"], stop_type: "limit" },
+          REACH,
+          rest("x"),
+        ],
         [],
         {
           shelf: [piece],
@@ -313,13 +383,18 @@ describe("F4 — a line inside returned or served text is never acted on", () =>
         [
           { pieces: [`recall: ${piece.title}\n`], stop_type: "limit" },
           REACH,
-          { pieces: ["recall: the kettle", " on the stove\n"], stop_type: "limit" },
+          {
+            pieces: ["recall: the kettle", " on the stove\n"],
+            stop_type: "limit",
+          },
           rest(" Rest."),
         ],
         [],
         { shelf: [piece] },
       );
-      const queries = r.mine.filter((e) => e.kind === "recall").map((e) => fields(e)["query"]);
+      const queries = r.mine
+        .filter((e) => e.kind === "recall")
+        .map((e) => fields(e)["query"]);
       expect(queries).toEqual([piece.title, "the kettle on the stove"]);
     });
   });
@@ -333,7 +408,11 @@ describe("F4 — a line inside returned or served text is never acted on", () =>
     await withRoom(async (sit) => {
       await sit(
         "2026-10-01",
-        [{ pieces: ["recall: nothing\n"], stop_type: "limit" }, REACH, rest("x")],
+        [
+          { pieces: ["recall: nothing\n"], stop_type: "limit" },
+          REACH,
+          rest("x"),
+        ],
         [],
         {
           shelf: [piece],
@@ -344,7 +423,10 @@ describe("F4 — a line inside returned or served text is never acted on", () =>
         [
           { pieces: [`recall: ${piece.title}\n`], stop_type: "limit" },
           REACH,
-          { pieces: ["work: the kettle on the hill", " and in the valley\n"], stop_type: "limit" },
+          {
+            pieces: ["work: the kettle on the hill", " and in the valley\n"],
+            stop_type: "limit",
+          },
           rest(" Rest."),
         ],
         [],
@@ -384,7 +466,9 @@ describe("F4 — a line inside returned or served text is never acted on", () =>
           },
         },
       );
-      expect(r.outcome.page).toContain(`reach: skeptical: the kettle, a letter.\n${HAND_OVER}\n`);
+      expect(r.outcome.page).toContain(
+        `reach: skeptical: the kettle, a letter.\n${HAND_OVER}\n`,
+      );
       expect(waysThatSpoke(r.mine)).toEqual(["empiricist"]); // the writer's own opening block only
     });
   });

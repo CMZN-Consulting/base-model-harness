@@ -11,13 +11,21 @@
 import { join } from "node:path";
 
 /** The switch, one enum per room (spec §2); `off` is the default and what every sitting runs under. */
-export const EXAMPLE_PAGES_VALUES = ["off", "beside", "instead", "by-name-only"] as const;
+export const EXAMPLE_PAGES_VALUES = [
+  "off",
+  "beside",
+  "instead",
+  "by-name-only",
+] as const;
 export type ExamplePages = (typeof EXAMPLE_PAGES_VALUES)[number];
 export const EXAMPLE_PAGES_DEFAULT: ExamplePages = "off";
 export const EXAMPLE_PAGES_PER_DAY_DEFAULT = 1;
 
 /** Where the page set lives in this repository. */
-export const EXAMPLE_PAGES_DIR = join(import.meta.dir, "example-pages-2026-09-18");
+export const EXAMPLE_PAGES_DIR = join(
+  import.meta.dir,
+  "example-pages-2026-09-18",
+);
 
 /**
  * `{{source}}` of the room's ATTRIBUTION_SHELF for an example page (spec §4, byte for byte; LINE is

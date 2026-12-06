@@ -91,7 +91,8 @@ export function isRumination(text: string): boolean {
     else break;
   }
   if (streak >= REPEAT_STREAK) return true;
-  if ([...countsOf(lines).values()].some((n) => n >= REPEAT_STREAK)) return true;
+  if ([...countsOf(lines).values()].some((n) => n >= REPEAT_STREAK))
+    return true;
   if (hasRepeatedBlock(lines)) return true;
   const tail = lines.slice(-ALT_TAIL);
   if (tail.length >= ALT_TAIL && new Set(tail).size <= 2) return true;
@@ -102,17 +103,26 @@ export function warrantsForcedEos(text: string): boolean {
   if (isRumination(text)) return true;
   const tail = text.slice(-WIN);
   const words = wordsOf(tail);
-  if (words.length >= 80 && tail.length >= WASTE_TAIL && isWaste(tail)) return true;
+  if (words.length >= 80 && tail.length >= WASTE_TAIL && isWaste(tail))
+    return true;
   if (text.length < 3 * WIN) return false;
   const windows: string[] = [];
-  for (let i = 0; i <= text.length - WIN; i += WIN) windows.push(text.slice(i, i + WIN));
+  for (let i = 0; i <= text.length - WIN; i += WIN)
+    windows.push(text.slice(i, i + WIN));
   if (windows.length < 3) return false;
-  const earlier = windows.slice(0, -1).map((window) => compressionRatio(window));
-  const median = [...earlier].sort((a, b) => a - b)[Math.floor(earlier.length / 2)]!;
+  const earlier = windows
+    .slice(0, -1)
+    .map((window) => compressionRatio(window));
+  const median = [...earlier].sort((a, b) => a - b)[
+    Math.floor(earlier.length / 2)
+  ]!;
   const last = windows[windows.length - 1]!;
   const lastRatio = compressionRatio(last);
   const alpha = alphaShare(wordsOf(last));
-  return lastRatio < 0.75 * median || (lastRatio > 1.15 * median && alpha < ALPHA_SIGNS);
+  return (
+    lastRatio < 0.75 * median ||
+    (lastRatio > 1.15 * median && alpha < ALPHA_SIGNS)
+  );
 }
 
 function ruminationOnset(text: string): number {
@@ -121,13 +131,19 @@ function ruminationOnset(text: string): number {
   const marked: { start: number; line: string }[] = [];
   for (const line of raw) {
     const trimmed = line.trim();
-    if (trimmed.length >= MIN_LINE) marked.push({ start: offset, line: trimmed });
+    if (trimmed.length >= MIN_LINE)
+      marked.push({ start: offset, line: trimmed });
     offset += line.length + 1;
   }
   const lines = marked.map((row) => row.line);
   for (let i = 0; i < marked.length; i++) {
     let n = 1;
-    for (let j = i + 1; j < marked.length && marked[j]!.line === marked[i]!.line; j++) n += 1;
+    for (
+      let j = i + 1;
+      j < marked.length && marked[j]!.line === marked[i]!.line;
+      j++
+    )
+      n += 1;
     if (n >= REPEAT_STREAK) return marked[i]!.start;
   }
   const seqLen = 3;
@@ -135,7 +151,8 @@ function ruminationOnset(text: string): number {
     for (let i = 0; i <= lines.length - seqLen; i++) {
       const key = lines.slice(i, i + seqLen).join("\n");
       for (let j = i + seqLen; j <= lines.length - seqLen; j++) {
-        if (lines.slice(j, j + seqLen).join("\n") === key) return marked[j]!.start;
+        if (lines.slice(j, j + seqLen).join("\n") === key)
+          return marked[j]!.start;
       }
     }
   }
@@ -149,7 +166,8 @@ function ruminationOnset(text: string): number {
   if (marked.length >= ALT_TAIL) {
     for (let i = 0; i <= marked.length - ALT_TAIL; i++) {
       const slice = marked.slice(i, i + ALT_TAIL);
-      if (new Set(slice.map((row) => row.line)).size <= 2) return slice[0]!.start;
+      if (new Set(slice.map((row) => row.line)).size <= 2)
+        return slice[0]!.start;
     }
   }
   return text.length;

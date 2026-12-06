@@ -32,13 +32,21 @@ export function validateRulings(value: unknown): Emp5Rulings {
   if (typeof rulings["m1_sees_permutation"] !== "boolean") {
     throw new Emp5Refusal("§9.2", "m1_sees_permutation is not ruled");
   }
-  if (!(E4_INTERLOCUTOR_HANDLING as readonly unknown[]).includes(rulings["e4_interlocutor"])) {
+  if (
+    !(E4_INTERLOCUTOR_HANDLING as readonly unknown[]).includes(
+      rulings["e4_interlocutor"],
+    )
+  ) {
     throw new Emp5Refusal(
       "§9.3",
       `e4_interlocutor is not ruled (one of ${E4_INTERLOCUTOR_HANDLING.join(", ")})`,
     );
   }
-  if (!(FIVE_PASS_READOUTS as readonly unknown[]).includes(rulings["five_pass_readout"])) {
+  if (
+    !(FIVE_PASS_READOUTS as readonly unknown[]).includes(
+      rulings["five_pass_readout"],
+    )
+  ) {
     throw new Emp5Refusal(
       "§5.1",
       `five_pass_readout is not ruled (one of ${FIVE_PASS_READOUTS.join(", ")})`,
@@ -46,7 +54,10 @@ export function validateRulings(value: unknown): Emp5Rulings {
   }
   const reference = rulings["reference"];
   if (typeof reference !== "string" || reference.trim().length === 0) {
-    throw new Emp5Refusal("§9", "the rulings carry no reference to where they were given");
+    throw new Emp5Refusal(
+      "§9",
+      "the rulings carry no reference to where they were given",
+    );
   }
   return value as Emp5Rulings;
 }

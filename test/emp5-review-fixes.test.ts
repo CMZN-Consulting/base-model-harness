@@ -12,14 +12,34 @@ import { canonicalize } from "../src/record/canonical.ts";
 import type { Entry } from "../src/record/entry.ts";
 import { RecordStore } from "../src/record/store.ts";
 import { runControl } from "../src/runner/emp5-control.ts";
-import { assertQuestionsFreeOfDerived, Emp5Writer } from "../src/runner/emp5-record.ts";
-import { assertPassIndependent, passRequest, readoutGuard, runEmp5 } from "../src/runner/emp5.ts";
-import { EMP_P1_CLAIM, preregistrationDraft } from "../src/runner/preregistration.ts";
+import {
+  assertQuestionsFreeOfDerived,
+  Emp5Writer,
+} from "../src/runner/emp5-record.ts";
+import {
+  assertPassIndependent,
+  passRequest,
+  readoutGuard,
+  runEmp5,
+} from "../src/runner/emp5.ts";
+import {
+  EMP_P1_CLAIM,
+  preregistrationDraft,
+} from "../src/runner/preregistration.ts";
 import { questionSetHash } from "../src/runner/question-set.ts";
 import { readOptions } from "../src/runner/readout.ts";
-import type { CompletionRequest, TokenLogprob } from "../src/sampler/llama-client.ts";
+import type {
+  CompletionRequest,
+  TokenLogprob,
+} from "../src/sampler/llama-client.ts";
 import { answerPrompt, readoutSuffix } from "../src/scaffolds/emp5/frame.ts";
-import { E_FRAMES, ITEM, M1_FRAME, S0_FRAME, SAMPLER } from "./emp5-fixtures.ts";
+import {
+  E_FRAMES,
+  ITEM,
+  M1_FRAME,
+  S0_FRAME,
+  SAMPLER,
+} from "./emp5-fixtures.ts";
 import {
   clock,
   config,
@@ -37,7 +57,10 @@ import {
 
 const E2 = E_FRAMES[1]!;
 
-async function completeRun(store: RecordStore, client = new ScriptedClient()): Promise<string> {
+async function completeRun(
+  store: RecordStore,
+  client = new ScriptedClient(),
+): Promise<string> {
   const outcome = await runEmp5(deps(store, client), config());
   if (outcome.status !== "complete") throw new Error("expected a complete run");
   return fields(outcome.run)["run_id"] as string;
@@ -50,7 +73,10 @@ describe("review fixes — X1 guards", () => {
     const variants: CompletionRequest[] = [
       { ...clean, stop: [...(clean.stop ?? []), "text another pass wrote"] },
       { ...clean, n_probs: 5 },
-      { ...clean, input_prefix: "text another pass wrote" } as unknown as CompletionRequest,
+      {
+        ...clean,
+        input_prefix: "text another pass wrote",
+      } as unknown as CompletionRequest,
       { ...clean, stream: true },
       { ...clean, temperature: Number.NaN },
     ];
@@ -66,7 +92,14 @@ describe("review fixes — X1 guards", () => {
       answerPrompt(E2, ITEM) + " other kept" + readoutSuffix(E2, ITEM),
     );
     await expect(
-      readOptions(client, base, ITEM.options, { n_probs: 10 }, undefined, guard),
+      readOptions(
+        client,
+        base,
+        ITEM.options,
+        { n_probs: 10 },
+        undefined,
+        guard,
+      ),
     ).rejects.toThrow(/X1/);
     expect(client.requests).toHaveLength(0);
   });
@@ -83,7 +116,9 @@ describe("review fixes — readout", () => {
       ] as TokenLogprob[],
     };
     const client = new ScriptedClient({ probs: () => heavy });
-    const { readout } = await readOptions(client, "base", ["Yes", "No"], { n_probs: 10 });
+    const { readout } = await readOptions(client, "base", ["Yes", "No"], {
+      n_probs: 10,
+    });
     expect(readout).toMatchObject({
       status: "UNKNOWN",
       reason: expect.stringContaining("above one"),
@@ -99,7 +134,13 @@ describe("review fixes — readout", () => {
       return tokenize(content);
     };
     const controller = new AbortController();
-    await readOptions(client, "base", ["Yes", "No"], { n_probs: 10 }, controller.signal);
+    await readOptions(
+      client,
+      "base",
+      ["Yes", "No"],
+      { n_probs: 10 },
+      controller.signal,
+    );
     expect(seen).toEqual([controller.signal, controller.signal]);
   });
 });
@@ -111,19 +152,35 @@ describe("review fixes — record", () => {
       const path = join(dir, "record.ndjson");
       const store = await RecordStore.open(path, clock);
       await store.append(
-        { provenance: "SELF", author: "self", kind: "turn", body: { text: "a" } },
+        {
+          provenance: "SELF",
+          author: "self",
+          kind: "turn",
+          body: { text: "a" },
+        },
         KEYS.privateKey,
       );
       await store.append(
-        { provenance: "SELF", author: "self", kind: "turn", body: { text: "b" } },
+        {
+          provenance: "SELF",
+          author: "self",
+          kind: "turn",
+          body: { text: "b" },
+        },
         KEYS.privateKey,
       );
-      expect(await store.verify(KEYS.publicKey)).toMatchObject({ ok: true, height: 2 });
+      expect(await store.verify(KEYS.publicKey)).toMatchObject({
+        ok: true,
+        height: 2,
+      });
 
       const lines = (await readFile(path, "utf8")).split("\n");
       const second = JSON.parse(lines[1] as string) as Entry;
       const { sig: _stripped, ...unsigned } = second;
-      await Bun.write(path, [lines[0], canonicalize(unsigned as never), ""].join("\n"));
+      await Bun.write(
+        path,
+        [lines[0], canonicalize(unsigned as never), ""].join("\n"),
+      );
       expect(await store.verify(KEYS.publicKey)).toMatchObject({
         ok: false,
         seq: 1,
@@ -161,10 +218,12 @@ describe("review fixes — record", () => {
     await withStore(async (store) => {
       const rulings = { ...RULINGS };
       const prereg = await register(store, rulings);
-      (rulings as { five_pass_readout: string }).five_pass_readout = "logarithmic";
-      expect((fields(prereg)["rulings"] as { five_pass_readout: string }).five_pass_readout).toBe(
-        "linear",
-      );
+      (rulings as { five_pass_readout: string }).five_pass_readout =
+        "logarithmic";
+      expect(
+        (fields(prereg)["rulings"] as { five_pass_readout: string })
+          .five_pass_readout,
+      ).toBe("linear");
       expect((await store.verify()).ok).toBe(true);
     });
   });
@@ -185,7 +244,9 @@ describe("review fixes — runner and write path", () => {
         ...draft,
         body: { ...(draft.body as object), claim: `${EMP_P1_CLAIM} Or not.` },
       });
-      await expect(runEmp5(deps(store, new ScriptedClient()), config())).rejects.toThrow(/PREREG/);
+      await expect(
+        runEmp5(deps(store, new ScriptedClient()), config()),
+      ).rejects.toThrow(/PREREG/);
     });
   });
 
@@ -196,7 +257,9 @@ describe("review fixes — runner and write path", () => {
         runEmp5(deps(store, new ScriptedClient()), config()),
         runEmp5(deps(store, new ScriptedClient()), config()),
       ]);
-      expect([fields(a.run)["ordinal"], fields(b.run)["ordinal"]]).toEqual([0, 1]);
+      expect([fields(a.run)["ordinal"], fields(b.run)["ordinal"]]).toEqual([
+        0, 1,
+      ]);
       expect((await store.verify(KEYS.publicKey)).ok).toBe(true);
     });
   });
@@ -210,7 +273,9 @@ describe("review fixes — runner and write path", () => {
           return { content: " x" };
         },
       });
-      await expect(runEmp5(deps(store, failing), config())).rejects.toThrow(/server went away/);
+      await expect(runEmp5(deps(store, failing), config())).rejects.toThrow(
+        /server went away/,
+      );
       const stop = store.entries().find((entry) => entry.kind === "stop");
       expect(fields(stop!)).toMatchObject({
         cap_class: "error",
@@ -219,7 +284,10 @@ describe("review fixes — runner and write path", () => {
       });
       const runId = fields(stop!)["run_id"] as string;
       await expect(
-        runControl(deps(store, new ScriptedClient()), { ...config(), pairedRunId: runId }),
+        runControl(deps(store, new ScriptedClient()), {
+          ...config(),
+          pairedRunId: runId,
+        }),
       ).rejects.toThrow(/cap-stopped/);
     });
   });
@@ -234,7 +302,12 @@ describe("review fixes — runner and write path", () => {
           derived_from: [prereg.hash],
           author: "harness",
           kind: "experiment",
-          body: { type: "RUN", experiment: "EMP-5", arm: "five-pass", run_id: "spoof" },
+          body: {
+            type: "RUN",
+            experiment: "EMP-5",
+            arm: "five-pass",
+            run_id: "spoof",
+          },
         }),
       ).rejects.toThrow(/X6/);
       const runId = await completeRun(store);
@@ -268,7 +341,11 @@ describe("review fixes — runner and write path", () => {
       });
       await completeRun(store, client);
       expect(() =>
-        assertQuestionsFreeOfDerived([`Given${tail}?`], store.entries(), M1_FRAME),
+        assertQuestionsFreeOfDerived(
+          [`Given${tail}?`],
+          store.entries(),
+          M1_FRAME,
+        ),
       ).toThrow(/X4/);
     });
   });
@@ -282,7 +359,10 @@ describe("review fixes — control and calibration", () => {
       const client = new ScriptedClient();
       const cases = [
         { ...config({ modelFileSha256: "d".repeat(64) }), pairedRunId: runId },
-        { ...config({ sampler: { ...SAMPLER, temperature: 0.5 } }), pairedRunId: runId },
+        {
+          ...config({ sampler: { ...SAMPLER, temperature: 0.5 } }),
+          pairedRunId: runId,
+        },
         { ...config({ readout: { n_probs: 11 } }), pairedRunId: runId },
       ];
       for (const each of cases) {
@@ -297,17 +377,24 @@ describe("review fixes — control and calibration", () => {
     await withStore(async (store) => {
       const prereg = await register(store);
       const good = await completeRun(store);
-      await runControl(deps(store, new ScriptedClient({ probs: () => yesNo(0.3, 0.6) })), {
-        ...config(),
-        pairedRunId: good,
-      });
+      await runControl(
+        deps(store, new ScriptedClient({ probs: () => yesNo(0.3, 0.6) })),
+        {
+          ...config(),
+          pairedRunId: good,
+        },
+      );
       const bad = await completeRun(store);
       const writer = new Emp5Writer(store, KEYS.privateKey, LANE_HASH);
       const controlRun = await writer.append({
         provenance: "DERIVED",
         derived_from: [
           prereg.hash,
-          store.entries().find((e) => fields(e)["run_id"] === bad && e.kind === "experiment")!.hash,
+          store
+            .entries()
+            .find(
+              (e) => fields(e)["run_id"] === bad && e.kind === "experiment",
+            )!.hash,
         ],
         author: "harness",
         kind: "experiment",
@@ -317,7 +404,11 @@ describe("review fixes — control and calibration", () => {
           arm: "single-pass-token-matched",
           run_id: `${bad}-control`,
           paired_run: bad,
-          question_set: { id: QSET.id, version: QSET.version, hash: questionSetHash(QSET) },
+          question_set: {
+            id: QSET.id,
+            version: QSET.version,
+            hash: questionSetHash(QSET),
+          },
           question_id: ITEM.id,
           model_file_sha256: "d".repeat(64),
           sampler: { ...SAMPLER, n_predict: 10 },
@@ -335,11 +426,24 @@ describe("review fixes — control and calibration", () => {
           pass: "S0",
           class: "SELF: scaffold-framed",
           text: "c",
-          readout: { status: "known", probabilities: { Yes: 0.3, No: 0.6 }, option_mass: 0.9 },
+          readout: {
+            status: "known",
+            probabilities: { Yes: 0.3, No: 0.6 },
+            option_mass: 0.9,
+          },
         },
       });
-      const report = calibrationFromRecord(store.entries(), QSET, undefined, KEYS.publicKey);
-      expect(report.counts).toMatchObject({ five_pass_runs: 2, control_mismatch: 1, included: 1 });
+      const report = calibrationFromRecord(
+        store.entries(),
+        QSET,
+        undefined,
+        KEYS.publicKey,
+      );
+      expect(report.counts).toMatchObject({
+        five_pass_runs: 2,
+        control_mismatch: 1,
+        included: 1,
+      });
       expect(report.null_test.null_rejected).toBeUndefined();
       expect(report.question_set).toEqual({
         id: QSET.id,
@@ -358,9 +462,9 @@ describe("review fixes — control and calibration", () => {
         const { sig: _gone, ...rest } = entry;
         return rest as Entry;
       });
-      expect(() => calibrationFromRecord(entries, QSET, undefined, KEYS.publicKey)).toThrow(
-        /signature/,
-      );
+      expect(() =>
+        calibrationFromRecord(entries, QSET, undefined, KEYS.publicKey),
+      ).toThrow(/signature/);
     });
   });
 });
@@ -377,8 +481,15 @@ describe("review fixes — §5.2 rest mass", () => {
     expect(both).toMatchObject({ status: "known" });
     // framed lists ids 0,1 with 0.75 between them (rest 0.25); bare lists the same ids with all its
     // mass (rest 0): real framed mass where the bare side has none.
-    const realRest = klFromTopN(full([0.5, 0.25]), full([0.5, 0.5]), "coarsened-lower-bound");
-    expect(realRest).toMatchObject({ status: "UNKNOWN", reason: expect.stringContaining("rest") });
+    const realRest = klFromTopN(
+      full([0.5, 0.25]),
+      full([0.5, 0.5]),
+      "coarsened-lower-bound",
+    );
+    expect(realRest).toMatchObject({
+      status: "UNKNOWN",
+      reason: expect.stringContaining("rest"),
+    });
   });
 });
 

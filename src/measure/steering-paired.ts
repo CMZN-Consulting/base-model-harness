@@ -62,7 +62,9 @@ function meanTokens(subject: SubjectReport): number | undefined {
   const counts = subject.per_context
     .map((context) => context.tokens_evaluated_framed)
     .filter((count): count is number => count !== undefined);
-  return counts.length === 0 ? undefined : counts.reduce((a, b) => a + b, 0) / counts.length;
+  return counts.length === 0
+    ? undefined
+    : counts.reduce((a, b) => a + b, 0) / counts.length;
 }
 
 export function pairedReadings(
@@ -70,9 +72,12 @@ export function pairedReadings(
   control = "S0",
   forms: readonly string[] = ["E1", "E2", "E3", "E4"],
 ): readonly PairedReading[] {
-  const byKey = new Map(report.subjects.map((subject) => [subject.key, subject]));
+  const byKey = new Map(
+    report.subjects.map((subject) => [subject.key, subject]),
+  );
   const reference = byKey.get(control);
-  if (reference === undefined) throw new TypeError(`the report has no ${control} subject`);
+  if (reference === undefined)
+    throw new TypeError(`the report has no ${control} subject`);
   const controlKl = knownKl(reference);
   return report.subjects.map((subject) => {
     const reading = {
@@ -99,7 +104,9 @@ export function pairedReadings(
         dropped: subject.per_context.length - differences.length,
         difference,
         label:
-          difference !== undefined && difference.low > 0 ? "COARSENED ABOVE S0" : "NOT ABOVE S0",
+          difference !== undefined && difference.low > 0
+            ? "COARSENED ABOVE S0"
+            : "NOT ABOVE S0",
       },
     };
   });
@@ -108,7 +115,11 @@ export function pairedReadings(
 if (import.meta.main) {
   const path = Bun.argv[2];
   if (path === undefined)
-    throw new TypeError("usage: bun src/measure/steering-paired.ts REPORT.json");
-  const parsed = JSON.parse(await Bun.file(path).text()) as { readonly report: SteeringReport };
+    throw new TypeError(
+      "usage: bun src/measure/steering-paired.ts REPORT.json",
+    );
+  const parsed = JSON.parse(await Bun.file(path).text()) as {
+    readonly report: SteeringReport;
+  };
   console.log(JSON.stringify(pairedReadings(parsed.report), null, 2));
 }

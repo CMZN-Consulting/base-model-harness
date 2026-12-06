@@ -43,8 +43,13 @@ export function mergeKey(hit: {
   return `ty:${titleYearKey(hit.title, hit.year)}`;
 }
 
-export function mergeRetrieval(existing: readonly Retrieval[], incoming: Retrieval): Retrieval[] {
-  const seen = new Set(existing.map((row) => `${row.database}\t${row.query}\t${row.wave}`));
+export function mergeRetrieval(
+  existing: readonly Retrieval[],
+  incoming: Retrieval,
+): Retrieval[] {
+  const seen = new Set(
+    existing.map((row) => `${row.database}\t${row.query}\t${row.wave}`),
+  );
   const key = `${incoming.database}\t${incoming.query}\t${incoming.wave}`;
   if (seen.has(key)) return [...existing];
   return [...existing, incoming];

@@ -1,4 +1,10 @@
-import type { Claim, Decision, ExclusionReason, IndexRow, Stance } from "./schema.ts";
+import type {
+  Claim,
+  Decision,
+  ExclusionReason,
+  IndexRow,
+  Stance,
+} from "./schema.ts";
 
 export const DUMP_PROVENANCE = "dump-from-dl-2026-09-20";
 
@@ -139,7 +145,8 @@ export const DUMP_WORKS: readonly DumpWork[] = [
   {
     id: "dump-thierry-vmmn",
     key: "ThierryGreekBlue",
-    title: "Unconscious effects of language-specific terminology on preattentive color perception",
+    title:
+      "Unconscious effects of language-specific terminology on preattentive color perception",
     year: 2009,
     cite: "Thierry et al. Greek ghalazio–ble vMMN: cross-category color shift <200 ms, preattentive.",
     claim: "C3",
@@ -243,7 +250,8 @@ export const DUMP_WORKS: readonly DumpWork[] = [
   {
     id: "dump-hong-2000",
     key: "Hong00",
-    title: "Multicultural minds: A dynamic constructivist approach to culture and cognition",
+    title:
+      "Multicultural minds: A dynamic constructivist approach to culture and cognition",
     year: 2000,
     cite: "Hong et al. (2000). Dynamic constructivism: cultural icons prime internal vs situational attribution.",
     claim: "C4",
@@ -269,7 +277,8 @@ export const DUMP_WORKS: readonly DumpWork[] = [
   {
     id: "dump-ramirez-2006",
     key: "RamirezEsparza06",
-    title: "Do bilinguals have two personalities? A special case of cultural frame switching",
+    title:
+      "Do bilinguals have two personalities? A special case of cultural frame switching",
     year: 2006,
     cite: "Ramírez-Esparza et al. (2006). Spanish–English BFI. Higher E/A/C in English; r=.80 rank-order; DIF not translation artifact; Simpatía in open-ended Spanish.",
     claim: "C4",
@@ -282,7 +291,8 @@ export const DUMP_WORKS: readonly DumpWork[] = [
   {
     id: "dump-robinson-2009",
     key: "Robinson09",
-    title: "On the social malleability of traits: Personality shifts across interpersonal contexts",
+    title:
+      "On the social malleability of traits: Personality shifts across interpersonal contexts",
     year: 2009,
     cite: "Robinson, O. (2009). Monolingual Big Five shifts across interpersonal contexts; effect ~4× bilingual language shifts (as cited via Grosjean).",
     claim: "C4",
@@ -308,7 +318,8 @@ export const DUMP_WORKS: readonly DumpWork[] = [
   {
     id: "dump-dylman-2023",
     key: "Dylman23",
-    title: "The roles of language and cultural background in bilingual personality",
+    title:
+      "The roles of language and cultural background in bilingual personality",
     year: 2023,
     cite: "Dylman & Zakrisson (2023). 2×2 language × workplace culture in Swedish–English bilinguals. Language → E/A/C; culture → neuroticism.",
     claim: "C4",
@@ -334,7 +345,8 @@ export const DUMP_WORKS: readonly DumpWork[] = [
   {
     id: "dump-wang-2025",
     key: "Wang25LLM",
-    title: "Language-specific attention filters in multilingual language models",
+    title:
+      "Language-specific attention filters in multilingual language models",
     year: 2025,
     cite: "Wang et al. (2025). Multilingual LLMs: language-specific attention filters; successful causal reasoning converges to a shared abstraction (AMS).",
     claim: "C5",

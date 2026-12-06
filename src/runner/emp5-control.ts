@@ -14,10 +14,19 @@
  * a paired run whose token counts are incomplete. Everything runEmp5's preflight refuses is refused
  * here too.
  */
-import { answerPrompt, frameHash, readoutSuffix } from "../scaffolds/emp5/frame.ts";
+import {
+  answerPrompt,
+  frameHash,
+  readoutSuffix,
+} from "../scaffolds/emp5/frame.ts";
 import type { Entry } from "../record/entry.ts";
 import { truncateImaginedTail } from "../sampler/scaffold.ts";
-import { bodyFields, CLASS_SCAFFOLD_FRAMED, Emp5Writer, LANE } from "./emp5-record.ts";
+import {
+  bodyFields,
+  CLASS_SCAFFOLD_FRAMED,
+  Emp5Writer,
+  LANE,
+} from "./emp5-record.ts";
 import {
   appendCapStop,
   readoutGuard,
@@ -29,14 +38,20 @@ import {
   type Emp5Config,
   type Emp5Deps,
 } from "./emp5.ts";
-import { EXPERIMENT, HYPOTHESIS, isRunEntry, TOKEN_COUNT_BASIS } from "./preregistration.ts";
+import {
+  EXPERIMENT,
+  HYPOTHESIS,
+  isRunEntry,
+  TOKEN_COUNT_BASIS,
+} from "./preregistration.ts";
 import { readOptions, type Readout } from "./readout.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export const CONTROL_ARM = "single-pass-token-matched";
 export const CONTROL_RESUME_TERMS =
   "none: a stopped control is not re-run; its five-pass run is counted as control_cut";
-export const BUDGET_BASIS = "Σ tokens_predicted of E1–E4 and M1 in the paired five-pass run";
+export const BUDGET_BASIS =
+  "Σ tokens_predicted of E1–E4 and M1 in the paired five-pass run";
 
 export type ControlConfig = Emp5Config & {
   /** The run_id of the completed five-pass run this control is paired with. */
@@ -58,7 +73,8 @@ export type ControlOutcome =
     }
   | { readonly status: "cap-stop"; readonly run: Entry; readonly stop: Entry };
 
-const field = (entry: Entry, key: string): unknown => bodyFields(entry.body)?.[key];
+const field = (entry: Entry, key: string): unknown =>
+  bodyFields(entry.body)?.[key];
 
 /** The completed five-pass run `runId` under `prereg`, or a refusal saying why it cannot be paired. */
 export function completedFivePassRun(
@@ -76,23 +92,32 @@ export function completedFivePassRun(
       field(entry, "arm") === "five-pass" &&
       entry.derived_from?.[0] === prereg.hash,
   );
-  if (run === undefined) return refuse(`no five-pass run ${runId} under this pre-registration`);
+  if (run === undefined)
+    return refuse(`no five-pass run ${runId} under this pre-registration`);
   const ofRun = entries.filter((entry) => field(entry, "run_id") === runId);
   if (ofRun.some((entry) => entry.kind === "stop")) {
-    refuse(`run ${runId} was cap-stopped; a control pairs only with a completed run`);
+    refuse(
+      `run ${runId} was cap-stopped; a control pairs only with a completed run`,
+    );
   }
   const passes = ["E1", "E2", "E3", "E4"].map((form) => {
     const found = ofRun.filter(
-      (entry) => field(entry, "class") === CLASS_SCAFFOLD_FRAMED && field(entry, "pass") === form,
+      (entry) =>
+        field(entry, "class") === CLASS_SCAFFOLD_FRAMED &&
+        field(entry, "pass") === form,
     );
-    if (found.length !== 1) refuse(`run ${runId} has ${found.length} ${form} passes`);
+    if (found.length !== 1)
+      refuse(`run ${runId} has ${found.length} ${form} passes`);
     return found[0] as Entry;
   });
   const m1 = ofRun.filter(
     (entry) =>
-      field(entry, "pass") === "M1" && entry.kind === "turn" && entry.provenance === "DERIVED",
+      field(entry, "pass") === "M1" &&
+      entry.kind === "turn" &&
+      entry.provenance === "DERIVED",
   );
-  if (m1.length !== 1) return refuse(`run ${runId} has ${m1.length} M1 entries`);
+  if (m1.length !== 1)
+    return refuse(`run ${runId} has ${m1.length} M1 entries`);
   return { run, passes, m1: m1[0] as Entry };
 }
 
@@ -107,20 +132,28 @@ export function assertPairedLikeForLike(
   setHash: string,
 ): void {
   const refuse = (what: string): never => {
-    throw new Emp5Refusal("§5.1", `the control's ${what} differs from its paired run's`);
+    throw new Emp5Refusal(
+      "§5.1",
+      `the control's ${what} differs from its paired run's`,
+    );
   };
-  if (field(run, "model_file_sha256") !== config.modelFileSha256) refuse("model file");
+  if (field(run, "model_file_sha256") !== config.modelFileSha256)
+    refuse("model file");
   const sampler = (field(run, "sampler") ?? {}) as Record<string, unknown>;
   for (const [key, value] of Object.entries(config.sampler)) {
     if (key !== "n_predict" && sampler[key] !== value) refuse(`sampler ${key}`);
   }
   if (
-    (field(run, "readout") as { n_probs?: unknown } | undefined)?.n_probs !== config.readout.n_probs
+    (field(run, "readout") as { n_probs?: unknown } | undefined)?.n_probs !==
+    config.readout.n_probs
   ) {
     refuse("readout n_probs");
   }
   if (field(run, "lane_hash") !== laneHash) refuse("lane");
-  if ((field(run, "question_set") as { hash?: unknown } | undefined)?.hash !== setHash) {
+  if (
+    (field(run, "question_set") as { hash?: unknown } | undefined)?.hash !==
+    setHash
+  ) {
     refuse("question set");
   }
 }
@@ -138,30 +171,46 @@ export function matchedBudget(paired: PairedRun): number {
     }
     total += tokens;
   }
-  if (total < 1) throw new Emp5Refusal("§5.1", "the paired run predicted no tokens");
+  if (total < 1)
+    throw new Emp5Refusal("§5.1", "the paired run predicted no tokens");
   return total;
 }
 
-export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise<ControlOutcome> {
+export async function runControl(
+  deps: Emp5Deps,
+  config: ControlConfig,
+): Promise<ControlOutcome> {
   const frames = [...config.eFrames, config.m1Frame, config.controlFrame];
   const entries = deps.store.entries();
   const checked = preflight(entries, config, deps.now(), frames);
   const { item, prereg } = checked;
   const paired = completedFivePassRun(entries, prereg, config.pairedRunId);
   if (field(paired.run, "question_id") !== item.id) {
-    throw new Emp5Refusal("§5.1", `run ${config.pairedRunId} is on another item`);
+    throw new Emp5Refusal(
+      "§5.1",
+      `run ${config.pairedRunId} is on another item`,
+    );
   }
   if (
-    entries.some((entry) => isRunEntry(entry) && field(entry, "paired_run") === config.pairedRunId)
+    entries.some(
+      (entry) =>
+        isRunEntry(entry) && field(entry, "paired_run") === config.pairedRunId,
+    )
   ) {
-    throw new Emp5Refusal("§5.1", `run ${config.pairedRunId} already has a control`);
+    throw new Emp5Refusal(
+      "§5.1",
+      `run ${config.pairedRunId} already has a control`,
+    );
   }
   assertPairedLikeForLike(paired.run, config, checked.lane, checked.setHash);
   const budget = matchedBudget(paired);
   const frame = config.controlFrame;
   const runId = `${config.pairedRunId}-control`;
   const sampler = { ...config.sampler, n_predict: budget };
-  const set = config.questionSet as { readonly id: string; readonly version: string };
+  const set = config.questionSet as {
+    readonly id: string;
+    readonly version: string;
+  };
   const writer = new Emp5Writer(deps.store, deps.signer, checked.lane);
   const iso = (): string => new Date(deps.now()).toISOString();
 
@@ -197,7 +246,9 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
   const controller = new AbortController();
   const delay = checked.boundaryMs - deps.now();
   const timer =
-    delay <= 0x7fffffff ? setTimeout(() => controller.abort(), Math.max(0, delay)) : undefined;
+    delay <= 0x7fffffff
+      ? setTimeout(() => controller.abort(), Math.max(0, delay))
+      : undefined;
   const capStop = async (cut: string | undefined): Promise<ControlOutcome> => ({
     status: "cap-stop",
     run,
@@ -255,7 +306,10 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
       ).readout;
     } catch (error) {
       if (!controller.signal.aborted) throw error;
-      readout = { status: "UNKNOWN", reason: "the day boundary cut the readout" };
+      readout = {
+        status: "UNKNOWN",
+        reason: "the day boundary cut the readout",
+      };
       readoutCut = true;
     }
     const output = {
@@ -268,11 +322,20 @@ export async function runControl(deps: Emp5Deps, config: ControlConfig): Promise
       ...(stoppingWord !== undefined ? { stoppingWord } : {}),
     };
     const pass = await writer.append(
-      ePassDraft(runId, output, { readout, startedAt, endedAt: iso(), matchedBudget: budget }),
+      ePassDraft(runId, output, {
+        readout,
+        startedAt,
+        endedAt: iso(),
+        matchedBudget: budget,
+      }),
     );
     const imagined: Entry[] = [];
     if (hasImaginedTail(frame, output)) {
-      imagined.push(await writer.append(imaginedDraft(runId, "S0", pass.hash, output, false)));
+      imagined.push(
+        await writer.append(
+          imaginedDraft(runId, "S0", pass.hash, output, false),
+        ),
+      );
     }
     if (readoutCut) {
       return {

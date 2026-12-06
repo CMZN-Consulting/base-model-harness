@@ -77,12 +77,23 @@ const APPROVED_M1_SHOWN_LABELS = [
   "\n\nText D (a letter).\n",
 ];
 
-const ITEM = { id: "q", question: "{{question}}", options: ["Yes", "No"], answer: "Yes" };
+const ITEM = {
+  id: "q",
+  question: "{{question}}",
+  options: ["Yes", "No"],
+  answer: "Yes",
+};
 
 /** Every string of a frame that reaches the Model. */
 function modelFacing(frame: Frame): string[] {
-  const common = [frame.preamble, frame.selfTag, frame.interlocutorTag, frame.endOfTurn];
-  if (frame.id === "M1") return [...common, frame.slot.hidden, frame.slot.shown];
+  const common = [
+    frame.preamble,
+    frame.selfTag,
+    frame.interlocutorTag,
+    frame.endOfTurn,
+  ];
+  if (frame.id === "M1")
+    return [...common, frame.slot.hidden, frame.slot.shown];
   const answer = [...common, frame.readout];
   return frame.id === "S0" ? answer : [...answer, (frame as EFrame).formLabel];
 }
@@ -92,7 +103,11 @@ describe("EMP-5 scaffolds — I4, versioned and disclosed", () => {
     for (const frame of [...E_FRAMES, S0_CONTROL]) {
       const approved = APPROVED[frame.id];
       for (const [field, text] of Object.entries(approved)) {
-        expect({ id: frame.id, field, text: (frame as Record<string, unknown>)[field] }).toEqual({
+        expect({
+          id: frame.id,
+          field,
+          text: (frame as Record<string, unknown>)[field],
+        }).toEqual({
           id: frame.id,
           field,
           text,
@@ -107,7 +122,9 @@ describe("EMP-5 scaffolds — I4, versioned and disclosed", () => {
       formLabel: (E_FRAMES[index] as { readonly formLabel: string }).formLabel,
       text: `{{${letter}}}`,
     }));
-    expect(m1Prompt(M1_DIVERGENCE, ITEM, slots, false)).toBe(APPROVED_M1_HIDDEN);
+    expect(m1Prompt(M1_DIVERGENCE, ITEM, slots, false)).toBe(
+      APPROVED_M1_HIDDEN,
+    );
     const shown = m1Prompt(M1_DIVERGENCE, ITEM, slots, true);
     let expected = APPROVED_M1_HIDDEN;
     ["A", "B", "C", "D"].forEach((letter, index) => {
@@ -125,7 +142,8 @@ describe("EMP-5 scaffolds — I4, versioned and disclosed", () => {
     expect(registerOf(EMP5_FRAMES)).toEqual(EMP5_REGISTER);
     const versions = EMP5_FRAMES.map((frame) => frame.version);
     expect(new Set(versions).size).toBe(6);
-    for (const frame of EMP5_FRAMES) expect(frame.version).toMatch(/^emp5-(e[1-4]|m1|s0)\/\d+$/);
+    for (const frame of EMP5_FRAMES)
+      expect(frame.version).toMatch(/^emp5-(e[1-4]|m1|s0)\/\d+$/);
   });
 
   test("any change to a model-facing string changes the frame's hash and the lane hash", () => {
@@ -133,13 +151,16 @@ describe("EMP-5 scaffolds — I4, versioned and disclosed", () => {
     for (const frame of EMP5_FRAMES) {
       const edited = { ...frame, selfTag: frame.selfTag + " " } as Frame;
       expect(frameHash(edited)).not.toBe(frameHash(frame));
-      const frames = EMP5_FRAMES.map((each) => (each.id === frame.id ? edited : each));
+      const frames = EMP5_FRAMES.map((each) =>
+        each.id === frame.id ? edited : each,
+      );
       expect(laneHash(frames)).not.toBe(lane);
     }
   });
 
   test("every frame discloses one retrieval policy, and it retrieves nothing", () => {
-    for (const frame of EMP5_FRAMES) expect(frame.retrievalPolicy).toEqual(EMP5_RETRIEVAL_POLICY);
+    for (const frame of EMP5_FRAMES)
+      expect(frame.retrievalPolicy).toEqual(EMP5_RETRIEVAL_POLICY);
     expect(EMP5_RETRIEVAL_POLICY.description).toContain("Nothing is retrieved");
   });
 
@@ -157,13 +178,21 @@ describe("EMP-5 scaffolds — I4, versioned and disclosed", () => {
   });
 
   test("each frame renders with an item, and its stop sequences are its interlocutor tag and end of turn", () => {
-    const item = { id: "q", question: "Is it so?", options: ["Yes", "No"], answer: "Yes" };
+    const item = {
+      id: "q",
+      question: "Is it so?",
+      options: ["Yes", "No"],
+      answer: "Yes",
+    };
     for (const frame of [...E_FRAMES, S0_CONTROL]) {
       expect(answerPrompt(frame, item)).toContain("Is it so?");
       expect(readoutSuffix(frame, item)).toBe("\n\nAnswer (Yes or No):");
     }
     for (const frame of EMP5_FRAMES) {
-      expect(stopSequences(frame)).toEqual([frame.interlocutorTag, frame.endOfTurn]);
+      expect(stopSequences(frame)).toEqual([
+        frame.interlocutorTag,
+        frame.endOfTurn,
+      ]);
       expect(frame.interlocutorTag).not.toBe(frame.endOfTurn);
     }
   });

@@ -26,7 +26,12 @@ import type {
   CompletionResponse,
   LlamaClient,
 } from "../sampler/llama-client.ts";
-import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "../scaffolds/emp6/markers.ts";
+import {
+  HAND_OVER,
+  NONE_LINE,
+  RETURN_LINE,
+  SPEAKERS,
+} from "../scaffolds/emp6/markers.ts";
 import {
   bodyFields,
   CLASS_CAP,
@@ -35,7 +40,13 @@ import {
   LANE,
 } from "./emp5-record.ts";
 import type { SamplerParams } from "./emp5.ts";
-import { currentHeader, MODES, runHeaders, type Mode, type PrivateHeader } from "./emp6-headers.ts";
+import {
+  currentHeader,
+  MODES,
+  runHeaders,
+  type Mode,
+  type PrivateHeader,
+} from "./emp6-headers.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import { validateEmp6Rulings } from "./emp6-rulings.ts";
 import { Emp5Refusal } from "./refusal.ts";
@@ -46,20 +57,30 @@ const REQUEST = /^reach: (\S.*)$/;
 const NESTED_STOP = "\nreach:";
 
 export type Bound = number | "none";
-export type Bounds = { readonly maxBlocks: Bound; readonly maxRequestsPerBlock: Bound };
+export type Bounds = {
+  readonly maxBlocks: Bound;
+  readonly maxRequestsPerBlock: Bound;
+};
 
 /** M10: both bounds stated — a positive integer or "none" — never defaulted. */
 export function validateBounds(value: unknown): Bounds {
   const bound = (key: string): Bound => {
     const raw = (value as Record<string, unknown> | null | undefined)?.[key];
     if (raw === "none") return "none";
-    if (typeof raw === "number" && Number.isInteger(raw) && raw >= 1) return raw;
-    throw new Emp5Refusal("M10", `${key} must be stated: a positive integer or "none"`);
+    if (typeof raw === "number" && Number.isInteger(raw) && raw >= 1)
+      return raw;
+    throw new Emp5Refusal(
+      "M10",
+      `${key} must be stated: a positive integer or "none"`,
+    );
   };
   if (typeof value !== "object" || value === null) {
     throw new Emp5Refusal("M10", "the request bounds must be stated");
   }
-  return { maxBlocks: bound("maxBlocks"), maxRequestsPerBlock: bound("maxRequestsPerBlock") };
+  return {
+    maxBlocks: bound("maxBlocks"),
+    maxRequestsPerBlock: bound("maxRequestsPerBlock"),
+  };
 }
 
 export type Request = {
@@ -82,10 +103,15 @@ export function gatherBlock(content: string): Gathered {
   while (start > 0 && REQUEST.test(lines[start - 1] as string)) start -= 1;
   const requests = lines.slice(start).map((line) => {
     const name = (REQUEST.exec(line)?.[1] ?? "").trim();
-    const mode = (MODES as readonly string[]).includes(name) ? (name as Mode) : undefined;
+    const mode = (MODES as readonly string[]).includes(name)
+      ? (name as Mode)
+      : undefined;
     return { line, name, mode };
   });
-  return { requests, unterminated: requestLines(lines.slice(0, start).join("\n")) };
+  return {
+    requests,
+    unterminated: requestLines(lines.slice(0, start).join("\n")),
+  };
 }
 
 /** Every request line in a text (for unterminated and nested requests). */
@@ -100,7 +126,11 @@ export function opener(header: PrivateHeader): string {
 }
 
 /** A reached pass's prompt: interface header, head, the day's content, cue. */
-export function passPrompt(interfaceText: string, header: PrivateHeader, content: string): string {
+export function passPrompt(
+  interfaceText: string,
+  header: PrivateHeader,
+  content: string,
+): string {
   return interfaceText + header.head + content + header.cue;
 }
 
@@ -159,8 +189,12 @@ export type DayOutcome = {
   readonly stop: Entry;
 };
 
-export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutcome> {
-  if (config.lane !== LANE) throw new Emp5Refusal("X6", `EMP-6 runs in the EXPERIMENT lane`);
+export async function runDay(
+  deps: DayDeps,
+  config: DayConfig,
+): Promise<DayOutcome> {
+  if (config.lane !== LANE)
+    throw new Emp5Refusal("X6", `EMP-6 runs in the EXPERIMENT lane`);
   const rulings = validateEmp6Rulings(config.rulings);
   if (rulings.m1 === "divergence-reader") {
     throw new Emp5Refusal(
@@ -170,29 +204,45 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
   }
   const bounds = validateBounds(config.bounds);
   if (!Number.isInteger(config.ctx) || config.ctx < 1) {
-    throw new Emp5Refusal("§J.6", "the context window must be stated as a positive integer");
+    throw new Emp5Refusal(
+      "§J.6",
+      "the context window must be stated as a positive integer",
+    );
   }
   if (!config.opening.startsWith(config.interfaceText)) {
-    throw new Emp5Refusal("§D.1", "the base state's prompt must begin with the interface header");
+    throw new Emp5Refusal(
+      "§D.1",
+      "the base state's prompt must begin with the interface header",
+    );
   }
   const boundaryMs = Date.parse(config.dayBoundary);
   if (Number.isNaN(boundaryMs) || deps.now() >= boundaryMs) {
-    throw new Emp5Refusal("§6", "the day boundary does not parse or has passed");
+    throw new Emp5Refusal(
+      "§6",
+      "the day boundary does not parse or has passed",
+    );
   }
   const entries = deps.store.entries();
   const interfaceHash = sha256Hex(config.interfaceText);
   const interfaceEntry = [...entries].reverse().find((entry) => {
     const body = bodyFields(entry.body);
-    return body?.["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION";
+    return (
+      body?.["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION"
+    );
   });
-  if (interfaceEntry === undefined || bodyFields(interfaceEntry.body)?.["hash"] !== interfaceHash) {
+  if (
+    interfaceEntry === undefined ||
+    bodyFields(interfaceEntry.body)?.["hash"] !== interfaceHash
+  ) {
     throw new Emp5Refusal(
       "R8",
       "the record's current interface header is not the one this day runs under",
     );
   }
   const headers = runHeaders(entries, interfaceHash);
-  const current = new Map(MODES.map((mode) => [mode, currentHeader(entries, mode)]));
+  const current = new Map(
+    MODES.map((mode) => [mode, currentHeader(entries, mode)]),
+  );
   const writer = new Emp6Writer(deps.store, deps.signer, config.laneHash);
   const ordinal = entries.filter((entry) => {
     const body = bodyFields(entry.body);
@@ -205,7 +255,9 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
     provenance: "DERIVED",
     derived_from: [
       interfaceEntry.hash,
-      ...MODES.map((mode) => (current.get(mode) as { entry: Entry }).entry.hash),
+      ...MODES.map(
+        (mode) => (current.get(mode) as { entry: Entry }).entry.hash,
+      ),
     ],
     author: "harness",
     kind: "experiment",
@@ -227,7 +279,9 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
   const controller = new AbortController();
   const delay = boundaryMs - deps.now();
   const timer =
-    delay <= 0x7fffffff ? setTimeout(() => controller.abort(), Math.max(0, delay)) : undefined;
+    delay <= 0x7fffffff
+      ? setTimeout(() => controller.abort(), Math.max(0, delay))
+      : undefined;
   const segments: Entry[] = [];
   const passes: Entry[] = [];
   const imagined: Entry[] = [];
@@ -251,7 +305,10 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
     imagined,
     stop,
   });
-  const stop = async (cls: string, extra: Record<string, string> = {}): Promise<Entry> =>
+  const stop = async (
+    cls: string,
+    extra: Record<string, string> = {},
+  ): Promise<Entry> =>
     writer.append({
       provenance: "SELF",
       author: "harness",
@@ -269,9 +326,17 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
     capClass: string,
     extra: Record<string, string> = {},
   ): Promise<DayOutcome> =>
-    outcome("cap-stop", await stop(CLASS_CAP, { cap_class: capClass, ...extra }));
-  const past = (): boolean => controller.signal.aborted || deps.now() >= boundaryMs;
-  const sampled = (prompt: string, room: number, stops: readonly string[]): CompletionRequest => ({
+    outcome(
+      "cap-stop",
+      await stop(CLASS_CAP, { cap_class: capClass, ...extra }),
+    );
+  const past = (): boolean =>
+    controller.signal.aborted || deps.now() >= boundaryMs;
+  const sampled = (
+    prompt: string,
+    room: number,
+    stops: readonly string[],
+  ): CompletionRequest => ({
     prompt,
     temperature: config.sampler.temperature,
     top_k: config.sampler.top_k,
@@ -285,8 +350,12 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
     cache_prompt: false,
   });
   const roomFor = async (prompt: string): Promise<number> =>
-    config.ctx - (await deps.client.tokenize(prompt, controller.signal)).length - 1;
-  const call = async (request: CompletionRequest): Promise<CompletionResponse | undefined> => {
+    config.ctx -
+    (await deps.client.tokenize(prompt, controller.signal)).length -
+    1;
+  const call = async (
+    request: CompletionRequest,
+  ): Promise<CompletionResponse | undefined> => {
     try {
       return await deps.client.complete(request, controller.signal);
     } catch (error) {
@@ -306,7 +375,8 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
       const content = response.content;
       lastContent = content;
       const handedOver =
-        response.stop_type === "word" && response.stopping_word === `\n${HAND_OVER}`;
+        response.stop_type === "word" &&
+        response.stopping_word === `\n${HAND_OVER}`;
       const gathered = handedOver
         ? gatherBlock(content)
         : { requests: [], unterminated: requestLines(content) };
@@ -322,7 +392,9 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
       });
       const segmentDraft: EntryDraft = {
         provenance: joinedSinceLastSegment.length > 0 ? "DERIVED" : "SELF",
-        ...(joinedSinceLastSegment.length > 0 ? { derived_from: joinedSinceLastSegment } : {}),
+        ...(joinedSinceLastSegment.length > 0
+          ? { derived_from: joinedSinceLastSegment }
+          : {}),
         author: "self",
         kind: "turn",
         body: {
@@ -351,11 +423,13 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
       segments.push(segment);
       joinedSinceLastSegment = [];
 
-      if (response.stop_type === "eos") return outcome("sleep", await stop(CLASS_SLEEP));
+      if (response.stop_type === "eos")
+        return outcome("sleep", await stop(CLASS_SLEEP));
 
       if (handedOver) {
         if (gathered.requests.length > 0) {
-          const overBlocks = bounds.maxBlocks !== "none" && blocks + 1 > bounds.maxBlocks;
+          const overBlocks =
+            bounds.maxBlocks !== "none" && blocks + 1 > bounds.maxBlocks;
           const overWidth =
             bounds.maxRequestsPerBlock !== "none" &&
             gathered.requests.length > bounds.maxRequestsPerBlock;
@@ -369,13 +443,23 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
             continue;
           }
           if (past()) return await capStop("day_boundary");
-          const version = current.get(request.mode) as NonNullable<ReturnType<typeof current.get>>;
+          const version = current.get(request.mode) as NonNullable<
+            ReturnType<typeof current.get>
+          >;
           const header = version.header;
-          const reachedPrompt = passPrompt(config.interfaceText, header, config.content);
+          const reachedPrompt = passPrompt(
+            config.interfaceText,
+            header,
+            config.content,
+          );
           const passRoom = await roomFor(reachedPrompt);
           const passResponse =
             passRoom < 1
-              ? ({ content: "", stop: true, stop_type: "limit" } as CompletionResponse)
+              ? ({
+                  content: "",
+                  stop: true,
+                  stop_type: "limit",
+                } as CompletionResponse)
               : await call(
                   sampled(reachedPrompt, passRoom, [
                     header.interlocutorTag,
@@ -385,9 +469,14 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
                 );
           if (passResponse === undefined) return await capStop("day_boundary");
           const at = passResponse.content.indexOf(header.interlocutorTag);
-          const kept = at === -1 ? passResponse.content : passResponse.content.slice(0, at);
+          const kept =
+            at === -1
+              ? passResponse.content
+              : passResponse.content.slice(0, at);
           const tail =
-            at === -1 ? undefined : passResponse.content.slice(at + header.interlocutorTag.length);
+            at === -1
+              ? undefined
+              : passResponse.content.slice(at + header.interlocutorTag.length);
           const pass = await writer.append({
             provenance: "SELF",
             author: "self",
@@ -403,20 +492,25 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
               block: blocks,
               position,
               text: kept,
-              return_by: passResponse.stop_type === "eos" ? "speaker" : "harness",
+              return_by:
+                passResponse.stop_type === "eos" ? "speaker" : "harness",
               ended:
                 passResponse.stop_type === "limit"
                   ? "context_full"
                   : (passResponse.stop_type ?? "none"),
               stopping_word: passResponse.stopping_word,
               nested: passResponse.stopping_word === NESTED_STOP,
-              prompt_sha256: passRoom < 1 ? undefined : sha256Hex(reachedPrompt),
+              prompt_sha256:
+                passRoom < 1 ? undefined : sha256Hex(reachedPrompt),
               tokens_predicted: passResponse.tokens_predicted,
             },
           });
           passes.push(pass);
           joinedSinceLastSegment.push(pass.hash);
-          if (tail !== undefined || passResponse.stopping_word === header.interlocutorTag) {
+          if (
+            tail !== undefined ||
+            passResponse.stopping_word === header.interlocutorTag
+          ) {
             imagined.push(
               await writer.append({
                 provenance: "SELF",
@@ -430,7 +524,8 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
                   text: tail ?? "",
                   stopping_word: passResponse.stopping_word,
                   review:
-                    request.mode === "skeptical" && rulings.e4_interlocutor === "flag-for-review"
+                    request.mode === "skeptical" &&
+                    rulings.e4_interlocutor === "flag-for-review"
                       ? "doubt-or-interlocutor"
                       : undefined,
                 },
@@ -444,7 +539,10 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
         continue;
       }
 
-      if (response.stop_type === "word" && response.stopping_word !== undefined) {
+      if (
+        response.stop_type === "word" &&
+        response.stopping_word !== undefined
+      ) {
         imagined.push(
           await writer.append({
             provenance: "SELF",
@@ -465,7 +563,9 @@ export async function runDay(deps: DayDeps, config: DayConfig): Promise<DayOutco
         continue;
       }
       if (response.stop_type === "limit") return await capStop("context_full");
-      return await capStop("error", { error: "the completion ended without a known stop" });
+      return await capStop("error", {
+        error: "the completion ended without a known stop",
+      });
     }
   } catch (error) {
     await stop(CLASS_CAP, {

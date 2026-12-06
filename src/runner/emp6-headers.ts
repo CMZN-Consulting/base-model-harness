@@ -54,7 +54,8 @@ const MM = "mm";
 const SLOT = "{{question}}";
 
 type Fields = Readonly<Record<string, unknown>>;
-const fieldsOf = (entry: Entry): Fields => (bodyFields(entry.body) ?? {}) as Fields;
+const fieldsOf = (entry: Entry): Fields =>
+  (bodyFields(entry.body) ?? {}) as Fields;
 
 export function headerHash(header: PrivateHeader): string {
   return sha256Hex(
@@ -79,7 +80,9 @@ export function derivePrivateHeader(
 ): PrivateHeader {
   const parts = frame.preamble.split(SLOT);
   if (parts.length !== 2) {
-    throw new TypeError(`frame ${frame.id} must carry exactly one question slot to split`);
+    throw new TypeError(
+      `frame ${frame.id} must carry exactly one question slot to split`,
+    );
   }
   return {
     mode,
@@ -100,18 +103,28 @@ export function validateSizeBound(value: unknown): SizeBound {
     !Number.isInteger(bytes) ||
     bytes < 1
   ) {
-    throw new Emp5Refusal("R6", 'the header size bound must be stated: { bytes: n } or "none"');
+    throw new Emp5Refusal(
+      "R6",
+      'the header size bound must be stated: { bytes: n } or "none"',
+    );
   }
   return { bytes };
 }
 
 function isHeaderVersion(entry: Entry, mode: Mode): boolean {
   const body = fieldsOf(entry);
-  return body["experiment"] === EMP6 && body["type"] === "HEADER_VERSION" && body["mode"] === mode;
+  return (
+    body["experiment"] === EMP6 &&
+    body["type"] === "HEADER_VERSION" &&
+    body["mode"] === mode
+  );
 }
 
 /** R3: the versions of one mode's header, dense from 1, in record order. */
-export function headerSeries(entries: readonly Entry[], mode: Mode): readonly HeaderVersion[] {
+export function headerSeries(
+  entries: readonly Entry[],
+  mode: Mode,
+): readonly HeaderVersion[] {
   return entries
     .filter((entry) => isHeaderVersion(entry, mode))
     .map((entry, index) => {
@@ -123,27 +136,51 @@ export function headerSeries(entries: readonly Entry[], mode: Mode): readonly He
         cue: stored.cue,
         interlocutorTag: stored.interlocutorTag,
       };
-      if (body["version"] !== index + 1 || body["hash"] !== headerHash(header)) {
-        throw new Emp5Refusal("R3", `${mode} header series is broken at version ${index + 1}`);
+      if (
+        body["version"] !== index + 1 ||
+        body["hash"] !== headerHash(header)
+      ) {
+        throw new Emp5Refusal(
+          "R3",
+          `${mode} header series is broken at version ${index + 1}`,
+        );
       }
-      return { mode, version: index + 1, header, hash: headerHash(header), entry };
+      return {
+        mode,
+        version: index + 1,
+        header,
+        hash: headerHash(header),
+        entry,
+      };
     });
 }
 
-export function currentHeader(entries: readonly Entry[], mode: Mode): HeaderVersion {
+export function currentHeader(
+  entries: readonly Entry[],
+  mode: Mode,
+): HeaderVersion {
   const series = headerSeries(entries, mode);
   const last = series[series.length - 1];
-  if (last === undefined) throw new Emp5Refusal("R3", `no ${mode} header is registered`);
+  if (last === undefined)
+    throw new Emp5Refusal("R3", `no ${mode} header is registered`);
   return last;
 }
 
-function versionBody(header: PrivateHeader, version: number, extra: Fields): EntryDraft["body"] {
+function versionBody(
+  header: PrivateHeader,
+  version: number,
+  extra: Fields,
+): EntryDraft["body"] {
   return {
     experiment: EMP6,
     type: "HEADER_VERSION",
     mode: header.mode,
     version,
-    header: { head: header.head, cue: header.cue, interlocutorTag: header.interlocutorTag },
+    header: {
+      head: header.head,
+      cue: header.cue,
+      interlocutorTag: header.interlocutorTag,
+    },
     hash: headerHash(header),
     ...(extra as Record<string, never>),
   };
@@ -189,7 +226,13 @@ export async function registerOriginal(
     kind: "experiment",
     body: versionBody(header, 1, { author_role: "harness" }),
   });
-  return { mode: header.mode, version: 1, header, hash: headerHash(header), entry };
+  return {
+    mode: header.mode,
+    version: 1,
+    header,
+    hash: headerHash(header),
+    entry,
+  };
 }
 
 export type EditProposal = {
@@ -214,7 +257,12 @@ export async function proposeEdit(
     attempted_by: proposal.author,
   };
   if (proposal.mode === "interface") {
-    return refusal(writer, "R1", "the interface header is not the Model's to edit", detail);
+    return refusal(
+      writer,
+      "R1",
+      "the interface header is not the Model's to edit",
+      detail,
+    );
   }
   if (proposal.author !== MM) {
     return refusal(
@@ -226,11 +274,17 @@ export async function proposeEdit(
   }
   const known = new Set(writer.entries().map((entry) => entry.hash));
   for (const hash of proposal.day) {
-    if (!known.has(hash)) throw new TypeError(`day entry ${hash} does not resolve in the record`);
+    if (!known.has(hash))
+      throw new TypeError(`day entry ${hash} does not resolve in the record`);
   }
   const pieces = proposal.page.split(proposal.slotMarker);
   if (pieces.length !== 2) {
-    return refusal(writer, "R3", "a revised page must keep exactly one content slot", detail);
+    return refusal(
+      writer,
+      "R3",
+      "a revised page must keep exactly one content slot",
+      detail,
+    );
   }
   const current = currentHeader(writer.entries(), proposal.mode);
   const revised: PrivateHeader = {
@@ -238,12 +292,20 @@ export async function proposeEdit(
     head: pieces[0] as string,
     cue: pieces[1] as string,
   };
-  if (revised.head === current.header.head && revised.cue === current.header.cue) {
+  if (
+    revised.head === current.header.head &&
+    revised.cue === current.header.cue
+  ) {
     return { status: "unchanged" };
   }
   const hit = wallHit(revised.head + "\n" + revised.cue);
   if (hit !== undefined) {
-    return refusal(writer, "R2", `the revised page carries the walled word "${hit}"`, detail);
+    return refusal(
+      writer,
+      "R2",
+      `the revised page carries the walled word "${hit}"`,
+      detail,
+    );
   }
   const bound = validateSizeBound(proposal.bound);
   const size = Buffer.byteLength(revised.head + revised.cue, "utf8");
@@ -261,11 +323,20 @@ export async function proposeEdit(
     derived_from: [current.entry.hash, ...proposal.day],
     author: "self",
     kind: "consolidation",
-    body: versionBody(revised, version, { author_role: MM, class: CLASS_DERIVED_OVER_SELF }),
+    body: versionBody(revised, version, {
+      author_role: MM,
+      class: CLASS_DERIVED_OVER_SELF,
+    }),
   });
   return {
     status: "accepted",
-    version: { mode: revised.mode, version, header: revised, hash: headerHash(revised), entry },
+    version: {
+      mode: revised.mode,
+      version,
+      header: revised,
+      hash: headerHash(revised),
+      entry,
+    },
   };
 }
 
@@ -303,7 +374,9 @@ export async function writeInterfaceHeader(
       hash: sha256Hex(write.text),
       author_role: DIRECTOR,
       ...(write.version !== undefined ? { version: write.version } : {}),
-      ...(write.written_by !== undefined ? { written_by: write.written_by } : {}),
+      ...(write.written_by !== undefined
+        ? { written_by: write.written_by }
+        : {}),
     },
   });
   return { status: "accepted", entry };
@@ -333,10 +406,14 @@ export function headerInForce(
     }
   }
   const inForce = series.filter(
-    (v) => v.version === 1 || fieldsOf(v.entry)["restores"] !== undefined || kept.has(v.version),
+    (v) =>
+      v.version === 1 ||
+      fieldsOf(v.entry)["restores"] !== undefined ||
+      kept.has(v.version),
   );
   const current = inForce[inForce.length - 1];
-  if (current === undefined) throw new Emp5Refusal("R3", `no ${mode} header is registered`);
+  if (current === undefined)
+    throw new Emp5Refusal("R3", `no ${mode} header is registered`);
   const pending = series.filter(
     (v) =>
       v.version > current.version &&
@@ -358,7 +435,11 @@ export async function resetHeader(
     readonly reason?: string;
   },
 ): Promise<EditOutcome> {
-  const detail = { mode: reset.mode, target: "private", attempted_by: reset.author };
+  const detail = {
+    mode: reset.mode,
+    target: "private",
+    attempted_by: reset.author,
+  };
   if (reset.author !== DIRECTOR) {
     return refusal(writer, "R4", "only the director resets a header", detail);
   }
@@ -388,7 +469,13 @@ export async function resetHeader(
   });
   return {
     status: "accepted",
-    version: { mode: reset.mode, version, header: restored.header, hash: restored.hash, entry },
+    version: {
+      mode: reset.mode,
+      version,
+      header: restored.header,
+      hash: restored.hash,
+      entry,
+    },
   };
 }
 
@@ -404,15 +491,32 @@ export async function recordDecision(
     readonly reason?: string;
   },
 ): Promise<Entry> {
-  const detail = { mode: decision.mode, target: "private", attempted_by: decision.author };
+  const detail = {
+    mode: decision.mode,
+    target: "private",
+    attempted_by: decision.author,
+  };
   if (decision.author !== DIRECTOR) {
-    await refusal(writer, "R4", "keep or correct is the director's reading, never a score", detail);
-    throw new Emp5Refusal("R4", "keep or correct is the director's reading, never a score");
+    await refusal(
+      writer,
+      "R4",
+      "keep or correct is the director's reading, never a score",
+      detail,
+    );
+    throw new Emp5Refusal(
+      "R4",
+      "keep or correct is the director's reading, never a score",
+    );
   }
   if (
-    !headerSeries(writer.entries(), decision.mode).some((each) => each.version === decision.version)
+    !headerSeries(writer.entries(), decision.mode).some(
+      (each) => each.version === decision.version,
+    )
   ) {
-    throw new Emp5Refusal("R4", `${decision.mode} has no version ${decision.version}`);
+    throw new Emp5Refusal(
+      "R4",
+      `${decision.mode} has no version ${decision.version}`,
+    );
   }
   return writer.append({
     provenance: "SELF",

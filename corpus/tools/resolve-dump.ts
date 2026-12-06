@@ -17,13 +17,22 @@ function openAlexTitleUrl(title: string, year: number | null): string {
 
 export function pickDumpMatch(
   row: IndexRow,
-  candidates: readonly IndexRow[] | readonly { title: string; year: number | null; doi: string | null; pmid: string | null; openalex: string | null }[],
+  candidates:
+    | readonly IndexRow[]
+    | readonly {
+        title: string;
+        year: number | null;
+        doi: string | null;
+        pmid: string | null;
+        openalex: string | null;
+      }[],
 ): (typeof candidates)[number] | null {
   const want = normalizeTitle(row.title);
   const year = row.year;
   for (const candidate of candidates) {
     if (normalizeTitle(candidate.title) !== want) continue;
-    if (year !== null && candidate.year !== null && candidate.year !== year) continue;
+    if (year !== null && candidate.year !== null && candidate.year !== year)
+      continue;
     return candidate;
   }
   return null;
@@ -39,7 +48,9 @@ if (import.meta.main) {
     if (row === undefined) continue;
     if (!row.retrieval.some((item) => item.database === "dump")) continue;
     if (row.doi !== null && row.openalex !== null) continue;
-    const json = JSON.parse(await getText(openAlexTitleUrl(row.title, row.year)));
+    const json = JSON.parse(
+      await getText(openAlexTitleUrl(row.title, row.year)),
+    );
     const page = parseOpenAlexWorks(json, {
       source: "openalex",
       query: "dump-doi-resolve",
@@ -75,5 +86,10 @@ if (import.meta.main) {
     join(CORPUS_ROOT, "prisma", "dump-resolve.json"),
     `${JSON.stringify({ at: new Date().toISOString(), audit }, null, 2)}\n`,
   );
-  console.log(JSON.stringify({ resolved: audit.filter((row) => row["matched"] === true).length, tried: audit.length }));
+  console.log(
+    JSON.stringify({
+      resolved: audit.filter((row) => row["matched"] === true).length,
+      tried: audit.length,
+    }),
+  );
 }

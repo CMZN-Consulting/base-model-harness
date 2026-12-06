@@ -33,7 +33,12 @@ export const CLASS_JOINED = "SELF: joined";
 export const TYPE_ANNOTATION = "ANNOTATION";
 
 export type SegmentSource =
-  "burst" | "typed" | "recall_return" | "reach" | "letter_title" | "tool_return";
+  | "burst"
+  | "typed"
+  | "recall_return"
+  | "reach"
+  | "letter_title"
+  | "tool_return";
 
 export type Segment = {
   readonly source: SegmentSource;
@@ -46,7 +51,8 @@ export type Segment = {
 };
 
 type Fields = Readonly<Record<string, unknown>>;
-const fieldsOf = (entry: Entry): Fields => (bodyFields(entry.body) ?? {}) as Fields;
+const fieldsOf = (entry: Entry): Fields =>
+  (bodyFields(entry.body) ?? {}) as Fields;
 
 export function runIdOf(entry: Entry): string | undefined {
   const runId = fieldsOf(entry)["run_id"];
@@ -55,7 +61,8 @@ export function runIdOf(entry: Entry): string | undefined {
 
 /** The sitting number in a run id, or undefined for another run's id. */
 export function sittingNumber(runId: string | undefined): number | undefined {
-  if (runId === undefined || !runId.startsWith(SITTING_PREFIX)) return undefined;
+  if (runId === undefined || !runId.startsWith(SITTING_PREFIX))
+    return undefined;
   const n = Number(runId.slice(SITTING_PREFIX.length));
   return Number.isInteger(n) && n >= 1 ? n : undefined;
 }
@@ -116,7 +123,8 @@ export function segmentTextOf(entry: Entry): string | undefined {
   if (isPart(entry) || isJoined(entry) || isTyped(entry)) {
     return body["text"] as string;
   }
-  if (entry.kind === "recall" && typeof body["text"] === "string") return body["text"];
+  if (entry.kind === "recall" && typeof body["text"] === "string")
+    return body["text"];
   if (
     entry.kind === "experiment" &&
     body["type"] === "TOOL_RETURN" &&
@@ -124,7 +132,10 @@ export function segmentTextOf(entry: Entry): string | undefined {
   ) {
     return body["text"];
   }
-  if (entry.provenance === "EXTERNAL_RECORD" && typeof body["text"] === "string") {
+  if (
+    entry.provenance === "EXTERNAL_RECORD" &&
+    typeof body["text"] === "string"
+  ) {
     // A letter: its title line is what stood on the page.
     return `${(body["text"] as string).split("\n")[0] as string}\n`;
   }
@@ -188,7 +199,8 @@ function rebuildFromManifest(
     const whole = segmentTextOf(entry);
     if (whole === undefined) return undefined;
     const piece = whole.slice(0, segment.length);
-    if (text.length !== segment.offset || sha256Hex(piece) !== segment.sha256) return undefined;
+    if (text.length !== segment.offset || sha256Hex(piece) !== segment.sha256)
+      return undefined;
     text += piece;
     if (segment.source === "burst") own += piece;
   }
@@ -196,7 +208,9 @@ function rebuildFromManifest(
 }
 
 /** Every sitting's page, in record order: the 2026-09-15 nights one per entry, later ones assembled. */
-export function sittingPages(entries: readonly Entry[]): readonly SittingPage[] {
+export function sittingPages(
+  entries: readonly Entry[],
+): readonly SittingPage[] {
   const byHash = new Map(entries.map((entry) => [entry.hash, entry]));
   const pages: SittingPage[] = [];
   const grouped = new Map<string, Entry[]>();
@@ -205,14 +219,18 @@ export function sittingPages(entries: readonly Entry[]): readonly SittingPage[] 
     if (isLegacyNight(entry)) {
       const text = fieldsOf(entry)["text"] as string;
       const runId = runIdOf(entry) ?? `legacy-${entry.seq}`;
-      const run = entries.find((other) => isRun(other) && runIdOf(other) === runId);
+      const run = entries.find(
+        (other) => isRun(other) && runIdOf(other) === runId,
+      );
       pages.push({
         runId,
         named: entry,
         text,
         own: text,
         ...(run !== undefined ? { run } : {}),
-        ...(roomVersionOf(run) !== undefined ? { roomVersion: roomVersionOf(run) as string } : {}),
+        ...(roomVersionOf(run) !== undefined
+          ? { roomVersion: roomVersionOf(run) as string }
+          : {}),
         verified: false,
         legacy: true,
       });
@@ -220,7 +238,13 @@ export function sittingPages(entries: readonly Entry[]): readonly SittingPage[] 
     }
     const runId = runIdOf(entry);
     if (runId === undefined || sittingNumber(runId) === undefined) continue;
-    if (!(isPart(entry) || isTyped(entry) || isJoined(entry) || entry.kind === "recall")) continue;
+    if (!(
+      isPart(entry) ||
+      isTyped(entry) ||
+      isJoined(entry) ||
+      entry.kind === "recall"
+    ))
+      continue;
     if (!grouped.has(runId)) {
       grouped.set(runId, []);
       order.push(runId);
@@ -231,12 +255,21 @@ export function sittingPages(entries: readonly Entry[]): readonly SittingPage[] 
     const members = grouped.get(runId)!;
     const named = members.find(isPart);
     if (named === undefined) continue;
-    const stop = entries.find((entry) => isSittingStop(entry) && runIdOf(entry) === runId);
-    const run = entries.find((entry) => isRun(entry) && runIdOf(entry) === runId);
+    const stop = entries.find(
+      (entry) => isSittingStop(entry) && runIdOf(entry) === runId,
+    );
+    const run = entries.find(
+      (entry) => isRun(entry) && runIdOf(entry) === runId,
+    );
     const manifest = stop === undefined ? undefined : manifestOf(stop);
-    const rebuilt = manifest === undefined ? undefined : rebuildFromManifest(manifest, byHash);
-    const pageHash = stop === undefined ? undefined : fieldsOf(stop)["page_sha256"];
-    const verified = rebuilt !== undefined && sha256Hex(rebuilt.text) === pageHash;
+    const rebuilt =
+      manifest === undefined
+        ? undefined
+        : rebuildFromManifest(manifest, byHash);
+    const pageHash =
+      stop === undefined ? undefined : fieldsOf(stop)["page_sha256"];
+    const verified =
+      rebuilt !== undefined && sha256Hex(rebuilt.text) === pageHash;
     const fallback = (): { text: string; own: string } => {
       let text = "";
       let own = "";
@@ -248,7 +281,9 @@ export function sittingPages(entries: readonly Entry[]): readonly SittingPage[] 
       }
       return { text, own };
     };
-    const built = verified ? (rebuilt as { text: string; own: string }) : fallback();
+    const built = verified
+      ? (rebuilt as { text: string; own: string })
+      : fallback();
     const roomVersion = roomVersionOf(run);
     pages.push({
       runId,
@@ -274,7 +309,9 @@ export function roomVersionOf(run: Entry | undefined): string | undefined {
 }
 
 /** The number in a room letter version such as `emp6-room/3`. */
-export function roomVersionNumber(version: string | undefined): number | undefined {
+export function roomVersionNumber(
+  version: string | undefined,
+): number | undefined {
   const match = /^emp6-room\/(\d+)$/.exec(version ?? "");
   return match === null ? undefined : Number(match[1]);
 }
@@ -317,7 +354,9 @@ export function isLetter(entry: Entry): boolean {
 }
 
 export function isPass(entry: Entry): boolean {
-  return entry.kind === "turn" && fieldsOf(entry)["class"] === CLASS_SCAFFOLD_FRAMED;
+  return (
+    entry.kind === "turn" && fieldsOf(entry)["class"] === CLASS_SCAFFOLD_FRAMED
+  );
 }
 
 /**
@@ -398,14 +437,26 @@ export function hasStoodInRoom(entry: Entry, seen: ReadonlySet<Hash>): boolean {
 export function attributionOf(entry: Entry): string {
   const date = entry.ts.slice(0, 10);
   const body = fieldsOf(entry);
-  if (isPart(entry) || isLegacyNight(entry)) return fill(ATTRIBUTION_OWN, { date });
+  if (isPart(entry) || isLegacyNight(entry))
+    return fill(ATTRIBUTION_OWN, { date });
   if (isTyped(entry)) {
-    return fill(ATTRIBUTION_TYPED, { who: String(body["typist"] ?? entry.author), date });
+    return fill(ATTRIBUTION_TYPED, {
+      who: String(body["typist"] ?? entry.author),
+      date,
+    });
   }
-  if (isShelf(entry)) return fill(ATTRIBUTION_SHELF, { source: shelfSourceOf(entry) });
+  if (isShelf(entry))
+    return fill(ATTRIBUTION_SHELF, { source: shelfSourceOf(entry) });
   if (isLetter(entry))
-    return fill(ATTRIBUTION_LETTER, { who: String(body["from"] ?? entry.author), date });
-  if (isPass(entry)) return fill(ATTRIBUTION_WAY, { way: String(body["mode"] ?? "named"), date });
+    return fill(ATTRIBUTION_LETTER, {
+      who: String(body["from"] ?? entry.author),
+      date,
+    });
+  if (isPass(entry))
+    return fill(ATTRIBUTION_WAY, {
+      way: String(body["mode"] ?? "named"),
+      date,
+    });
   if (isJoined(entry)) return fill(ATTRIBUTION_FLOOR, { date });
   return fill(ATTRIBUTION_UNKNOWN, { date });
 }

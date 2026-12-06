@@ -38,29 +38,40 @@ export function assertEmp6Draft(draft: EntryDraft): void {
   const refuse = (rule: string, reason: string): never => {
     throw new Emp5Refusal(rule, reason);
   };
-  if (!EMP6_KINDS.includes(draft.kind)) refuse("X7", `EMP-6 writes no ${draft.kind} entry`);
+  if (!EMP6_KINDS.includes(draft.kind))
+    refuse("X7", `EMP-6 writes no ${draft.kind} entry`);
   const body = bodyFields(draft.body);
-  if (body?.["experiment"] !== EMP6) refuse("X7", "every EMP-6 entry is an EMP-6 entry");
+  if (body?.["experiment"] !== EMP6)
+    refuse("X7", "every EMP-6 entry is an EMP-6 entry");
   const fields = body as NonNullable<typeof body>;
   for (const key of ["ledger", "lane"]) {
-    if (fields[key] !== undefined && fields[key] !== LANE) refuse("X6", `${key} is not EXPERIMENT`);
+    if (fields[key] !== undefined && fields[key] !== LANE)
+      refuse("X6", `${key} is not EXPERIMENT`);
   }
   if (draft.kind === "turn") {
     const cls = fields["class"];
     const ok =
       (cls === "SELF: normal-mode" &&
         (draft.provenance === "SELF" || draft.provenance === "DERIVED")) ||
-      (["SELF: scaffold-framed", "SELF: imagined", "SELF: keep", "SELF: unkeep"].includes(
-        String(cls),
-      ) &&
+      ([
+        "SELF: scaffold-framed",
+        "SELF: imagined",
+        "SELF: keep",
+        "SELF: unkeep",
+      ].includes(String(cls)) &&
         draft.provenance === "SELF") ||
       // A sitting's joined block: the writer's passes as the harness framed them on the page.
       (cls === "SELF: joined" && draft.provenance === "DERIVED");
-    if (!ok) refuse("X4", `EMP-6 writes no ${draft.provenance} turn of class ${String(cls)}`);
+    if (!ok)
+      refuse(
+        "X4",
+        `EMP-6 writes no ${draft.provenance} turn of class ${String(cls)}`,
+      );
   }
   if (
     draft.kind === "stop" &&
-    (draft.provenance !== "SELF" || !["sleep", "cap"].includes(String(fields["class"])))
+    (draft.provenance !== "SELF" ||
+      !["sleep", "cap"].includes(String(fields["class"])))
   ) {
     refuse("X4", "EMP-6 writes only SELF sleep and cap stops");
   }
@@ -94,9 +105,16 @@ export class Emp6Writer {
 
   async append(draft: EntryDraft): Promise<Entry> {
     const body = bodyFields(draft.body);
-    if (body === undefined) throw new Emp5Refusal("X7", "every EMP-6 entry is an EMP-6 entry");
-    if (body["lane_hash"] !== undefined && body["lane_hash"] !== this.laneHash) {
-      throw new Emp5Refusal("X6", "the draft names another lane's scaffold hash");
+    if (body === undefined)
+      throw new Emp5Refusal("X7", "every EMP-6 entry is an EMP-6 entry");
+    if (
+      body["lane_hash"] !== undefined &&
+      body["lane_hash"] !== this.laneHash
+    ) {
+      throw new Emp5Refusal(
+        "X6",
+        "the draft names another lane's scaffold hash",
+      );
     }
     const stamped: EntryDraft = {
       ...draft,

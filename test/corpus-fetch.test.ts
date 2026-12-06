@@ -21,7 +21,11 @@ const retrieval = {
 
 describe("corpus fetch parsers", () => {
   test("OpenAlex filter= does not use search=", () => {
-    const url = openAlexUrl("filter=type:article,title_and_abstract.search:meta-d", "*", 1);
+    const url = openAlexUrl(
+      "filter=type:article,title_and_abstract.search:meta-d",
+      "*",
+      1,
+    );
     expect(url).toContain("filter=type");
     expect(url).not.toContain("search=filter");
   });
@@ -38,7 +42,8 @@ describe("corpus fetch parsers", () => {
         results: [
           {
             id: "https://openalex.org/W1",
-            title: "Russian blues reveal effects of language on color discrimination",
+            title:
+              "Russian blues reveal effects of language on color discrimination",
             publication_year: 2007,
             doi: "https://doi.org/10.1073/pnas.0701644104",
             ids: { pmid: "https://pubmed.ncbi.nlm.nih.gov/17485611" },
@@ -79,13 +84,15 @@ describe("corpus fetch parsers", () => {
 
   test("PubMed count and arXiv total", () => {
     expect(parsePubmedCount({ esearchresult: { count: "42" } })).toBe(42);
-    expect(parseArxivTotal("<opensearch:totalResults>17</opensearch:totalResults>")).toBe(17);
+    expect(
+      parseArxivTotal("<opensearch:totalResults>17</opensearch:totalResults>"),
+    ).toBe(17);
   });
 
   test("PubMed id list and esummary", () => {
-    expect(parsePubmedIdList({ esearchresult: { idlist: ["17485611", "x"] } })).toEqual([
-      "17485611",
-    ]);
+    expect(
+      parsePubmedIdList({ esearchresult: { idlist: ["17485611", "x"] } }),
+    ).toEqual(["17485611"]);
     const page = parsePubmedEsummary(
       {
         result: {

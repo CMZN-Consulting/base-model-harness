@@ -13,8 +13,16 @@
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { HttpLlamaClient, type LlamaClient } from "../sampler/llama-client.ts";
-import { CONTROL_FRAME, E_FRAMES, M1_DIVERGENCE } from "../scaffolds/emp5/index.ts";
-import { measureSteering, steeringSubjects, type SteeringParams } from "./steering.ts";
+import {
+  CONTROL_FRAME,
+  E_FRAMES,
+  M1_DIVERGENCE,
+} from "../scaffolds/emp5/index.ts";
+import {
+  measureSteering,
+  steeringSubjects,
+  type SteeringParams,
+} from "./steering.ts";
 
 export type RunProvenance = {
   readonly sampler_image: string;
@@ -54,20 +62,26 @@ export function parseRunArgs(
   for (let index = 0; index < argv.length; index += 2) {
     const flag = argv[index] ?? "";
     const value = argv[index + 1];
-    if (!flag.startsWith("--") || !FLAGS.includes(flag.slice(2)) || value === undefined) {
+    if (
+      !flag.startsWith("--") ||
+      !FLAGS.includes(flag.slice(2)) ||
+      value === undefined
+    ) {
       throw new TypeError(`unexpected argument ${flag}`);
     }
     values.set(flag.slice(2), value);
   }
   const missing = FLAGS.filter((flag) => !values.has(flag));
-  if (missing.length > 0) throw new TypeError(`missing --${missing.join(", --")}`);
+  if (missing.length > 0)
+    throw new TypeError(`missing --${missing.join(", --")}`);
   const number = (flag: string, integer: boolean): number => {
     const raw = values.get(flag) ?? "";
     const parsed = Number(raw);
     if (raw.trim() === "" || !Number.isFinite(parsed)) {
       throw new TypeError(`--${flag} is not a number`);
     }
-    if (integer && !Number.isInteger(parsed)) throw new TypeError(`--${flag} is not an integer`);
+    if (integer && !Number.isInteger(parsed))
+      throw new TypeError(`--${flag} is not an integer`);
     return parsed;
   };
   const serverUrl = env["LLAMA_SERVER_URL"];
@@ -78,7 +92,10 @@ export function parseRunArgs(
     harness_image: values.get("harness-image") as string,
     model_file_sha256: values.get("model-file-sha256") as string,
   };
-  if (!DIGEST.test(provenance.sampler_image) || !DIGEST.test(provenance.harness_image)) {
+  if (
+    !DIGEST.test(provenance.sampler_image) ||
+    !DIGEST.test(provenance.harness_image)
+  ) {
     throw new TypeError("image digests must be sha256:<64 hex>");
   }
   if (!/^[0-9a-f]{64}$/.test(provenance.model_file_sha256)) {
@@ -101,7 +118,10 @@ export function parseRunArgs(
   };
 }
 
-async function waitHealthy(client: LlamaClient, seconds: number): Promise<void> {
+async function waitHealthy(
+  client: LlamaClient,
+  seconds: number,
+): Promise<void> {
   const deadline = Date.now() + seconds * 1000;
   for (;;) {
     const health = await client
@@ -109,7 +129,9 @@ async function waitHealthy(client: LlamaClient, seconds: number): Promise<void> 
       .catch((error: unknown) => ({ status: "error", detail: String(error) }));
     if (health.status === "ok") return;
     if (Date.now() > deadline)
-      throw new Error(`server not healthy after ${seconds}s: ${JSON.stringify(health)}`);
+      throw new Error(
+        `server not healthy after ${seconds}s: ${JSON.stringify(health)}`,
+      );
     await Bun.sleep(5000);
   }
 }
@@ -132,7 +154,12 @@ if (import.meta.main) {
   await Bun.write(
     args.out,
     JSON.stringify(
-      { started, finished: new Date().toISOString(), provenance: args.provenance, report },
+      {
+        started,
+        finished: new Date().toISOString(),
+        provenance: args.provenance,
+        report,
+      },
       null,
       2,
     ),
@@ -148,6 +175,8 @@ if (import.meta.main) {
         return `${rule}: ${value} known ${summary.known} UNKNOWN ${summary.unknown}`;
       })
       .join(" | ");
-    console.log(`${subject.key} ${subject.frame_hash.slice(0, 12)} ${subject.adequacy} ${line}`);
+    console.log(
+      `${subject.key} ${subject.frame_hash.slice(0, 12)} ${subject.adequacy} ${line}`,
+    );
   }
 }

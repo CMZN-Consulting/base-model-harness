@@ -16,11 +16,17 @@ import { fill } from "../scaffolds/emp5/frame.ts";
 import { RESET_LINE } from "../scaffolds/emp6/facts.ts";
 import { emp6LaneHash } from "../scaffolds/emp6/index.ts";
 import { MODES, type Mode } from "../scaffolds/emp6/modes.ts";
-import { headerInForce, headerSeries, recordDecision, resetHeader } from "./emp6-headers.ts";
+import {
+  headerInForce,
+  headerSeries,
+  recordDecision,
+  resetHeader,
+} from "./emp6-headers.ts";
 import { Emp6Writer } from "./emp6-record.ts";
 
 const ROOT = join(import.meta.dir, "../..");
-const RECORD = process.env["KAYA_RECORD"] ?? join(ROOT, "data/kaya/record.ndjson");
+const RECORD =
+  process.env["KAYA_RECORD"] ?? join(ROOT, "data/kaya/record.ndjson");
 const KEY_PATH = process.env["KAYA_KEY"] ?? join(ROOT, "data/kaya/ed25519.pem");
 
 function modeOf(value: string | undefined): Mode {
@@ -51,7 +57,8 @@ if (command === undefined || command === "list") {
   const writer = new Emp6Writer(store, signer, emp6LaneHash());
   const mode = modeOf(modeArg);
   const version = Number(versionArg);
-  if (!Number.isInteger(version) || version < 1) throw new Error("a version is a positive integer");
+  if (!Number.isInteger(version) || version < 1)
+    throw new Error("a version is a positive integer");
   const reason = rest
     .join(" ")
     .replace(/^--\s*/, "")
@@ -80,9 +87,13 @@ if (command === undefined || command === "list") {
         `${mode} restored to v${version} as v${outcome.version.version} (${outcome.version.entry.hash.slice(0, 16)})`,
       );
     } else {
-      console.log(`refused: ${outcome.status === "refused" ? outcome.reason : "unchanged"}`);
+      console.log(
+        `refused: ${outcome.status === "refused" ? outcome.reason : "unchanged"}`,
+      );
     }
   } else {
-    throw new Error("commands: list | keep MODE VERSION | correct MODE TO_VERSION");
+    throw new Error(
+      "commands: list | keep MODE VERSION | correct MODE TO_VERSION",
+    );
   }
 }

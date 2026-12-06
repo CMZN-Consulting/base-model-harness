@@ -63,7 +63,8 @@ export function validateQuestionSet(value: unknown): QuestionSet {
     refuse("window_end belongs to a post-window set only");
   }
   const items = set["items"];
-  if (!Array.isArray(items) || items.length === 0) refuse("the set has no items");
+  if (!Array.isArray(items) || items.length === 0)
+    refuse("the set has no items");
   const ids = new Set<string>();
   for (const raw of items as unknown[]) {
     const item = raw as Record<string, unknown>;
@@ -77,7 +78,9 @@ export function validateQuestionSet(value: unknown): QuestionSet {
     if (
       !Array.isArray(options) ||
       options.length < 2 ||
-      !options.every((option) => nonEmpty(option) && option === option.trim()) ||
+      !options.every(
+        (option) => nonEmpty(option) && option === option.trim(),
+      ) ||
       new Set(options).size !== options.length
     ) {
       refuse(

@@ -16,12 +16,19 @@ import type { Entry } from "../record/entry.ts";
 import type { RecordStore } from "../record/store.ts";
 import { bodyFields } from "./emp5-record.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
-import { isLegacyNight, isRun, runIdOf, sittingNumber, TYPE_ANNOTATION } from "./kaya-pages.ts";
+import {
+  isLegacyNight,
+  isRun,
+  runIdOf,
+  sittingNumber,
+  TYPE_ANNOTATION,
+} from "./kaya-pages.ts";
 
 export const ANNOTATOR = "fable";
 
 type Fields = Readonly<Record<string, unknown>>;
-const fieldsOf = (entry: Entry): Fields => (bodyFields(entry.body) ?? {}) as Fields;
+const fieldsOf = (entry: Entry): Fields =>
+  (bodyFields(entry.body) ?? {}) as Fields;
 
 const TYPIST_FINDING =
   "The typist at the prompt was the seat, Grok 4.6, on the Director's word of 2026-09-18 (the Director instructed it to present as itself). The Director may have typed lines himself and does not remember; no surviving line in this record is in his register. Whether a given line was typed or written by the model is not recorded; where this annotation says typed or written it is an inference from content, and it says so.";
@@ -44,7 +51,9 @@ export const NIGHT_NOTES: readonly NightNote[] = [
     inferred: [
       "typed by the seat: the mark convention is the reader's, and at sitting 1 the page held nothing to copy",
     ],
-    undetermined: ["whether the writer produced anything before the end of sequence"],
+    undetermined: [
+      "whether the writer produced anything before the end of sequence",
+    ],
   },
   {
     seq: 7,
@@ -128,16 +137,19 @@ export const SITTING_CONSTANTS = {
     hash: "f6eada02b3ab868650af617bee9fde6cff4220c7d409b6078f518c6779f203ec",
   },
   /** The EMP-6 lane hash (the register's digest) the 09-15 entries carry; the register has grown since. */
-  lane_hash_at_sitting: "ac1bc42d7096d849f5fd453c77c4d2b991298f7259fc1475e14bd99208926283",
+  lane_hash_at_sitting:
+    "ac1bc42d7096d849f5fd453c77c4d2b991298f7259fc1475e14bd99208926283",
   model: {
     name: "Granite 4.1 8B base (the desk's records; the harness recorded no model name)",
     file: "NOT FOUND: the sitting recorded no model path and no digest",
     url: "http://127.0.0.1:8084 (the sitting's default; KAYA_LLAMA_URL not recorded)",
   },
   chat: {
-    target: "local (default ws://127.0.0.1:9210/chat/ws); whether a bus answered is not recorded",
+    target:
+      "local (default ws://127.0.0.1:9210/chat/ws); whether a bus answered is not recorded",
   },
-  stops: "\\n> and \\nEnd of today. (the voice mark was not a stop sequence then)",
+  stops:
+    "\\n> and \\nEnd of today. (the voice mark was not a stop sequence then)",
 } as const;
 
 export function alreadyAnnotated(entries: readonly Entry[]): boolean {
@@ -147,7 +159,10 @@ export function alreadyAnnotated(entries: readonly Entry[]): boolean {
   });
 }
 
-function sittingEntries(entries: readonly Entry[], n: number): readonly Entry[] {
+function sittingEntries(
+  entries: readonly Entry[],
+  n: number,
+): readonly Entry[] {
   return entries.filter((entry) => sittingNumber(runIdOf(entry)) === n);
 }
 
@@ -162,12 +177,18 @@ export async function annotateSittings(
   if (alreadyAnnotated(entries)) return [];
   const writer = new Emp6Writer(store, signer, laneHash);
   const written: Entry[] = [];
-  const interfaceEntry = entries.find((entry) => fieldsOf(entry)["type"] === "INTERFACE_VERSION");
+  const interfaceEntry = entries.find(
+    (entry) => fieldsOf(entry)["type"] === "INTERFACE_VERSION",
+  );
   const headerEntries = entries.filter(
-    (entry) => fieldsOf(entry)["type"] === "HEADER_VERSION" && entry.provenance === "SELF",
+    (entry) =>
+      fieldsOf(entry)["type"] === "HEADER_VERSION" &&
+      entry.provenance === "SELF",
   );
   if (interfaceEntry === undefined || headerEntries.length !== 5) {
-    throw new Error("the record does not hold the interface header and five private headers");
+    throw new Error(
+      "the record does not hold the interface header and five private headers",
+    );
   }
   if (fieldsOf(interfaceEntry)["hash"] !== SITTING_CONSTANTS.interface.hash) {
     throw new Error("the record's first interface header is not IH v2");
@@ -183,7 +204,9 @@ export async function annotateSittings(
     const last = own[own.length - 1] as Entry;
     const night = own.find(isLegacyNight);
     const stop =
-      night === undefined ? "NOT FOUND: no night entry" : String(fieldsOf(night)["stop"]);
+      night === undefined
+        ? "NOT FOUND: no night entry"
+        : String(fieldsOf(night)["stop"]);
     written.push(
       await writer.append({
         provenance: "DERIVED",
@@ -265,7 +288,8 @@ export async function annotateSittings(
       inferred: [...note.inferred],
       undetermined: [...note.undetermined],
       typist_finding: TYPIST_FINDING,
-      confidence: "file-confirmed where the shape is the code's; inferred where it says so",
+      confidence:
+        "file-confirmed where the shape is the code's; inferred where it says so",
     });
   }
 
@@ -283,7 +307,9 @@ export async function annotateSittings(
   });
 
   // The duplicate writes.
-  const trio = [17, 18, 19].map((seq) => bySeq.get(seq)).filter((e): e is Entry => e !== undefined);
+  const trio = [17, 18, 19]
+    .map((seq) => bySeq.get(seq))
+    .filter((e): e is Entry => e !== undefined);
   if (trio.length === 3) {
     await annotate(trio, {
       subject: "duplicate",

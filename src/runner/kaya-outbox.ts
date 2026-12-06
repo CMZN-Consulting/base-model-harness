@@ -31,7 +31,10 @@ export type OutboxRow = {
 };
 
 function isOutboxStatus(value: unknown): value is OutboxStatus {
-  return typeof value === "string" && (OUTBOX_STATUSES as readonly string[]).includes(value);
+  return (
+    typeof value === "string" &&
+    (OUTBOX_STATUSES as readonly string[]).includes(value)
+  );
 }
 
 export function isOutboxRow(value: unknown): value is OutboxRow {
@@ -49,12 +52,17 @@ export function isOutboxRow(value: unknown): value is OutboxRow {
   );
 }
 
-export async function appendOutboxRow(path: string, row: OutboxRow): Promise<void> {
+export async function appendOutboxRow(
+  path: string,
+  row: OutboxRow,
+): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   await appendFile(path, `${JSON.stringify(row)}\n`);
 }
 
-export async function readOutboxRows(path: string): Promise<readonly OutboxRow[]> {
+export async function readOutboxRows(
+  path: string,
+): Promise<readonly OutboxRow[]> {
   let text: string;
   try {
     text = await readFile(path, "utf8");
@@ -75,7 +83,9 @@ export async function readOutboxRows(path: string): Promise<readonly OutboxRow[]
 }
 
 /** The last row of each id: the outbox's current state, event-sourced. */
-export function outboxState(rows: readonly OutboxRow[]): ReadonlyMap<string, OutboxRow> {
+export function outboxState(
+  rows: readonly OutboxRow[],
+): ReadonlyMap<string, OutboxRow> {
   const state = new Map<string, OutboxRow>();
   for (const row of rows) state.set(row.id, row);
   return state;
@@ -103,8 +113,16 @@ const SIGN_COLUMN_ALPHA_SHARE = 0.5;
 /** A block of ≥200 characters repeated three times running, anywhere in the text. */
 function hasRepeatedBlock(text: string): boolean {
   const n = text.length;
-  for (let block = REPEATED_BLOCK_MIN; block * REPEATED_BLOCK_STREAK <= n; block += 1) {
-    for (let start = 0; start + block * REPEATED_BLOCK_STREAK <= n; start += 1) {
+  for (
+    let block = REPEATED_BLOCK_MIN;
+    block * REPEATED_BLOCK_STREAK <= n;
+    block += 1
+  ) {
+    for (
+      let start = 0;
+      start + block * REPEATED_BLOCK_STREAK <= n;
+      start += 1
+    ) {
       const first = text.slice(start, start + block);
       let matches = true;
       for (let rep = 1; rep < REPEATED_BLOCK_STREAK; rep += 1) {

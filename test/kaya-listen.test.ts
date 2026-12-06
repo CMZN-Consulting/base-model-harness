@@ -2,8 +2,16 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { appendOutboxRow, outboxState, readOutboxRows } from "../src/runner/kaya-outbox.ts";
-import { assertListenerUrl, runListener, type ListenerDeps } from "../src/runner/kaya-listen.ts";
+import {
+  appendOutboxRow,
+  outboxState,
+  readOutboxRows,
+} from "../src/runner/kaya-outbox.ts";
+import {
+  assertListenerUrl,
+  runListener,
+  type ListenerDeps,
+} from "../src/runner/kaya-listen.ts";
 import { readMailboxRows } from "../src/runner/kaya-mailbox.ts";
 
 type ServerHandle = {
@@ -72,10 +80,14 @@ async function withDir(body: (dir: string) => Promise<void>): Promise<void> {
   }
 }
 
-async function untilTrue(check: () => boolean | Promise<boolean>, timeoutMs = 2000): Promise<void> {
+async function untilTrue(
+  check: () => boolean | Promise<boolean>,
+  timeoutMs = 2000,
+): Promise<void> {
   const start = Date.now();
   while (!(await check())) {
-    if (Date.now() - start > timeoutMs) throw new Error("timed out waiting for a condition");
+    if (Date.now() - start > timeoutMs)
+      throw new Error("timed out waiting for a condition");
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
 }
@@ -99,9 +111,15 @@ function baseDeps(dir: string, url: string, signal: AbortSignal): ListenerDeps {
 
 describe("kaya-listen: URL refusals (§2)", () => {
   test("refuses the production port and any host but loopback", () => {
-    expect(() => assertListenerUrl("ws://127.0.0.1:9110/chat/ws")).toThrow(/production/);
-    expect(() => assertListenerUrl("ws://example.com:9210/chat/ws")).toThrow(/127\.0\.0\.1/);
-    expect(assertListenerUrl("ws://127.0.0.1:9210/chat/ws")).toBe("ws://127.0.0.1:9210/chat/ws");
+    expect(() => assertListenerUrl("ws://127.0.0.1:9110/chat/ws")).toThrow(
+      /production/,
+    );
+    expect(() => assertListenerUrl("ws://example.com:9210/chat/ws")).toThrow(
+      /127\.0\.0\.1/,
+    );
+    expect(assertListenerUrl("ws://127.0.0.1:9210/chat/ws")).toBe(
+      "ws://127.0.0.1:9210/chat/ws",
+    );
   });
 });
 
@@ -114,19 +132,28 @@ describe("kaya-listen: hearing the room (§2), against a local mock server only"
         const deps = baseDeps(dir, server.url, controller.signal);
         const run = runListener(deps);
         await untilTrue(() => server.sockets.has("kaya"));
-        server.send("kaya", { kind: "feed", from: "arda", body: "hello room", type: "chat" });
+        server.send("kaya", {
+          kind: "feed",
+          from: "arda",
+          body: "hello room",
+          type: "chat",
+        });
         server.send("kaya", {
           kind: "feed",
           from: "a-stranger",
           body: "not on the list",
           type: "chat",
         });
-        await untilTrue(async () => (await readMailboxRows(deps.mailboxPath)).length > 0);
+        await untilTrue(
+          async () => (await readMailboxRows(deps.mailboxPath)).length > 0,
+        );
         const kept = await readMailboxRows(deps.mailboxPath);
         expect(kept).toHaveLength(1);
         expect(kept[0]?.from).toBe("arda");
         expect(kept[0]?.body).toBe("hello room");
-        await untilTrue(async () => (await readMailboxRows(deps.droppedPath)).length > 0);
+        await untilTrue(
+          async () => (await readMailboxRows(deps.droppedPath)).length > 0,
+        );
         const dropped = await readMailboxRows(deps.droppedPath);
         expect(dropped).toHaveLength(1);
         expect(dropped[0]?.from).toBe("a-stranger");
@@ -151,11 +178,13 @@ describe("kaya-listen: hearing the room (§2), against a local mock server only"
         const run = runListener(deps);
         await untilTrue(() => server.sockets.has("kaya"));
         // Force-close from the server side by disconnecting the underlying socket.
-        for (const ws of server.sockets.values()) (ws as unknown as { close(): void }).close();
+        for (const ws of server.sockets.values())
+          (ws as unknown as { close(): void }).close();
         await untilTrue(() => lines.some((l) => l.includes("reconnecting")));
         await untilTrue(
           () =>
-            server.sockets.has("kaya") && lines.filter((l) => l.includes("on the bus")).length >= 2,
+            server.sockets.has("kaya") &&
+            lines.filter((l) => l.includes("on the bus")).length >= 2,
         );
         controller.abort();
         await run;
@@ -197,7 +226,8 @@ describe("kaya-listen: hearing the room (§2), against a local mock server only"
         await untilTrue(async () => {
           const state = outboxState(await readOutboxRows(deps.outboxPath));
           return (
-            state.get("say-1")?.status === "released" && state.get("say-2")?.status === "refused"
+            state.get("say-1")?.status === "released" &&
+            state.get("say-2")?.status === "refused"
           );
         });
         controller.abort();

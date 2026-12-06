@@ -40,7 +40,11 @@ export async function buildManifest(root = CORPUS_ROOT): Promise<Manifest> {
 
 export async function writeManifest(root = CORPUS_ROOT): Promise<Manifest> {
   const manifest = await buildManifest(root);
-  await writeFile(join(root, "MANIFEST.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+  await writeFile(
+    join(root, "MANIFEST.json"),
+    `${JSON.stringify(manifest, null, 2)}\n`,
+    "utf8",
+  );
   return manifest;
 }
 
@@ -48,10 +52,15 @@ export async function verifyManifest(root = CORPUS_ROOT): Promise<{
   ok: boolean;
   mismatches: string[];
 }> {
-  const expected = JSON.parse(await readFile(join(root, "MANIFEST.json"), "utf8")) as Manifest;
+  const expected = JSON.parse(
+    await readFile(join(root, "MANIFEST.json"), "utf8"),
+  ) as Manifest;
   const actual = await buildManifest(root);
   const mismatches: string[] = [];
-  const keys = new Set([...Object.keys(expected.files), ...Object.keys(actual.files)]);
+  const keys = new Set([
+    ...Object.keys(expected.files),
+    ...Object.keys(actual.files),
+  ]);
   for (const key of keys) {
     if (expected.files[key] !== actual.files[key]) mismatches.push(key);
   }

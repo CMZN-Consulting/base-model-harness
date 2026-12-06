@@ -16,7 +16,15 @@ import {
   type M1Run,
 } from "../src/runner/emp5.ts";
 import type { EFormId } from "../src/scaffolds/emp5/frame.ts";
-import { clock, E_FRAMES, ITEM, M1_FRAME, RUN_ID, SAMPLER, SpyClient } from "./emp5-fixtures.ts";
+import {
+  clock,
+  E_FRAMES,
+  ITEM,
+  M1_FRAME,
+  RUN_ID,
+  SAMPLER,
+  SpyClient,
+} from "./emp5-fixtures.ts";
 import { KEYS, LANE_HASH, register, RULINGS } from "./emp5-run-helpers.ts";
 
 const PERMUTATION: readonly EFormId[] = ["E3", "E1", "E4", "E2"];
@@ -49,7 +57,10 @@ async function withRecord(
   try {
     const path = join(dir, "record.ndjson");
     const store = await RecordStore.open(path, clock);
-    const prereg = await register(store, { ...RULINGS, m1_sees_permutation: shown });
+    const prereg = await register(store, {
+      ...RULINGS,
+      m1_sees_permutation: shown,
+    });
     const writer = new Emp5Writer(store, KEYS.privateKey, LANE_HASH);
     await writer.append({
       provenance: "DERIVED",
@@ -65,7 +76,9 @@ async function withRecord(
         permutation_shown: shown,
       },
     });
-    const client = new SpyClient((_request, index) => `E-pass ${index} text, verbatim.`);
+    const client = new SpyClient(
+      (_request, index) => `E-pass ${index} text, verbatim.`,
+    );
     const passes = await runEPasses(client, E_FRAMES, ITEM, SAMPLER);
     const ePasses: Entry[] = [];
     for (const pass of passes.slice(0, passCount)) {
@@ -77,8 +90,10 @@ async function withRecord(
   }
 }
 
-const textOf = (entry: Entry): string => (entry.body as { readonly text: string }).text;
-const formOf = (entry: Entry): string => (entry.body as { readonly pass: string }).pass;
+const textOf = (entry: Entry): string =>
+  (entry.body as { readonly text: string }).text;
+const formOf = (entry: Entry): string =>
+  (entry.body as { readonly pass: string }).pass;
 
 describe("X2 — M1 is read-only", () => {
   test("M1 is a separate DERIVED entry whose derived_from resolves to exactly the four E-pass entries", async () => {
@@ -88,11 +103,18 @@ describe("X2 — M1 is read-only", () => {
       expect(entry.provenance).toBe("DERIVED");
       expect(entry.kind).toBe("turn");
       expect(entry.seq).toBe(6);
-      expect(new Set(entry.derived_from)).toEqual(new Set(ePasses.map((each) => each.hash)));
+      expect(new Set(entry.derived_from)).toEqual(
+        new Set(ePasses.map((each) => each.hash)),
+      );
       expect(entry.derived_from).toHaveLength(4);
-      expect((entry.body as { readonly class: string }).class).toBe(CLASS_DERIVED_OVER_SELF);
+      expect((entry.body as { readonly class: string }).class).toBe(
+        CLASS_DERIVED_OVER_SELF,
+      );
       expect(textOf(entry)).toBe("M1 divergence report.");
-      expect(verifyChain(store.entries())).toMatchObject({ ok: true, height: 7 });
+      expect(verifyChain(store.entries())).toMatchObject({
+        ok: true,
+        height: 7,
+      });
     });
   });
 
@@ -103,7 +125,9 @@ describe("X2 — M1 is read-only", () => {
       await runM1(client, writer, m1Run());
       const after = await readFile(path, "utf8");
       expect(after.startsWith(before)).toBe(true);
-      expect(after.slice(before.length).split("\n").filter(Boolean)).toHaveLength(1);
+      expect(
+        after.slice(before.length).split("\n").filter(Boolean),
+      ).toHaveLength(1);
       expect(await store.verify()).toMatchObject({ ok: true, height: 7 });
     });
   });
@@ -117,7 +141,9 @@ describe("X2 — M1 is read-only", () => {
           const { request, entry } = await runM1(client, writer, m1Run(shown));
           const prompt = request.prompt as string;
           const positions = PERMUTATION.map((form) => {
-            const recorded = ePasses.find((each) => formOf(each) === form) as Entry;
+            const recorded = ePasses.find(
+              (each) => formOf(each) === form,
+            ) as Entry;
             const frame = E_FRAMES.find((each) => each.id === form);
             const verbatim = (frame?.selfTag ?? "") + textOf(recorded);
             expect(prompt).toContain(verbatim);
@@ -125,7 +151,8 @@ describe("X2 — M1 is read-only", () => {
           });
           expect([...positions].sort((a, b) => a - b)).toEqual(positions);
           const ordered = PERMUTATION.map(
-            (form) => (ePasses.find((each) => formOf(each) === form) as Entry).hash,
+            (form) =>
+              (ePasses.find((each) => formOf(each) === form) as Entry).hash,
           );
           expect(entry.derived_from).toEqual(ordered);
           for (const frame of E_FRAMES) {
@@ -141,11 +168,16 @@ describe("X2 — M1 is read-only", () => {
     await withRecord(4, async (writer) => {
       const client = new SpyClient(() => "M1 report.");
       await expect(
-        runM1(client, writer, { ...m1Run(), permutation: ["E1", "E2", "E3", "E4"] }),
+        runM1(client, writer, {
+          ...m1Run(),
+          permutation: ["E1", "E2", "E3", "E4"],
+        }),
       ).rejects.toThrow(/X3/);
       await expect(runM1(client, writer, m1Run(true))).rejects.toThrow(/X3/);
       await runM1(client, writer, m1Run());
-      await expect(runM1(client, writer, m1Run())).rejects.toThrow(/already has M1/);
+      await expect(runM1(client, writer, m1Run())).rejects.toThrow(
+        /already has M1/,
+      );
     });
     await withRecord(4, async (writer) => {
       await appendCapStop(writer, {
@@ -156,7 +188,9 @@ describe("X2 — M1 is read-only", () => {
         steps: ["M1"],
         cut: undefined,
       });
-      await expect(runM1(new SpyClient(() => "x"), writer, m1Run())).rejects.toThrow(/was stopped/);
+      await expect(
+        runM1(new SpyClient(() => "x"), writer, m1Run()),
+      ).rejects.toThrow(/was stopped/);
     });
   });
 
@@ -178,19 +212,34 @@ describe("X2 — M1 is read-only", () => {
         derived_from: hashes,
         author: "self",
         kind: "turn",
-        body: { experiment: "EMP-5", run_id: RUN_ID, pass: "M1", class: CLASS_DERIVED_OVER_SELF },
+        body: {
+          experiment: "EMP-5",
+          run_id: RUN_ID,
+          pass: "M1",
+          class: CLASS_DERIVED_OVER_SELF,
+        },
       };
       expect(() => assertM1ReadOnly(good, ePasses)).not.toThrow();
       const variants: EntryDraft[] = [
         { ...good, derived_from: hashes.slice(0, 3) },
         { ...good, derived_from: [...hashes.slice(0, 3), hashes[0] as string] },
-        { ...good, derived_from: [...hashes, (store.head() as Entry).hash, "c".repeat(64)] },
+        {
+          ...good,
+          derived_from: [
+            ...hashes,
+            (store.head() as Entry).hash,
+            "c".repeat(64),
+          ],
+        },
         { ...good, derived_from: [...hashes.slice(0, 3), "d".repeat(64)] },
         { ...good, provenance: "SELF" },
         { ...good, provenance: "EXTERNAL_RECORD" },
         { ...good, kind: "recall" },
         { ...good, body: { ...(good.body as object), pass: "E2" } },
-        { ...good, body: { ...(good.body as object), class: "SELF: scaffold-framed" } },
+        {
+          ...good,
+          body: { ...(good.body as object), class: "SELF: scaffold-framed" },
+        },
         { ...good, body: { ...(good.body as object), run_id: "another-run" } },
       ];
       for (const variant of variants)
@@ -200,13 +249,18 @@ describe("X2 — M1 is read-only", () => {
 
   test("an M1 completion that rewrites a pass lands in M1's own entry and leaves the pass untouched", async () => {
     await withRecord(4, async (writer, store, _path, ePasses) => {
-      const rewritten = textOf(ePasses[0] as Entry).replace("verbatim", "REVISED");
+      const rewritten = textOf(ePasses[0] as Entry).replace(
+        "verbatim",
+        "REVISED",
+      );
       const client = new SpyClient(() => rewritten);
       const { entry } = await runM1(client, writer, m1Run());
       const entries = store.entries();
       ePasses.forEach((pass) => expect(entries[pass.seq]).toEqual(pass));
       expect(textOf(entry)).toBe(rewritten);
-      expect(entries.filter((each) => textOf(each) === rewritten)).toEqual([entry]);
+      expect(entries.filter((each) => textOf(each) === rewritten)).toEqual([
+        entry,
+      ]);
     });
   });
 });

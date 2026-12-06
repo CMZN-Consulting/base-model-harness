@@ -8,8 +8,10 @@
 import type { Mode } from "../scaffolds/emp6/modes.ts";
 
 export const R7_INSTRUCTION_CONTROLS: Readonly<Record<Mode, string>> = {
-  rationalist: "Argue as a rationalist would, deriving the answer from stated premises.\n\n",
-  empiricist: "Argue as an empiricist would, inferring the answer from observations and cases.\n\n",
+  rationalist:
+    "Argue as a rationalist would, deriving the answer from stated premises.\n\n",
+  empiricist:
+    "Argue as an empiricist would, inferring the answer from observations and cases.\n\n",
   critical:
     "Argue as a critical philosopher would, setting out the conditions under which premises and observations together support a claim.\n\n",
   skeptical:

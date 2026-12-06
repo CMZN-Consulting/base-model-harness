@@ -25,14 +25,24 @@ import type { RecordStore } from "../record/store.ts";
 import type { RecallHit } from "../memory/hippocampus.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { VOICE_MARK } from "../scaffolds/emp6/room.ts";
-import { bodyFields, CLASS_CAP, CLASS_IMAGINED, CLASS_SCAFFOLD_FRAMED } from "./emp5-record.ts";
+import {
+  bodyFields,
+  CLASS_CAP,
+  CLASS_IMAGINED,
+  CLASS_SCAFFOLD_FRAMED,
+} from "./emp5-record.ts";
 import { REACH_UNBOUNDED } from "../scaffolds/emp6/tools.ts";
 import { CLASS_NORMAL_MODE, CLASS_SLEEP } from "./emp6-day.ts";
 import { currentHeader, MODES } from "./emp6-headers.ts";
 import { EMP6, Emp6Writer } from "./emp6-record.ts";
 import { renderRecallReturn } from "./emp6-stores.ts";
 import type { ReachOutcome } from "./kaya-reach.ts";
-import { CLASS_JOINED, SITTING_PREFIX, TYPE_TYPED, type Segment } from "./kaya-pages.ts";
+import {
+  CLASS_JOINED,
+  SITTING_PREFIX,
+  TYPE_TYPED,
+  type Segment,
+} from "./kaya-pages.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export type SittingConfig = {
@@ -82,7 +92,8 @@ export type BurstMeta = {
   readonly grammar?: string;
 };
 
-export type CloseKind = "sleep" | "sleep_typed" | "mercy" | "context_full" | "repetition" | "error";
+export type CloseKind =
+  "sleep" | "sleep_typed" | "mercy" | "context_full" | "repetition" | "error";
 
 const CAP_OF: Readonly<Record<Exclude<CloseKind, "sleep">, string>> = {
   sleep_typed: "closed_by_typist",
@@ -93,7 +104,8 @@ const CAP_OF: Readonly<Record<Exclude<CloseKind, "sleep">, string>> = {
 };
 
 type Fields = Readonly<Record<string, unknown>>;
-const fieldsOf = (entry: Entry): Fields => (bodyFields(entry.body) ?? {}) as Fields;
+const fieldsOf = (entry: Entry): Fields =>
+  (bodyFields(entry.body) ?? {}) as Fields;
 
 export class SittingWriter {
   readonly runId: string;
@@ -112,7 +124,8 @@ export class SittingWriter {
     ordinal: number,
     readonly typist: string,
   ) {
-    if (typist.trim().length === 0) throw new Emp5Refusal("§G", "the typist must be named");
+    if (typist.trim().length === 0)
+      throw new Emp5Refusal("§G", "the typist must be named");
     this.runId = `${SITTING_PREFIX}${ordinal}`;
     this.typistId = typist.trim().toLowerCase();
   }
@@ -135,7 +148,10 @@ export class SittingWriter {
   get writersView(): string {
     let view = "";
     for (const segment of this.segments) {
-      const text = this.page.slice(segment.offset, segment.offset + segment.length);
+      const text = this.page.slice(
+        segment.offset,
+        segment.offset + segment.length,
+      );
       view += segment.source === "burst" ? text : text.replace(/[^\n]/g, " ");
     }
     return view;
@@ -145,7 +161,9 @@ export class SittingWriter {
   get writersWords(): string {
     return this.segments
       .filter((segment) => segment.source === "burst")
-      .map((segment) => this.page.slice(segment.offset, segment.offset + segment.length))
+      .map((segment) =>
+        this.page.slice(segment.offset, segment.offset + segment.length),
+      )
       .join("");
   }
 
@@ -154,7 +172,8 @@ export class SittingWriter {
   }
 
   runEntry(): Entry {
-    if (this.run === undefined) throw new Emp5Refusal("R8", "the sitting has not opened");
+    if (this.run === undefined)
+      throw new Emp5Refusal("R8", "the sitting has not opened");
     return this.run;
   }
 
@@ -164,11 +183,14 @@ export class SittingWriter {
 
   /** R8: the RUN entry, derived from the interface header and the private headers in force. */
   async open(config: SittingConfig): Promise<Entry> {
-    if (this.run !== undefined) throw new Emp5Refusal("R8", "the sitting has already opened");
+    if (this.run !== undefined)
+      throw new Emp5Refusal("R8", "the sitting has already opened");
     const entries = this.store.entries();
     const interfaceEntry = [...entries].reverse().find((entry) => {
       const body = fieldsOf(entry);
-      return body["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION";
+      return (
+        body["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION"
+      );
     });
     if (
       interfaceEntry === undefined ||
@@ -182,7 +204,10 @@ export class SittingWriter {
     const headers = MODES.map((mode) => currentHeader(entries, mode));
     this.run = await this.writer.append({
       provenance: "DERIVED",
-      derived_from: [interfaceEntry.hash, ...headers.map((header) => header.entry.hash)],
+      derived_from: [
+        interfaceEntry.hash,
+        ...headers.map((header) => header.entry.hash),
+      ],
       author: "harness",
       kind: "experiment",
       body: {
@@ -192,9 +217,15 @@ export class SittingWriter {
         sitting: true,
         typist: config.typist,
         typist_id: this.typistId,
-        interface_header: { version: config.interface.version, hash: config.interface.sha256 },
+        interface_header: {
+          version: config.interface.version,
+          hash: config.interface.sha256,
+        },
         private_headers: Object.fromEntries(
-          headers.map((header) => [header.mode, { version: header.version, hash: header.hash }]),
+          headers.map((header) => [
+            header.mode,
+            { version: header.version, hash: header.hash },
+          ]),
         ),
         room: { ...config.room },
         ctx: config.ctx,
@@ -205,7 +236,9 @@ export class SittingWriter {
         chat: config.chat === "none" ? "none" : { ...config.chat },
         started_at: config.started_at,
         opening: {
-          ...(config.opening.shelf !== undefined ? { shelf: config.opening.shelf } : {}),
+          ...(config.opening.shelf !== undefined
+            ? { shelf: config.opening.shelf }
+            : {}),
           mirror: [...config.opening.mirror],
           ...(config.opening.examples !== undefined
             ? { examples: [...config.opening.examples] }
@@ -251,7 +284,9 @@ export class SittingWriter {
         pieces_streamed: meta.pieces,
         prompt_sha256: meta.prompt_sha256,
         ...(meta.stop_type !== undefined ? { stop_type: meta.stop_type } : {}),
-        ...(meta.stopping_word !== undefined ? { stopping_word: meta.stopping_word } : {}),
+        ...(meta.stopping_word !== undefined
+          ? { stopping_word: meta.stopping_word }
+          : {}),
         ...(meta.grammar !== undefined ? { grammar: meta.grammar } : {}),
       },
     });
@@ -289,12 +324,17 @@ export class SittingWriter {
    * A recall return as it stood on the page; recorded as DERIVED over its hits (I3). `lookup` names
    * the line for outside material when that line, not recall:, brought the hits (kaya-examples.ts).
    */
-  async recallReturn(query: string, hits: readonly RecallHit[], lookup?: string): Promise<Entry> {
+  async recallReturn(
+    query: string,
+    hits: readonly RecallHit[],
+    lookup?: string,
+  ): Promise<Entry> {
     this.assertOpen();
     const text = renderRecallReturn(query, hits);
     const entry = await this.writer.append({
       provenance: "DERIVED",
-      derived_from: hits.length > 0 ? hits.map((hit) => hit.hash) : [this.runEntry().hash],
+      derived_from:
+        hits.length > 0 ? hits.map((hit) => hit.hash) : [this.runEntry().hash],
       author: "hippocampus",
       kind: "recall",
       body: {
@@ -343,7 +383,10 @@ export class SittingWriter {
   }
 
   /** A reach: each pass its own entry (its imagined tail apart), the mindful way's outcomes, then the joined block. */
-  async reach(outcome: ReachOutcome, reachedBy: Hash | "typed"): Promise<Entry> {
+  async reach(
+    outcome: ReachOutcome,
+    reachedBy: Hash | "typed",
+  ): Promise<Entry> {
     this.assertOpen();
     const passHashes: Hash[] = [];
     for (const [position, pass] of outcome.passes.entries()) {
@@ -363,10 +406,14 @@ export class SittingWriter {
           position,
           hop: pass.hop,
           subject_sha256: pass.subject_sha256,
-          ...(pass.handed_to !== undefined ? { handed_to: pass.handed_to } : {}),
+          ...(pass.handed_to !== undefined
+            ? { handed_to: pass.handed_to }
+            : {}),
           text: pass.kept,
           ended: pass.ended,
-          ...(pass.stopping_word !== undefined ? { stopping_word: pass.stopping_word } : {}),
+          ...(pass.stopping_word !== undefined
+            ? { stopping_word: pass.stopping_word }
+            : {}),
           prompt_sha256: pass.prompt_sha256,
         },
       });
@@ -382,7 +429,9 @@ export class SittingWriter {
             class: CLASS_IMAGINED,
             of_pass: entry.hash,
             text: pass.imagined,
-            ...(pass.stopping_word !== undefined ? { stopping_word: pass.stopping_word } : {}),
+            ...(pass.stopping_word !== undefined
+              ? { stopping_word: pass.stopping_word }
+              : {}),
           },
         });
       }
@@ -393,7 +442,10 @@ export class SittingWriter {
       hop: m.hop,
       prompt_sha256: m.prompt_sha256,
       ...(m.outcome.status === "accepted"
-        ? { entry: m.outcome.version.entry.hash, version: m.outcome.version.version }
+        ? {
+            entry: m.outcome.version.entry.hash,
+            version: m.outcome.version.version,
+          }
         : m.outcome.status === "refused"
           ? { entry: m.outcome.entry.hash, rule: m.outcome.rule }
           : {}),
@@ -454,7 +506,10 @@ export class SittingWriter {
   }
 
   /** The writer began a mark: the stopping word leaves the page and is kept as imagined (I11). */
-  async imagined(stoppingWord: string, ofPart: Hash | undefined): Promise<Entry> {
+  async imagined(
+    stoppingWord: string,
+    ofPart: Hash | undefined,
+  ): Promise<Entry> {
     this.assertOpen();
     return this.writer.append({
       provenance: "SELF",
@@ -480,7 +535,10 @@ export class SittingWriter {
     this.assertOpen();
     const last = this.segments[this.segments.length - 1];
     if (last === undefined || last.source !== "burst" || onset < last.offset) {
-      throw new Emp5Refusal("S", "a cut lands only inside the writer's last burst");
+      throw new Emp5Refusal(
+        "S",
+        "a cut lands only inside the writer's last burst",
+      );
     }
     const cut = this.page.slice(onset);
     const keptLength = onset - last.offset;
@@ -501,7 +559,10 @@ export class SittingWriter {
   }
 
   /** Exactly one stop entry per sitting; a second call returns the first's promise. */
-  close(kind: CloseKind, extra: Readonly<Record<string, JsonValue>> = {}): Promise<Entry> {
+  close(
+    kind: CloseKind,
+    extra: Readonly<Record<string, JsonValue>> = {},
+  ): Promise<Entry> {
     if (this.stop !== undefined) return Promise.resolve(this.stop);
     if (this.closing !== undefined) return this.closing;
     this.closing = (async () => {
@@ -536,7 +597,8 @@ export class SittingWriter {
   }
 
   private assertOpen(): void {
-    if (this.run === undefined) throw new Emp5Refusal("R8", "the sitting has not opened");
+    if (this.run === undefined)
+      throw new Emp5Refusal("R8", "the sitting has not opened");
     if (this.closed) throw new Emp5Refusal("S", "the sitting has closed");
   }
 }

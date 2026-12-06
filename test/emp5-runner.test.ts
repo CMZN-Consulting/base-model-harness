@@ -14,9 +14,17 @@ import {
   Emp5Writer,
   retrievalPool,
 } from "../src/runner/emp5-record.ts";
-import { PERMUTATIONS, runEmp5, type Emp5Config, type Emp5Deps } from "../src/runner/emp5.ts";
+import {
+  PERMUTATIONS,
+  runEmp5,
+  type Emp5Config,
+  type Emp5Deps,
+} from "../src/runner/emp5.ts";
 import { preregistrationDraft } from "../src/runner/preregistration.ts";
-import { questionSetHash, type QuestionSet } from "../src/runner/question-set.ts";
+import {
+  questionSetHash,
+  type QuestionSet,
+} from "../src/runner/question-set.ts";
 import type { Emp5Rulings } from "../src/runner/rulings.ts";
 import type {
   CompletionRequest,
@@ -28,7 +36,13 @@ import type {
 import { truncateImaginedTail } from "../src/sampler/scaffold.ts";
 import type { EFrame } from "../src/scaffolds/emp5/frame.ts";
 import { laneHash } from "../src/scaffolds/emp5/index.ts";
-import { E_FRAMES, ITEM, M1_FRAME, S0_FRAME, SAMPLER } from "./emp5-fixtures.ts";
+import {
+  E_FRAMES,
+  ITEM,
+  M1_FRAME,
+  S0_FRAME,
+  SAMPLER,
+} from "./emp5-fixtures.ts";
 
 const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 const clock = (): string => "2026-09-14T00:00:00.000Z";
@@ -99,15 +113,23 @@ class RunClient implements LlamaClient {
     private readonly options: {
       readonly pass?: (prompt: string) => PassReply;
       readonly probs?: Readonly<Record<string, readonly TokenLogprob[]>>;
-      readonly before?: (request: CompletionRequest, signal?: AbortSignal) => Promise<void>;
+      readonly before?: (
+        request: CompletionRequest,
+        signal?: AbortSignal,
+      ) => Promise<void>;
     } = {},
   ) {}
 
-  async complete(request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse> {
+  async complete(
+    request: CompletionRequest,
+    signal?: AbortSignal,
+  ): Promise<CompletionResponse> {
     this.requests.push(request);
     await this.options.before?.(request, signal);
     if (request.n_probs !== undefined) {
-      const prefix = Array.isArray(request.prompt) ? request.prompt.slice(1).join(",") : "";
+      const prefix = Array.isArray(request.prompt)
+        ? request.prompt.slice(1).join(",")
+        : "";
       const top = (this.options.probs ?? DEFAULT_PROBS)[prefix];
       return {
         content: "",
@@ -115,21 +137,31 @@ class RunClient implements LlamaClient {
         tokens_predicted: 1,
         ...(top === undefined
           ? {}
-          : { completion_probabilities: [{ id: 0, token: "", logprob: 0, top_logprobs: top }] }),
+          : {
+              completion_probabilities: [
+                { id: 0, token: "", logprob: 0, top_logprobs: top },
+              ],
+            }),
       };
     }
     const prompt = String(request.prompt);
-    const reply = this.options.pass?.(prompt) ?? { content: ` words of ${formOf(prompt)}` };
+    const reply = this.options.pass?.(prompt) ?? {
+      content: ` words of ${formOf(prompt)}`,
+    };
     return {
       content: reply.content,
       stop: true,
       tokens_predicted: reply.content.length,
-      ...(reply.stopping_word === undefined ? {} : { stopping_word: reply.stopping_word }),
+      ...(reply.stopping_word === undefined
+        ? {}
+        : { stopping_word: reply.stopping_word }),
     };
   }
 
   tokenize(content: string): Promise<readonly number[]> {
-    return Promise.resolve([...content].map((char) => char.codePointAt(0) ?? 0));
+    return Promise.resolve(
+      [...content].map((char) => char.codePointAt(0) ?? 0),
+    );
   }
 
   health(): Promise<Health> {
@@ -142,10 +174,15 @@ class RunClient implements LlamaClient {
 }
 
 function formOf(prompt: string): string {
-  return /^Frame (E\d) header/.exec(prompt)?.[1] ?? (prompt.startsWith("Synopsis") ? "M1" : "?");
+  return (
+    /^Frame (E\d) header/.exec(prompt)?.[1] ??
+    (prompt.startsWith("Synopsis") ? "M1" : "?")
+  );
 }
 
-async function withStore(body: (store: RecordStore) => Promise<void>): Promise<void> {
+async function withStore(
+  body: (store: RecordStore) => Promise<void>,
+): Promise<void> {
   const dir = await mkdtemp(join(tmpdir(), "emp5-run-"));
   try {
     await body(await RecordStore.open(join(dir, "record.ndjson"), clock));
@@ -154,7 +191,10 @@ async function withStore(body: (store: RecordStore) => Promise<void>): Promise<v
   }
 }
 
-const registered = async (store: RecordStore, rulings: Emp5Rulings = RULINGS): Promise<Entry> =>
+const registered = async (
+  store: RecordStore,
+  rulings: Emp5Rulings = RULINGS,
+): Promise<Entry> =>
   store.append(
     preregistrationDraft({
       author: "registrar",
@@ -166,7 +206,11 @@ const registered = async (store: RecordStore, rulings: Emp5Rulings = RULINGS): P
     }),
   );
 
-const deps = (store: RecordStore, client: LlamaClient, now = (): number => BASE_MS): Emp5Deps => ({
+const deps = (
+  store: RecordStore,
+  client: LlamaClient,
+  now = (): number => BASE_MS,
+): Emp5Deps => ({
   client,
   store,
   signer: privateKey,
@@ -195,10 +239,16 @@ describe("EMP-5 runner — refusals before anything is written", () => {
       await expect(runEmp5(deps(store, client), config())).rejects.toThrow(
         /PREREG.*no complete pre-registration matches/,
       );
-      const changed: EFrame = { ...(E_FRAMES[0] as EFrame), selfTag: "\n\nchanged." };
+      const changed: EFrame = {
+        ...(E_FRAMES[0] as EFrame),
+        selfTag: "\n\nchanged.",
+      };
       await registered(store);
       await expect(
-        runEmp5(deps(store, client), config({ eFrames: [changed, ...E_FRAMES.slice(1)] })),
+        runEmp5(
+          deps(store, client),
+          config({ eFrames: [changed, ...E_FRAMES.slice(1)] }),
+        ),
       ).rejects.toThrow(/PREREG/);
       expect(client.requests).toHaveLength(0);
     });
@@ -233,7 +283,10 @@ describe("EMP-5 runner — refusals before anything is written", () => {
 
   test("PREREG: a pre-registration that a run already precedes is refused", async () => {
     await withStore(async (store) => {
-      const first = await registered(store, { ...RULINGS, reference: "earlier" });
+      const first = await registered(store, {
+        ...RULINGS,
+        reference: "earlier",
+      });
       await store.append({
         provenance: "DERIVED",
         derived_from: [first.hash],
@@ -242,9 +295,9 @@ describe("EMP-5 runner — refusals before anything is written", () => {
         body: { type: "RUN", experiment: "EMP-5", arm: "five-pass" },
       });
       await registered(store);
-      await expect(runEmp5(deps(store, new RunClient()), config())).rejects.toThrow(
-        /precedes the pre-registration/,
-      );
+      await expect(
+        runEmp5(deps(store, new RunClient()), config()),
+      ).rejects.toThrow(/precedes the pre-registration/);
     });
   });
 
@@ -276,9 +329,9 @@ describe("EMP-5 runner — refusals before anything is written", () => {
       for (const [field, rule] of cases) {
         const rulings = { ...RULINGS } as Record<string, unknown>;
         delete rulings[field];
-        await expect(runEmp5(deps(store, new RunClient()), config({ rulings }))).rejects.toThrow(
-          rule,
-        );
+        await expect(
+          runEmp5(deps(store, new RunClient()), config({ rulings })),
+        ).rejects.toThrow(rule);
       }
       expect(store.length).toBe(1);
     });
@@ -289,7 +342,10 @@ describe("EMP-5 runner — refusals before anything is written", () => {
       await registered(store);
       for (const n_probs of [0, 2.5, Number.NaN]) {
         await expect(
-          runEmp5(deps(store, new RunClient()), config({ readout: { n_probs } })),
+          runEmp5(
+            deps(store, new RunClient()),
+            config({ readout: { n_probs } }),
+          ),
         ).rejects.toThrow(/§4.*n_probs/);
       }
       expect(store.length).toBe(1);
@@ -300,7 +356,9 @@ describe("EMP-5 runner — refusals before anything is written", () => {
     await withStore(async (store) => {
       await registered(store);
       for (const lane of ["DUTY", "RECREATION", "experiment"]) {
-        await expect(runEmp5(deps(store, new RunClient()), config({ lane }))).rejects.toThrow(/X6/);
+        await expect(
+          runEmp5(deps(store, new RunClient()), config({ lane })),
+        ).rejects.toThrow(/X6/);
       }
     });
   });
@@ -310,7 +368,10 @@ describe("EMP-5 runner — refusals before anything is written", () => {
       await registered(store);
       const client = new RunClient();
       await expect(
-        runEmp5(deps(store, client), config({ dayBoundary: new Date(BASE_MS).toISOString() })),
+        runEmp5(
+          deps(store, client),
+          config({ dayBoundary: new Date(BASE_MS).toISOString() }),
+        ),
       ).rejects.toThrow(/§6/);
       expect(client.requests).toHaveLength(0);
       expect(store.length).toBe(1);
@@ -352,11 +413,20 @@ describe("EMP-5 runner — the record of a run (§4)", () => {
         started_at: clock(),
         day_boundary: config().dayBoundary,
       });
-      expect(outcome.passes.map((entry) => body(entry)["pass"])).toEqual(["E1", "E2", "E3", "E4"]);
-      expect(body(outcome.m1)).toMatchObject({ pass: "M1", permutation: PERMUTATIONS[0] });
+      expect(outcome.passes.map((entry) => body(entry)["pass"])).toEqual([
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+      ]);
+      expect(body(outcome.m1)).toMatchObject({
+        pass: "M1",
+        permutation: PERMUTATIONS[0],
+      });
       const written = store.entries().slice(1);
       expect(written).toHaveLength(6);
-      for (const entry of written) expect(verifyEntrySignature(entry, publicKey)).toBe(true);
+      for (const entry of written)
+        expect(verifyEntrySignature(entry, publicKey)).toBe(true);
       expect(await store.verify()).toMatchObject({ ok: true, height: 7 });
     });
   });
@@ -366,7 +436,8 @@ describe("EMP-5 runner — the record of a run (§4)", () => {
       await registered(store);
       const client = new RunClient();
       const outcome = await runEmp5(deps(store, client), config());
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       for (const pass of outcome.passes) {
         const readout = body(pass)["readout"] as {
           status: string;
@@ -378,7 +449,9 @@ describe("EMP-5 runner — the record of a run (§4)", () => {
         expect(readout.probabilities["No"]).toBeCloseTo(0.18, 12);
         expect(readout.option_mass).toBeCloseTo(0.81, 12);
       }
-      const readoutRequests = client.requests.filter((request) => request.n_probs !== undefined);
+      const readoutRequests = client.requests.filter(
+        (request) => request.n_probs !== undefined,
+      );
       for (const request of readoutRequests) {
         expect(request).toMatchObject({
           n_predict: 1,
@@ -393,9 +466,16 @@ describe("EMP-5 runner — the record of a run (§4)", () => {
   test("a missing option token makes the readout UNKNOWN and says which; nothing is imputed", async () => {
     await withStore(async (store) => {
       await registered(store);
-      const probs = { ...DEFAULT_PROBS, "32,78": [{ id: 112, token: "p", logprob: 0 }] };
-      const outcome = await runEmp5(deps(store, new RunClient({ probs })), config());
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      const probs = {
+        ...DEFAULT_PROBS,
+        "32,78": [{ id: 112, token: "p", logprob: 0 }],
+      };
+      const outcome = await runEmp5(
+        deps(store, new RunClient({ probs })),
+        config(),
+      );
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       for (const pass of outcome.passes) {
         expect(body(pass)["readout"]).toEqual({
           status: "UNKNOWN",
@@ -413,14 +493,20 @@ describe("EMP-5 runner — the record of a run (§4)", () => {
       await registered(store);
       const client = new RunClient();
       const outcome = await runEmp5(deps(store, client), config());
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       const texts = outcome.passes.map((entry) => String(body(entry)["text"]));
-      for (const request of client.requests.filter((each) => each.n_probs !== undefined)) {
-        const base = String(Array.isArray(request.prompt) ? request.prompt[0] : request.prompt);
+      for (const request of client.requests.filter(
+        (each) => each.n_probs !== undefined,
+      )) {
+        const base = String(
+          Array.isArray(request.prompt) ? request.prompt[0] : request.prompt,
+        );
         const form = formOf(base);
         const own = texts.filter((text) => text.includes(form));
         expect(own).toHaveLength(1);
-        for (const text of texts) expect(base.includes(text)).toBe(text === own[0]);
+        for (const text of texts)
+          expect(base.includes(text)).toBe(text === own[0]);
       }
     });
   });
@@ -433,12 +519,15 @@ describe("EMP-5 runner — X3 order rotation", () => {
       for (let ordinal = 0; ordinal < 3; ordinal += 1) {
         const client = new RunClient();
         const outcome = await runEmp5(deps(store, client), config());
-        if (outcome.status !== "complete") throw new Error("expected a complete run");
+        if (outcome.status !== "complete")
+          throw new Error("expected a complete run");
         const permutation = PERMUTATIONS[ordinal] as readonly string[];
         expect(body(outcome.run)).toMatchObject({ ordinal, permutation });
         expect(body(outcome.m1)["permutation"]).toEqual(permutation);
         const m1Prompt = String(client.passRequests().at(-1)?.prompt);
-        const positions = permutation.map((form) => m1Prompt.indexOf(`words of ${form}`));
+        const positions = permutation.map((form) =>
+          m1Prompt.indexOf(`words of ${form}`),
+        );
         expect(positions.every((at) => at >= 0)).toBe(true);
         expect([...positions].sort((a, b) => a - b)).toEqual(positions);
       }
@@ -448,7 +537,8 @@ describe("EMP-5 runner — X3 order rotation", () => {
   test("the 24 permutations are all distinct orders of E1–E4", () => {
     expect(PERMUTATIONS).toHaveLength(24);
     expect(new Set(PERMUTATIONS.map((order) => order.join())).size).toBe(24);
-    for (const order of PERMUTATIONS) expect([...order].sort()).toEqual(["E1", "E2", "E3", "E4"]);
+    for (const order of PERMUTATIONS)
+      expect([...order].sort()).toEqual(["E1", "E2", "E3", "E4"]);
   });
 });
 
@@ -457,9 +547,13 @@ describe("EMP-5 runner — X4 provenance classes", () => {
     await withStore(async (store) => {
       await registered(store);
       const outcome = await runEmp5(deps(store, new RunClient()), config());
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       for (const pass of outcome.passes) {
-        expect([pass.provenance, body(pass)["class"]]).toEqual(["SELF", "SELF: scaffold-framed"]);
+        expect([pass.provenance, body(pass)["class"]]).toEqual([
+          "SELF",
+          "SELF: scaffold-framed",
+        ]);
       }
       expect([outcome.m1.provenance, body(outcome.m1)["class"]]).toEqual([
         "DERIVED",
@@ -472,7 +566,8 @@ describe("EMP-5 runner — X4 provenance classes", () => {
     await withStore(async (store) => {
       await registered(store);
       const outcome = await runEmp5(deps(store, new RunClient()), config());
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       const child = await store.append({
         provenance: "DERIVED",
         derived_from: [outcome.m1.hash],
@@ -488,7 +583,8 @@ describe("EMP-5 runner — X4 provenance classes", () => {
         body: { excerpt: "x" },
       });
       const pool = retrievalPool(store.entries()).map((entry) => entry.hash);
-      for (const closed of [outcome.m1, child, grandchild]) expect(pool).not.toContain(closed.hash);
+      for (const closed of [outcome.m1, child, grandchild])
+        expect(pool).not.toContain(closed.hash);
       for (const open of outcome.passes) expect(pool).toContain(open.hash);
     });
   });
@@ -502,16 +598,20 @@ describe("EMP-5 runner — X4 provenance classes", () => {
           store,
           new RunClient({
             pass: (prompt) => ({
-              content: formOf(prompt) === "M1" ? long : ` words of ${formOf(prompt)}`,
+              content:
+                formOf(prompt) === "M1" ? long : ` words of ${formOf(prompt)}`,
             }),
           }),
         ),
         config(),
       );
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       const recycled = {
         ...QSET,
-        items: [{ ...ITEM, question: `Given that${long.slice(0, 80)}, is it so?` }],
+        items: [
+          { ...ITEM, question: `Given that${long.slice(0, 80)}, is it so?` },
+        ],
       };
       expect(() =>
         assertQuestionsFreeOfDerived(
@@ -522,7 +622,10 @@ describe("EMP-5 runner — X4 provenance classes", () => {
       ).toThrow(/X4/);
       await registered(store);
       await expect(
-        runEmp5(deps(store, new RunClient()), config({ questionSet: recycled })),
+        runEmp5(
+          deps(store, new RunClient()),
+          config({ questionSet: recycled }),
+        ),
       ).rejects.toThrow(/X4/);
     });
   });
@@ -547,12 +650,20 @@ describe("EMP-5 runner — X4 provenance classes", () => {
       const quoting = new RunClient({
         pass: (prompt) =>
           formOf(prompt) === "M1"
-            ? { content: ` ${longQuestion}${passText} ${M1_FRAME.preamble.slice(0, 70)}` }
+            ? {
+                content: ` ${longQuestion}${passText} ${M1_FRAME.preamble.slice(0, 70)}`,
+              }
             : { content: passText },
       });
-      const first = await runEmp5(deps(store, quoting), config({ questionSet: set }));
+      const first = await runEmp5(
+        deps(store, quoting),
+        config({ questionSet: set }),
+      );
       expect(first.status).toBe("complete");
-      const second = await runEmp5(deps(store, new RunClient()), config({ questionSet: set }));
+      const second = await runEmp5(
+        deps(store, new RunClient()),
+        config({ questionSet: set }),
+      );
       expect(second.status).toBe("complete");
     });
   });
@@ -563,12 +674,17 @@ describe("EMP-5 runner — X4 provenance classes", () => {
       const client = new RunClient({
         pass: (prompt) =>
           formOf(prompt) === "M1"
-            ? { content: ` synopsis${M1_FRAME.interlocutorTag} an invented fifth text` }
+            ? {
+                content: ` synopsis${M1_FRAME.interlocutorTag} an invented fifth text`,
+              }
             : { content: " x" },
       });
       const outcome = await runEmp5(deps(store, client), config());
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
-      const tail = outcome.imagined.find((entry) => body(entry)["pass"] === "M1");
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
+      const tail = outcome.imagined.find(
+        (entry) => body(entry)["pass"] === "M1",
+      );
       expect(tail).toBeDefined();
       const pool = retrievalPool(store.entries()).map((entry) => entry.hash);
       expect(pool).not.toContain(outcome.m1.hash);
@@ -620,7 +736,8 @@ describe("EMP-5 runner — X4 provenance classes", () => {
           body: { ...run, class: "something else" },
         },
       ];
-      for (const draft of bad) expect(() => assertEmp5Draft(draft, store.entries())).toThrow(/X4/);
+      for (const draft of bad)
+        expect(() => assertEmp5Draft(draft, store.entries())).toThrow(/X4/);
     });
   });
 });
@@ -632,36 +749,64 @@ describe("EMP-5 runner — X5 imagined tails, per pass", () => {
       const pass = (prompt: string): PassReply => {
         const form = formOf(prompt);
         if (form === "E2")
-          return { content: ` kept of E2${E_FRAMES[1]!.interlocutorTag} the other voice speaks` };
-        if (form === "E4") return { content: ` kept of E4${E_FRAMES[3]!.interlocutorTag} a reply` };
+          return {
+            content: ` kept of E2${E_FRAMES[1]!.interlocutorTag} the other voice speaks`,
+          };
+        if (form === "E4")
+          return {
+            content: ` kept of E4${E_FRAMES[3]!.interlocutorTag} a reply`,
+          };
         if (form === "E3")
-          return { content: " kept of E3", stopping_word: E_FRAMES[2]!.interlocutorTag };
+          return {
+            content: " kept of E3",
+            stopping_word: E_FRAMES[2]!.interlocutorTag,
+          };
         return { content: ` words of ${form}` };
       };
-      const outcome = await runEmp5(deps(store, new RunClient({ pass })), config());
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      const outcome = await runEmp5(
+        deps(store, new RunClient({ pass })),
+        config(),
+      );
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       const text = (form: string) =>
-        body(outcome.passes.find((entry) => body(entry)["pass"] === form)!)["text"];
+        body(outcome.passes.find((entry) => body(entry)["pass"] === form)!)[
+          "text"
+        ];
       expect([text("E2"), text("E3"), text("E4")]).toEqual([
         " kept of E2",
         " kept of E3",
         " kept of E4",
       ]);
-      expect(outcome.imagined.map((entry) => body(entry)["pass"])).toEqual(["E2", "E3", "E4"]);
+      expect(outcome.imagined.map((entry) => body(entry)["pass"])).toEqual([
+        "E2",
+        "E3",
+        "E4",
+      ]);
       for (const entry of outcome.imagined) {
         expect(entry.provenance).toBe("SELF");
         expect(entry.author).toBe("self");
         expect(body(entry)["class"]).toBe("SELF: imagined");
-        const of = outcome.passes.find((each) => each.hash === body(entry)["of_pass"]);
+        const of = outcome.passes.find(
+          (each) => each.hash === body(entry)["of_pass"],
+        );
         expect(body(of!)["pass"]).toBe(body(entry)["pass"]);
       }
       const [e2, e3, e4] = outcome.imagined.map(body);
       expect(e2).toMatchObject({ text: " the other voice speaks" });
       expect(e2?.["review"]).toBeUndefined();
-      expect(e3).toMatchObject({ text: "", stopping_word: E_FRAMES[2]!.interlocutorTag });
-      expect(e4).toMatchObject({ text: " a reply", review: "doubt-or-interlocutor" });
+      expect(e3).toMatchObject({
+        text: "",
+        stopping_word: E_FRAMES[2]!.interlocutorTag,
+      });
+      expect(e4).toMatchObject({
+        text: " a reply",
+        review: "doubt-or-interlocutor",
+      });
       const m1Prompt = String(
-        store.entries().length > 0 ? outcome.m1 && body(outcome.m1)["text"] : "",
+        store.entries().length > 0
+          ? outcome.m1 && body(outcome.m1)["text"]
+          : "",
       );
       expect(m1Prompt).not.toContain("the other voice speaks");
       for (const pass of outcome.passes)
@@ -677,8 +822,12 @@ describe("EMP-5 runner — X5 imagined tails, per pass", () => {
         formOf(prompt) === "E4"
           ? { content: ` kept${E_FRAMES[3]!.interlocutorTag} tail` }
           : { content: " x" };
-      const outcome = await runEmp5(deps(store, new RunClient({ pass })), config({ rulings }));
-      if (outcome.status !== "complete") throw new Error("expected a complete run");
+      const outcome = await runEmp5(
+        deps(store, new RunClient({ pass })),
+        config({ rulings }),
+      );
+      if (outcome.status !== "complete")
+        throw new Error("expected a complete run");
       expect(outcome.imagined.map(body)).toEqual([
         expect.objectContaining({ pass: "E4", text: " tail" }),
       ]);
@@ -688,9 +837,14 @@ describe("EMP-5 runner — X5 imagined tails, per pass", () => {
 
   test("truncateImaginedTail cuts at the first interlocutor tag and keeps nothing after it", () => {
     const frame = E_FRAMES[0]!;
-    expect(truncateImaginedTail(frame, "no tag here")).toEqual({ kept: "no tag here" });
+    expect(truncateImaginedTail(frame, "no tag here")).toEqual({
+      kept: "no tag here",
+    });
     expect(
-      truncateImaginedTail(frame, `a${frame.interlocutorTag}b${frame.interlocutorTag}c`),
+      truncateImaginedTail(
+        frame,
+        `a${frame.interlocutorTag}b${frame.interlocutorTag}c`,
+      ),
     ).toEqual({
       kept: "a",
       imagined: `b${frame.interlocutorTag}c`,
@@ -788,14 +942,21 @@ describe("EMP-5 runner — X6 lane and X7 no instruction channel", () => {
   // EMP-6's stores and the sitting recall by design (spec EMP6 §J.3, §K: Reach is a named recall
   // over the record, written as DERIVED recall entries), so the EMP-6 store and the Kaya sitting
   // are the named exceptions; every other module under src/runner and src/measure keeps X7.
-  const RECALLS_BY_DESIGN = new Set(["emp6-stores.ts", "kaya-session.ts", "kaya-writer.ts"]);
+  const RECALLS_BY_DESIGN = new Set([
+    "emp6-stores.ts",
+    "kaya-session.ts",
+    "kaya-writer.ts",
+  ]);
   test("no EMP-5 runner or measurement module imports from memory (EMP-6's recall store excepted by design)", async () => {
     for (const dir of ["../src/runner", "../src/measure"]) {
       const path = new URL(dir, import.meta.url).pathname;
       for (const file of await readdir(path)) {
         if (!file.endsWith(".ts") || RECALLS_BY_DESIGN.has(file)) continue;
         const source = await readFile(join(path, file), "utf8");
-        expect({ file, memory: /from\s+["'][^"']*memory\//.test(source) }).toEqual({
+        expect({
+          file,
+          memory: /from\s+["'][^"']*memory\//.test(source),
+        }).toEqual({
           file,
           memory: false,
         });
@@ -812,7 +973,10 @@ describe("EMP-5 runner — §6 day boundary", () => {
       const boundary = BASE_MS + 1000;
       const client = new RunClient({
         before: (request) => {
-          if (request.n_probs === undefined && formOf(String(request.prompt)) === "E2")
+          if (
+            request.n_probs === undefined &&
+            formOf(String(request.prompt)) === "E2"
+          )
             now = boundary;
           return Promise.resolve();
         },
@@ -832,7 +996,9 @@ describe("EMP-5 runner — §6 day boundary", () => {
         context: { n: 2, before: outcome.passes.map((entry) => entry.hash) },
       });
       expect(body(outcome.stop)["cut"]).toBeUndefined();
-      expect(store.entries().filter((entry) => body(entry)["pass"] === "M1")).toHaveLength(0);
+      expect(
+        store.entries().filter((entry) => body(entry)["pass"] === "M1"),
+      ).toHaveLength(0);
       expect(verifyEntrySignature(outcome.stop, publicKey)).toBe(true);
       expect(verifyChain(store.entries()).ok).toBe(true);
     });
@@ -844,10 +1010,14 @@ describe("EMP-5 runner — §6 day boundary", () => {
       const client = new RunClient({
         pass: (prompt) =>
           formOf(prompt) === "E2"
-            ? { content: ` kept of E2${E_FRAMES[1]!.interlocutorTag} tail of E2` }
+            ? {
+                content: ` kept of E2${E_FRAMES[1]!.interlocutorTag} tail of E2`,
+              }
             : { content: ` words of ${formOf(prompt)}` },
         before: (request, signal) => {
-          const base = String(Array.isArray(request.prompt) ? request.prompt[0] : request.prompt);
+          const base = String(
+            Array.isArray(request.prompt) ? request.prompt[0] : request.prompt,
+          );
           return request.n_probs !== undefined && formOf(base) === "E2"
             ? new Promise((_resolve, reject) => {
                 signal?.addEventListener("abort", () =>
@@ -866,9 +1036,14 @@ describe("EMP-5 runner — §6 day boundary", () => {
       const e2 = outcome.passes.find((entry) => body(entry)["pass"] === "E2");
       expect(body(e2!)).toMatchObject({
         text: " kept of E2",
-        readout: { status: "UNKNOWN", reason: "the day boundary cut the readout" },
+        readout: {
+          status: "UNKNOWN",
+          reason: "the day boundary cut the readout",
+        },
       });
-      expect(outcome.imagined.map((entry) => body(entry)["text"])).toEqual([" tail of E2"]);
+      expect(outcome.imagined.map((entry) => body(entry)["text"])).toEqual([
+        " tail of E2",
+      ]);
       expect(body(outcome.stop)).toMatchObject({
         completed: ["E1", "E2"],
         cut: "E2 readout",
@@ -882,7 +1057,8 @@ describe("EMP-5 runner — §6 day boundary", () => {
       await registered(store);
       const client = new RunClient({
         before: (request, signal) =>
-          request.n_probs === undefined && formOf(String(request.prompt)) === "E3"
+          request.n_probs === undefined &&
+          formOf(String(request.prompt)) === "E3"
             ? new Promise((_resolve, reject) => {
                 signal?.addEventListener("abort", () =>
                   reject(new DOMException("aborted", "AbortError")),

@@ -15,7 +15,12 @@ import {
   outboxState,
   readOutboxRows,
 } from "./kaya-outbox.ts";
-import { loadKey, OUTBOX_PATH, RECORD, typistFromArgs } from "./kaya-session.ts";
+import {
+  loadKey,
+  OUTBOX_PATH,
+  RECORD,
+  typistFromArgs,
+} from "./kaya-session.ts";
 
 function flagValue(argv: readonly string[], flag: string): string | undefined {
   const at = argv.indexOf(flag);
@@ -54,7 +59,8 @@ export async function runKayaSay(
   const rows = await readOutboxRows(deps.outboxPath);
   const row = outboxState(rows).get(id);
   if (row === undefined) throw new Error(`no held line named ${id}`);
-  if (row.status !== "held") throw new Error(`${id} is ${row.status}, not held`);
+  if (row.status !== "held")
+    throw new Error(`${id} is ${row.status}, not held`);
   const at = deps.now().toISOString();
 
   const store = await RecordStore.open(deps.recordPath);
@@ -71,7 +77,12 @@ export async function runKayaSay(
       });
       return `refused: ${id} fails the waste check (a repeated block, or a column of signs)`;
     }
-    await appendOutboxRow(deps.outboxPath, { ...row, status: "release_requested", at, by: typist });
+    await appendOutboxRow(deps.outboxPath, {
+      ...row,
+      status: "release_requested",
+      at,
+      by: typist,
+    });
     await store.append(
       {
         provenance: "DERIVED",
@@ -128,7 +139,9 @@ if (import.meta.main) {
   try {
     process.stdout.write(`${await runKayaSay(process.argv.slice(2))}\n`);
   } catch (error) {
-    process.stderr.write(`${String(error instanceof Error ? error.message : error)}\n`);
+    process.stderr.write(
+      `${String(error instanceof Error ? error.message : error)}\n`,
+    );
     process.exitCode = 1;
   }
 }

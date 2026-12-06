@@ -11,8 +11,9 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "fmt": "prettier --write .",
-    "fmt:check": "prettier --check .",
+    "fmt": "bun run format",
+    "fmt:check": "bun run format:check",
+    "raw-complete": "bun src/runner/raw-complete.ts",
     "kaya": "bun src/runner/kaya-session.ts",
     "kaya:annotate": "bun src/runner/kaya-annotate-run.ts",
     "kaya:pages": "bun src/runner/kaya-pages-cli.ts",
@@ -22,11 +23,14 @@
     "corpus:hash": "bun corpus/tools/hash-manifest.ts",
     "corpus:fetch": "bun corpus/tools/fetch.ts",
     "corpus:probe": "bun corpus/tools/probe.ts",
-    "corpus:harvest": "bun corpus/tools/harvest.ts"
+    "corpus:harvest": "bun corpus/tools/harvest.ts",
+    "format": "formatter write",
+    "format:check": "formatter check",
+    "test:desk": "HARNESS_TEST_DESK=1 bun test test/corpus-tools.test.ts"
   },
   "devDependencies": {
+    "@cmzn-consulting/formatter": "github:CMZN-Consulting/formatter#v0.2.0",
     "@types/bun": "1.4.2",
-    "prettier": "3.9.6",
     "typescript": "7.0.2"
   }
 }

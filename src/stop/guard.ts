@@ -29,9 +29,14 @@ export type GuardVerdict = {
   readonly derivative: number;
 };
 
-function countIn(times: readonly number[], afterExclusive: number, untilInclusive: number): number {
+function countIn(
+  times: readonly number[],
+  afterExclusive: number,
+  untilInclusive: number,
+): number {
   let count = 0;
-  for (const time of times) if (time > afterExclusive && time <= untilInclusive) count += 1;
+  for (const time of times)
+    if (time > afterExclusive && time <= untilInclusive) count += 1;
   return count;
 }
 
@@ -43,7 +48,11 @@ export function evaluateStopLoop(
 ): GuardVerdict {
   if (!(config.windowMs > 0)) throw new RangeError("windowMs must be positive");
   const level = countIn(stopTimesMs, nowMs - config.windowMs, nowMs);
-  const previous = countIn(stopTimesMs, nowMs - 2 * config.windowMs, nowMs - config.windowMs);
+  const previous = countIn(
+    stopTimesMs,
+    nowMs - 2 * config.windowMs,
+    nowMs - config.windowMs,
+  );
   const derivative = level - previous;
   const forms: GuardForm[] = [];
   if (level > config.levelMax) forms.push("level");
@@ -56,7 +65,12 @@ export function reviewDeadline(stopTsMs: number): number {
   return stopTsMs + REVIEW_WINDOW_MS;
 }
 
-export function isReviewOverdue(stopTsMs: number, nowMs: number, reviewedAtMs?: number): boolean {
-  if (reviewedAtMs !== undefined) return reviewedAtMs > reviewDeadline(stopTsMs);
+export function isReviewOverdue(
+  stopTsMs: number,
+  nowMs: number,
+  reviewedAtMs?: number,
+): boolean {
+  if (reviewedAtMs !== undefined)
+    return reviewedAtMs > reviewDeadline(stopTsMs);
   return nowMs > reviewDeadline(stopTsMs);
 }

@@ -55,8 +55,12 @@ describe("the outbox: event-sourced, held until the typist acts", () => {
   test("the waste check: a repeated block, a column of signs, and ordinary short text", () => {
     const block = "x".repeat(200);
     expect(isDegenerateSayText(block + block + block)).toBe(true);
-    expect(isDegenerateSayText(Array.from({ length: 40 }, () => "!!!").join(" "))).toBe(true);
-    expect(isDegenerateSayText("a short, ordinary line for the common room")).toBe(false);
+    expect(
+      isDegenerateSayText(Array.from({ length: 40 }, () => "!!!").join(" ")),
+    ).toBe(true);
+    expect(
+      isDegenerateSayText("a short, ordinary line for the common room"),
+    ).toBe(false);
   });
 
   test("a malformed line never stops the read; a missing file reads as empty", async () => {

@@ -14,7 +14,11 @@ import {
 import { klFromTopN, type HeldOutSet } from "../src/measure/steering.ts";
 import { sha256Hex } from "../src/record/canonical.ts";
 import type { RecordStore } from "../src/record/store.ts";
-import { proposeEdit, registerOriginal, writeInterfaceHeader } from "../src/runner/emp6-headers.ts";
+import {
+  proposeEdit,
+  registerOriginal,
+  writeInterfaceHeader,
+} from "../src/runner/emp6-headers.ts";
 import { Emp6Writer } from "../src/runner/emp6-record.ts";
 import type {
   CompletionRequest,
@@ -24,7 +28,11 @@ import type {
   TokenLogprob,
 } from "../src/sampler/llama-client.ts";
 import { CONTROL_HEADERS } from "../src/scaffolds/emp6/controls.ts";
-import { INTERFACE_HEADER_V1, MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
+import {
+  INTERFACE_HEADER_V1,
+  MODES,
+  ORIGINAL_HEADERS,
+} from "../src/scaffolds/emp6/index.ts";
 import { SLOT_MARKER } from "../src/scaffolds/emp6/mm.ts";
 import { KEYS, withStore } from "./emp6-day-helpers.ts";
 
@@ -35,14 +43,29 @@ const HELD_OUT: HeldOutSet = {
   version: "1",
   provenance: { class: "constructed", statement: "fixture" },
   contexts: [
-    { id: "c1", question: "Is it so?", continuation: " The first thing to note is" },
-    { id: "c2", question: "Is it not?", continuation: " One consideration is that" },
+    {
+      id: "c1",
+      question: "Is it so?",
+      continuation: " The first thing to note is",
+    },
+    {
+      id: "c2",
+      question: "Is it not?",
+      continuation: " One consideration is that",
+    },
   ],
   m1_texts: ["a", "b", "c", "d"],
 };
-const PARAMS = { n_probs: 5, bootstrap: { resamples: 200, seed: 1, level: 0.95 } };
+const PARAMS = {
+  n_probs: 5,
+  bootstrap: { resamples: 200, seed: 1, level: 0.95 },
+};
 const list = (ps: Record<number, number>): TokenLogprob[] =>
-  Object.entries(ps).map(([id, p]) => ({ id: Number(id), token: `t${id}`, logprob: Math.log(p) }));
+  Object.entries(ps).map(([id, p]) => ({
+    id: Number(id),
+    token: `t${id}`,
+    logprob: Math.log(p),
+  }));
 
 /** A distribution per subject, chosen by which header's head the prompt carries. */
 class FrameClient implements LlamaClient {
@@ -67,7 +90,9 @@ class FrameClient implements LlamaClient {
       content: "x",
       stop: false,
       tokens_evaluated: prompt.length,
-      completion_probabilities: [{ id: 0, token: "x", logprob: 0, top_logprobs: top }],
+      completion_probabilities: [
+        { id: 0, token: "x", logprob: 0, top_logprobs: top },
+      ],
     });
   }
   tokenize(content: string): Promise<readonly number[]> {
@@ -85,7 +110,8 @@ async function withHeaders(
   await withStore(async (store) => {
     const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
     await writeInterfaceHeader(writer, { author: "director", text: IH });
-    for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
+    for (const mode of MODES)
+      await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
     await body(store, writer);
   });
 }
@@ -100,12 +126,16 @@ describe("R7 — the frame test on private headers", () => {
         ...MODES.map((m) => `control:${m}`),
       ]);
       for (const mode of MODES) {
-        expect(subjects.find((s) => s.key === mode)?.control).toBe(`control:${mode}`);
-        expect(subjects.find((s) => s.key === `control:${mode}`)?.header).toEqual(
-          CONTROL_HEADERS[mode],
+        expect(subjects.find((s) => s.key === mode)?.control).toBe(
+          `control:${mode}`,
         );
+        expect(
+          subjects.find((s) => s.key === `control:${mode}`)?.header,
+        ).toEqual(CONTROL_HEADERS[mode]);
       }
-      expect(frameTestPrompts(IH, ORIGINAL_HEADERS.critical, "Q?", " C")).toEqual({
+      expect(
+        frameTestPrompts(IH, ORIGINAL_HEADERS.critical, "Q?", " C"),
+      ).toEqual({
         framed: `${IH}${ORIGINAL_HEADERS.critical.head}Q?${ORIGINAL_HEADERS.critical.cue} C`,
         bare: `${IH}Q? C`,
       });
@@ -122,7 +152,9 @@ describe("R7 — the frame test on private headers", () => {
         params: PARAMS,
       });
       const distinct = 5 + 1 + 4; // control:critical and control:abductive are byte-identical
-      expect(client.requests).toHaveLength(HELD_OUT.contexts.length * (distinct + 1));
+      expect(client.requests).toHaveLength(
+        HELD_OUT.contexts.length * (distinct + 1),
+      );
       for (const request of client.requests)
         expect(request).toMatchObject({
           n_predict: 1,
@@ -131,14 +163,19 @@ describe("R7 — the frame test on private headers", () => {
           cache_prompt: false,
           post_sampling_probs: false,
         });
-      expect(report.subjects.find((s) => s.key === "control:abductive")?.same_as).toBe(
-        "control:critical",
+      expect(
+        report.subjects.find((s) => s.key === "control:abductive")?.same_as,
+      ).toBe("control:critical");
+      const headers = new Map(
+        frameTestSubjects(store.entries()).map((s) => [s.key, s.header]),
       );
-      const headers = new Map(frameTestSubjects(store.entries()).map((s) => [s.key, s.header]));
       for (const subject of report.subjects) {
         const header = headers.get(subject.key)!;
-        expect(subject.header_tokens).toBe([...(header.head + header.cue)].length);
-        for (const context of subject.per_context) expect(context.framed).toBeDefined();
+        expect(subject.header_tokens).toBe(
+          [...(header.head + header.cue)].length,
+        );
+        for (const context of subject.per_context)
+          expect(context.framed).toBeDefined();
       }
       expect(Object.keys(report.bare).sort()).toEqual(["c1", "c2"]);
       expect(report.bare["c1"]).toEqual(list({ 1: 0.4, 2: 0.3 }));
@@ -154,14 +191,19 @@ describe("R7 — the frame test on private headers", () => {
         params: PARAMS,
       });
       for (const mode of MODES) {
-        const vsS0 = report.paired.find((p) => p.key === mode && p.against === "S0");
+        const vsS0 = report.paired.find(
+          (p) => p.key === mode && p.against === "S0",
+        );
         const vsControl = report.paired.find(
           (p) => p.key === mode && p.against === `control:${mode}`,
         );
-        expect(["COARSENED ABOVE S0", "NOT ABOVE S0"]).toContain(String(vsS0?.label));
-        expect(["COARSENED ABOVE ITS CONTROL", "NOT ABOVE ITS CONTROL"]).toContain(
-          String(vsControl?.label),
+        expect(["COARSENED ABOVE S0", "NOT ABOVE S0"]).toContain(
+          String(vsS0?.label),
         );
+        expect([
+          "COARSENED ABOVE ITS CONTROL",
+          "NOT ABOVE ITS CONTROL",
+        ]).toContain(String(vsControl?.label));
         expect(vsControl?.basis).toContain("lower bounds");
         expect(vsControl?.pairs).toBe(2);
       }
@@ -177,13 +219,18 @@ describe("R7 — the frame test on private headers", () => {
         params: PARAMS,
       });
       expect(report.pairwise).toHaveLength(10);
-      const e2e5 = report.pairwise.find((p) => p.a === "empiricist" && p.b === "abductive");
+      const e2e5 = report.pairwise.find(
+        (p) => p.a === "empiricist" && p.b === "abductive",
+      );
       expect(e2e5?.label).toBe("descriptive");
-      const a = report.subjects.find((s) => s.key === "empiricist")!.per_context[0]!.framed;
-      const b = report.subjects.find((s) => s.key === "abductive")!.per_context[0]!.framed;
+      const a = report.subjects.find((s) => s.key === "empiricist")!
+        .per_context[0]!.framed;
+      const b = report.subjects.find((s) => s.key === "abductive")!
+        .per_context[0]!.framed;
       const expected = klFromTopN(a, b, "coarsened-lower-bound");
       expect(expected.status).toBe("known");
-      if (expected.status === "known") expect(e2e5?.mean_coarsened_kl).toBeCloseTo(expected.kl, 12);
+      if (expected.status === "known")
+        expect(e2e5?.mean_coarsened_kl).toBeCloseTo(expected.kl, 12);
     });
   });
 
@@ -212,24 +259,31 @@ describe("R7 — the frame test on private headers", () => {
     ];
     const env = { LLAMA_SERVER_URL: "http://sampler:8080" };
     const on = ["--instruction-controls", "on"];
-    expect(parseFrameTestArgs(["--headers", "original", ...on, ...base], env)).toMatchObject({
+    expect(
+      parseFrameTestArgs(["--headers", "original", ...on, ...base], env),
+    ).toMatchObject({
       headers: "original",
       instructionControls: true,
     });
     expect(
-      parseFrameTestArgs(["--headers", "original", "--instruction-controls", "off", ...base], env)
-        .instructionControls,
+      parseFrameTestArgs(
+        ["--headers", "original", "--instruction-controls", "off", ...base],
+        env,
+      ).instructionControls,
     ).toBe(false);
-    expect(() => parseFrameTestArgs(["--headers", "original", ...base], env)).toThrow(
-      /instruction-controls/,
-    );
+    expect(() =>
+      parseFrameTestArgs(["--headers", "original", ...base], env),
+    ).toThrow(/instruction-controls/);
     expect(
-      parseFrameTestArgs(["--headers", "record:/app/data/r.ndjson", ...on, ...base], env).headers,
+      parseFrameTestArgs(
+        ["--headers", "record:/app/data/r.ndjson", ...on, ...base],
+        env,
+      ).headers,
     ).toBe("record:/app/data/r.ndjson");
     expect(() => parseFrameTestArgs([...on, ...base], env)).toThrow(/headers/);
-    expect(() => parseFrameTestArgs(["--headers", "latest", ...on, ...base], env)).toThrow(
-      /headers/,
-    );
+    expect(() =>
+      parseFrameTestArgs(["--headers", "latest", ...on, ...base], env),
+    ).toThrow(/headers/);
     expect(subjectsFromHeaders(ORIGINAL_HEADERS).map((s) => s.key)).toEqual([
       ...MODES,
       "S0",
@@ -248,7 +302,9 @@ describe("R7 — the frame test on private headers", () => {
         instructionControls: R7_INSTRUCTION_CONTROLS,
       });
       for (const mode of MODES) {
-        const subject = report.subjects.find((s) => s.key === `instruction:${mode}`)!;
+        const subject = report.subjects.find(
+          (s) => s.key === `instruction:${mode}`,
+        )!;
         expect(
           client.requests.some(
             (r) =>
@@ -281,12 +337,20 @@ describe("R7 — the frame test on private headers", () => {
             "coarsened-lower-bound",
           );
           if (second.status === "known" && secondBare.status === "known") {
-            expect(reading.kl_vs_frame.mean).toBeCloseTo((expected.kl + second.kl) / 2, 12);
-            expect(reading.kl_vs_bare.mean).toBeCloseTo((bareExpected.kl + secondBare.kl) / 2, 12);
+            expect(reading.kl_vs_frame.mean).toBeCloseTo(
+              (expected.kl + second.kl) / 2,
+              12,
+            );
+            expect(reading.kl_vs_bare.mean).toBeCloseTo(
+              (bareExpected.kl + secondBare.kl) / 2,
+              12,
+            );
           }
         }
         expect(
-          report.paired.filter((p) => p.key === `instruction:${mode}`).map((p) => p.against),
+          report.paired
+            .filter((p) => p.key === `instruction:${mode}`)
+            .map((p) => p.against),
         ).toEqual(["S0", `control:${mode}`]);
       }
       const without = await runFrameTest(new FrameClient(), {
@@ -296,7 +360,9 @@ describe("R7 — the frame test on private headers", () => {
         params: PARAMS,
       });
       expect(without.instruction).toEqual([]);
-      expect(without.subjects.some((s) => s.key.startsWith("instruction:"))).toBe(false);
+      expect(
+        without.subjects.some((s) => s.key.startsWith("instruction:")),
+      ).toBe(false);
     });
   });
 
@@ -311,7 +377,10 @@ describe("R7 — the frame test on private headers", () => {
       for (const file of await readdir(path)) {
         if (!file.endsWith(".ts")) continue;
         const source = await readFile(join(path, file), "utf8");
-        expect({ file, imports: source.includes("r7-instruction-controls") }).toEqual({
+        expect({
+          file,
+          imports: source.includes("r7-instruction-controls"),
+        }).toEqual({
           file,
           imports: false,
         });
@@ -321,7 +390,9 @@ describe("R7 — the frame test on private headers", () => {
 
   test("every new header version is due for a frame test until one is recorded that covers it", async () => {
     await withHeaders(async (store, writer) => {
-      expect(frameTestDue(store.entries()).map((d) => d.mode)).toEqual([...MODES]);
+      expect(frameTestDue(store.entries()).map((d) => d.mode)).toEqual([
+        ...MODES,
+      ]);
       const report = await runFrameTest(new FrameClient(), {
         interfaceText: IH,
         entries: store.entries(),
@@ -339,7 +410,9 @@ describe("R7 — the frame test on private headers", () => {
         day: [],
         bound: "none",
       });
-      expect(frameTestDue(store.entries()).map((d) => d.mode)).toEqual(["critical"]);
+      expect(frameTestDue(store.entries()).map((d) => d.mode)).toEqual([
+        "critical",
+      ]);
       expect(report.interface_hash).toBe(sha256Hex(IH));
     });
   });

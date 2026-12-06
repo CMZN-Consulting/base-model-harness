@@ -60,23 +60,29 @@ const PLACEHOLDER = /\{\{([a-z_]+)\}\}/g;
  * question or a pass text that itself contains `{{…}}` cannot pull anything into the prompt. Every
  * placeholder needs a value and every value needs a placeholder.
  */
-export function fill(template: string, values: Readonly<Record<string, string>>): string {
+export function fill(
+  template: string,
+  values: Readonly<Record<string, string>>,
+): string {
   const used = new Set<string>();
   const filled = template.replace(PLACEHOLDER, (_match, name: string) => {
     const value = values[name];
-    if (value === undefined) throw new TypeError(`template placeholder {{${name}}} has no value`);
+    if (value === undefined)
+      throw new TypeError(`template placeholder {{${name}}} has no value`);
     used.add(name);
     return value;
   });
   for (const name of Object.keys(values)) {
-    if (!used.has(name)) throw new TypeError(`value "${name}" has no placeholder in the template`);
+    if (!used.has(name))
+      throw new TypeError(`value "${name}" has no placeholder in the template`);
   }
   return filled;
 }
 
 /** "Yes or No"; "A, B, C or D". */
 export function renderOptions(options: readonly string[]): string {
-  if (options.length < 2) throw new RangeError("an item needs at least two options");
+  if (options.length < 2)
+    throw new RangeError("an item needs at least two options");
   return options.length === 2
     ? `${options[0]} or ${options[1]}`
     : `${options.slice(0, -1).join(", ")} or ${options[options.length - 1]}`;
@@ -100,8 +106,16 @@ export function m1Prompt(
 ): string {
   const blocks = slots.map((slot) =>
     showPermutation
-      ? fill(frame.slot.shown, { letter: slot.letter, form_label: slot.formLabel, text: slot.text })
+      ? fill(frame.slot.shown, {
+          letter: slot.letter,
+          form_label: slot.formLabel,
+          text: slot.text,
+        })
       : fill(frame.slot.hidden, { letter: slot.letter, text: slot.text }),
   );
-  return fill(frame.preamble, { question: item.question }) + blocks.join("") + frame.selfTag;
+  return (
+    fill(frame.preamble, { question: item.question }) +
+    blocks.join("") +
+    frame.selfTag
+  );
 }

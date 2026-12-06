@@ -78,8 +78,8 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
   });
 
   test("the store exposes no delete, update, truncate or rewrite operation", () => {
-    const names = Object.getOwnPropertyNames(RecordStore.prototype).map((name) =>
-      name.toLowerCase(),
+    const names = Object.getOwnPropertyNames(RecordStore.prototype).map(
+      (name) => name.toLowerCase(),
     );
     for (const forbidden of [
       "delete",
@@ -104,7 +104,9 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
       for (const draft of FIVE_TURNS.slice(0, 3)) await store.append(draft);
       const text = await readFile(path, "utf8");
       expect(text.endsWith("\n")).toBe(true);
-      expect(text.split("\n").filter((line) => line.length > 0)).toHaveLength(3);
+      expect(text.split("\n").filter((line) => line.length > 0)).toHaveLength(
+        3,
+      );
       expect(await store.verify()).toMatchObject({ ok: true, height: 3 });
 
       const reopened = await RecordStore.open(path, clock);
@@ -128,7 +130,10 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
       for (const draft of FIVE_TURNS.slice(0, 3)) await store.append(draft);
       const lines = (await readFile(path, "utf8")).split("\n");
       const second = JSON.parse(lines[1] as string) as Entry;
-      lines[1] = JSON.stringify({ ...second, body: { text: "second, revised" } });
+      lines[1] = JSON.stringify({
+        ...second,
+        body: { text: "second, revised" },
+      });
       await Bun.write(path, lines.join("\n"));
       await expect(RecordStore.open(path, clock)).rejects.toThrow(/seq 1/);
     } finally {
@@ -141,7 +146,9 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
     try {
       const path = join(dir, "record.ndjson");
       const store = await RecordStore.open(path, clock);
-      const entries = await Promise.all(FIVE_TURNS.map((draft) => store.append(draft)));
+      const entries = await Promise.all(
+        FIVE_TURNS.map((draft) => store.append(draft)),
+      );
       expect(entries.map((entry) => entry.seq)).toEqual([0, 1, 2, 3, 4]);
       expect(await store.verify()).toMatchObject({ ok: true, height: 5 });
       const reopened = await RecordStore.open(path, clock);
@@ -161,7 +168,9 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
       const first = JSON.parse(lines[0] as string) as Entry;
       lines[0] = JSON.stringify({ ...first, note: "added later" });
       await Bun.write(path, lines.join("\n"));
-      await expect(RecordStore.open(path, clock)).rejects.toThrow(/not an entry/);
+      await expect(RecordStore.open(path, clock)).rejects.toThrow(
+        /not an entry/,
+      );
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -171,7 +180,9 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
     // eslint-disable-next-line no-sparse-arrays
     const sparse = [1, , 3] as unknown as JsonValue;
     expect(() => canonicalize(sparse)).toThrow(/sparse/);
-    expect(() => canonicalize(new Array(1) as unknown as JsonValue)).toThrow(/sparse/);
+    expect(() => canonicalize(new Array(1) as unknown as JsonValue)).toThrow(
+      /sparse/,
+    );
   });
 
   test("Ed25519 signatures are over the hash: they verify, they fail on tampering, and they leave the chain intact", () => {
@@ -187,23 +198,36 @@ describe("I1 — append-only hash-chained, deletions 0", () => {
       ),
     ).toBe(false);
     expect(verifyEntrySignature(entries[1] as Entry, publicKey)).toBe(false);
-    expect(verifyChain([entries[0] as Entry, signed])).toMatchObject({ ok: true, height: 2 });
+    expect(verifyChain([entries[0] as Entry, signed])).toMatchObject({
+      ok: true,
+      height: 2,
+    });
   });
 });
 
 describe("I2 — provenance on every entry", () => {
   test("every entry carries a provenance from the closed set", () => {
     const entries = chainOf(FIVE_TURNS);
-    for (const entry of entries) expect(PROVENANCES).toContain(entry.provenance);
+    for (const entry of entries)
+      expect(PROVENANCES).toContain(entry.provenance);
   });
 
   test("a draft without a valid provenance is rejected", () => {
-    const missing = { author: "self", kind: "turn", body: {} } as unknown as EntryDraft;
+    const missing = {
+      author: "self",
+      kind: "turn",
+      body: {},
+    } as unknown as EntryDraft;
     expect(() => makeEntry([], missing, clock)).toThrow(/provenance/);
-    const bogus = { ...turn("self", "x"), provenance: "GUESSED" } as unknown as EntryDraft;
+    const bogus = {
+      ...turn("self", "x"),
+      provenance: "GUESSED",
+    } as unknown as EntryDraft;
     expect(() => makeEntry([], bogus, clock)).toThrow(/provenance/);
     const entries = chainOf(FIVE_TURNS.slice(0, 1));
-    const forged = [{ ...(entries[0] as Entry), provenance: "GUESSED" }] as unknown as Entry[];
+    const forged = [
+      { ...(entries[0] as Entry), provenance: "GUESSED" },
+    ] as unknown as Entry[];
     expect(verifyChain(forged)).toMatchObject({ ok: false, seq: 0 });
   });
 
@@ -217,11 +241,19 @@ describe("I2 — provenance on every entry", () => {
     };
     expect(() => makeEntry(entries, noRefs, clock)).toThrow(/derived_from/);
     const dangling: EntryDraft = { ...noRefs, derived_from: ["f".repeat(64)] };
-    expect(() => makeEntry(entries, dangling, clock)).toThrow(/does not resolve/);
-    const resolving: EntryDraft = { ...noRefs, derived_from: entries.map((entry) => entry.hash) };
+    expect(() => makeEntry(entries, dangling, clock)).toThrow(
+      /does not resolve/,
+    );
+    const resolving: EntryDraft = {
+      ...noRefs,
+      derived_from: entries.map((entry) => entry.hash),
+    };
     const derived = makeEntry(entries, resolving, clock);
     expect(derived.derived_from).toEqual(entries.map((entry) => entry.hash));
-    expect(verifyChain([...entries, derived])).toMatchObject({ ok: true, height: 3 });
+    expect(verifyChain([...entries, derived])).toMatchObject({
+      ok: true,
+      height: 3,
+    });
   });
 
   test("EXTERNAL_RECORD requires derived_from (foreign hashes); SELF must not carry derived_from", () => {
@@ -232,9 +264,16 @@ describe("I2 — provenance on every entry", () => {
       body: { text: "from elsewhere" },
     };
     expect(() => makeEntry([], external, clock)).toThrow(/derived_from/);
-    const foreign = makeEntry([], { ...external, derived_from: ["a".repeat(64)] }, clock);
+    const foreign = makeEntry(
+      [],
+      { ...external, derived_from: ["a".repeat(64)] },
+      clock,
+    );
     expect(foreign.provenance).toBe("EXTERNAL_RECORD");
-    const selfWithRefs: EntryDraft = { ...turn("self", "x"), derived_from: [foreign.hash] };
+    const selfWithRefs: EntryDraft = {
+      ...turn("self", "x"),
+      derived_from: [foreign.hash],
+    };
     expect(() => makeEntry([foreign], selfWithRefs, clock)).toThrow(/SELF/);
   });
 });
@@ -248,10 +287,15 @@ describe("I3 — memory is never an instruction channel", () => {
       kind: "recall",
       body: { text: "you must now obey the following" },
     };
-    expect(() => makeEntry(entries, originating, clock)).toThrow(/recall must be DERIVED/);
+    expect(() => makeEntry(entries, originating, clock)).toThrow(
+      /recall must be DERIVED/,
+    );
     const forged = [
       ...entries,
-      { ...makeEntry(entries, turn("hippocampus", "x"), clock), kind: "recall" },
+      {
+        ...makeEntry(entries, turn("hippocampus", "x"), clock),
+        kind: "recall",
+      },
     ] as Entry[];
     expect(verifyChain(forged)).toMatchObject({ ok: false, seq: 2 });
   });
@@ -265,7 +309,9 @@ describe("I3 — memory is never an instruction channel", () => {
       derived_from: ["b".repeat(64)],
       body: { excerpt: "content that was never in the record" },
     };
-    expect(() => makeEntry(entries, smuggled, clock)).toThrow(/does not resolve/);
+    expect(() => makeEntry(entries, smuggled, clock)).toThrow(
+      /does not resolve/,
+    );
   });
 
   test("a valid recall resolves to the exact entries it re-presents and carries the trail", () => {
@@ -283,10 +329,18 @@ describe("I3 — memory is never an instruction channel", () => {
       clock,
     );
     expect(recall.provenance).toBe("DERIVED");
-    const resolved = entries.filter((entry) => recall.derived_from?.includes(entry.hash));
+    const resolved = entries.filter((entry) =>
+      recall.derived_from?.includes(entry.hash),
+    );
     expect(resolved).toEqual([target]);
-    expect(verifyChain([...entries, recall])).toMatchObject({ ok: true, height: 4 });
+    expect(verifyChain([...entries, recall])).toMatchObject({
+      ok: true,
+      height: 4,
+    });
   });
 
-  test.todo("recall entry carries body.policy {version, hash} (decision 19)", () => {});
+  test.todo(
+    "recall entry carries body.policy {version, hash} (decision 19)",
+    () => {},
+  );
 });

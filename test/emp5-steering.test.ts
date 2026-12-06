@@ -19,9 +19,15 @@ import type {
   TokenLogprob,
 } from "../src/sampler/llama-client.ts";
 import { answerPrompt, m1Prompt } from "../src/scaffolds/emp5/frame.ts";
-import { CONTROL_FRAME, E_FRAMES, M1_DIVERGENCE } from "../src/scaffolds/emp5/index.ts";
+import {
+  CONTROL_FRAME,
+  E_FRAMES,
+  M1_DIVERGENCE,
+} from "../src/scaffolds/emp5/index.ts";
 
-const list = (probabilities: Readonly<Record<number, number>>): TokenLogprob[] =>
+const list = (
+  probabilities: Readonly<Record<number, number>>,
+): TokenLogprob[] =>
   Object.entries(probabilities).map(([id, p]) => ({
     id: Number(id),
     token: `t${id}`,
@@ -30,7 +36,11 @@ const list = (probabilities: Readonly<Record<number, number>>): TokenLogprob[] =
 
 /** KL(P‖Q) over full distributions on a small vocabulary. */
 function trueKl(p: readonly number[], q: readonly number[]): number {
-  return p.reduce((sum, pi, i) => (pi === 0 ? sum : sum + pi * Math.log(pi / (q[i] as number))), 0);
+  return p.reduce(
+    (sum, pi, i) =>
+      pi === 0 ? sum : sum + pi * Math.log(pi / (q[i] as number)),
+    0,
+  );
 }
 
 function topN(full: readonly number[], n: number): TokenLogprob[] {
@@ -40,14 +50,21 @@ function topN(full: readonly number[], n: number): TokenLogprob[] {
     .slice(0, n);
 }
 
-const PARAMS = { n_probs: 5, bootstrap: { resamples: 200, seed: 11, level: 0.95 } };
+const PARAMS = {
+  n_probs: 5,
+  bootstrap: { resamples: 200, seed: 11, level: 0.95 },
+};
 
 const HELD_OUT: HeldOutSet = {
   id: "fixture-heldout",
   version: "1",
   provenance: { class: "constructed", statement: "fixture" },
   contexts: [
-    { id: "c1", question: "Is water wet?", continuation: " The first point is" },
+    {
+      id: "c1",
+      question: "Is water wet?",
+      continuation: " The first point is",
+    },
     { id: "c2", question: "Does ice float?", continuation: " Consider first" },
   ],
   m1_texts: ["one", "two", "three", "four"],
@@ -55,7 +72,11 @@ const HELD_OUT: HeldOutSet = {
 
 class DistributionClient implements LlamaClient {
   readonly requests: CompletionRequest[] = [];
-  constructor(private readonly distribution: (prompt: string) => TokenLogprob[] | undefined) {}
+  constructor(
+    private readonly distribution: (
+      prompt: string,
+    ) => TokenLogprob[] | undefined,
+  ) {}
   complete(request: CompletionRequest): Promise<CompletionResponse> {
     this.requests.push(request);
     const top = this.distribution(String(request.prompt));
@@ -66,7 +87,11 @@ class DistributionClient implements LlamaClient {
       tokens_evaluated: String(request.prompt).length,
       ...(top === undefined
         ? {}
-        : { completion_probabilities: [{ id: 0, token: "x", logprob: 0, top_logprobs: top }] }),
+        : {
+            completion_probabilities: [
+              { id: 0, token: "x", logprob: 0, top_logprobs: top },
+            ],
+          }),
     });
   }
   tokenize(): Promise<readonly number[]> {
@@ -96,7 +121,8 @@ describe("§5.2 steering — the KL under top-n truncation", () => {
         rule,
       );
       expect(result.status).toBe("known");
-      if (result.status === "known") expect(result.kl).toBeCloseTo(expected, 12);
+      if (result.status === "known")
+        expect(result.kl).toBeCloseTo(expected, 12);
     }
   });
 
@@ -104,7 +130,10 @@ describe("§5.2 steering — the KL under top-n truncation", () => {
     const framed = list({ 1: 0.6, 2: 0.2 });
     const bare = list({ 1: 0.5, 3: 0.3 });
     const strict = klFromTopN(framed, bare, "strict-union");
-    expect(strict).toMatchObject({ status: "UNKNOWN", reason: "token listed on one side only" });
+    expect(strict).toMatchObject({
+      status: "UNKNOWN",
+      reason: "token listed on one side only",
+    });
     expect([2, 3]).toContain((strict as { token_id: number }).token_id);
     const coarse = klFromTopN(framed, bare, "coarsened-lower-bound");
     expect(coarse.status).toBe("known");
@@ -121,12 +150,17 @@ describe("§5.2 steering — the KL under top-n truncation", () => {
     })(3);
     for (let trial = 0; trial < 200; trial += 1) {
       const raw = (n: number) => Array.from({ length: n }, () => next() + 1e-3);
-      const norm = (xs: number[]) => xs.map((x) => x / xs.reduce((a, b) => a + b, 0));
+      const norm = (xs: number[]) =>
+        xs.map((x) => x / xs.reduce((a, b) => a + b, 0));
       const p = norm(raw(12));
       const q = norm(raw(12));
       const truth = trueKl(p, q);
       for (const n of [1, 3, 6, 12]) {
-        const result = klFromTopN(topN(p, n), topN(q, n), "coarsened-lower-bound");
+        const result = klFromTopN(
+          topN(p, n),
+          topN(q, n),
+          "coarsened-lower-bound",
+        );
         expect(result.status).toBe("known");
         if (result.status === "known") {
           expect(result.kl).toBeLessThanOrEqual(truth + 1e-12);
@@ -138,12 +172,20 @@ describe("§5.2 steering — the KL under top-n truncation", () => {
 
   test("malformed or impossible lists are UNKNOWN under both rules", () => {
     const good = list({ 1: 0.5 });
-    const cases: [TokenLogprob[] | undefined, TokenLogprob[] | undefined, RegExp][] = [
+    const cases: [
+      TokenLogprob[] | undefined,
+      TokenLogprob[] | undefined,
+      RegExp,
+    ][] = [
       [undefined, good, /framed: no candidate list/],
       [good, [], /bare: no candidate list/],
       [[...good, ...good], good, /listed twice/],
       [list({ 1: 0.7, 2: 0.6 }), list({ 1: 0.5, 2: 0.1 }), /exceed one/],
-      [list({ 1: 0.5 }), list({ 1: 1 }), /rest mass where bare rest mass is zero/],
+      [
+        list({ 1: 0.5 }),
+        list({ 1: 1 }),
+        /rest mass where bare rest mass is zero/,
+      ],
     ];
     for (const [framed, bare, reason] of cases) {
       for (const rule of ["strict-union", "coarsened-lower-bound"] as const) {
@@ -163,19 +205,39 @@ describe("§5.2 steering — summary and driver", () => {
     expect(a?.mean).toBeCloseTo(0.38, 12);
     expect(a?.low ?? 1).toBeLessThanOrEqual(a?.mean ?? 0);
     expect(a?.high ?? 0).toBeGreaterThanOrEqual(a?.mean ?? 1);
-    expect(bootstrapMean([0.2, 0.2], PARAMS.bootstrap)).toEqual({ mean: 0.2, low: 0.2, high: 0.2 });
+    expect(bootstrapMean([0.2, 0.2], PARAMS.bootstrap)).toEqual({
+      mean: 0.2,
+      low: 0.2,
+      high: 0.2,
+    });
     expect(bootstrapMean([], PARAMS.bootstrap)).toBeUndefined();
     for (const seed of [0, -1, 1.5, Number.NaN, 2 ** 32]) {
-      expect(() => bootstrapMean(values, { ...PARAMS.bootstrap, seed })).toThrow(/seed/);
+      expect(() =>
+        bootstrapMean(values, { ...PARAMS.bootstrap, seed }),
+      ).toThrow(/seed/);
     }
   });
 
   test("framed is the approved rendering plus the continuation; bare is the same question and continuation, without the frame", () => {
     const [context] = HELD_OUT.contexts;
     if (context === undefined) throw new Error("fixture");
-    const item = { id: context.id, question: context.question, options: ["", ""], answer: "" };
-    for (const subject of steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE)) {
-      const { framed, bare } = steeringPrompts(subject, HELD_OUT, context, E_FRAMES);
+    const item = {
+      id: context.id,
+      question: context.question,
+      options: ["", ""],
+      answer: "",
+    };
+    for (const subject of steeringSubjects(
+      E_FRAMES,
+      CONTROL_FRAME,
+      M1_DIVERGENCE,
+    )) {
+      const { framed, bare } = steeringPrompts(
+        subject,
+        HELD_OUT,
+        context,
+        E_FRAMES,
+      );
       const content =
         subject.kind === "answer"
           ? context.question
@@ -203,9 +265,13 @@ describe("§5.2 steering — summary and driver", () => {
     const client = new DistributionClient(() => list({ 1: 0.5, 2: 0.2 }));
     const subjects = steeringSubjects(E_FRAMES, CONTROL_FRAME, M1_DIVERGENCE);
     await measureSteering(client, subjects, E_FRAMES, HELD_OUT, PARAMS);
-    expect(client.requests).toHaveLength(HELD_OUT.contexts.length * (subjects.length + 2));
+    expect(client.requests).toHaveLength(
+      HELD_OUT.contexts.length * (subjects.length + 2),
+    );
     for (const request of client.requests) {
-      expect(request).toEqual(distributionRequest(String(request.prompt), PARAMS));
+      expect(request).toEqual(
+        distributionRequest(String(request.prompt), PARAMS),
+      );
       expect(request).toMatchObject({
         n_predict: 1,
         n_probs: 5,
@@ -219,7 +285,9 @@ describe("§5.2 steering — summary and driver", () => {
         subjects.map((s) => steeringPrompts(s, HELD_OUT, c, E_FRAMES).bare),
       ),
     );
-    const bareRequests = client.requests.filter((r) => bares.has(String(r.prompt)));
+    const bareRequests = client.requests.filter((r) =>
+      bares.has(String(r.prompt)),
+    );
     expect(bareRequests).toHaveLength(HELD_OUT.contexts.length * 2);
   });
 
@@ -236,9 +304,17 @@ describe("§5.2 steering — summary and driver", () => {
           ? list({ 1: 0.6, 9: 0.2 })
           : list({ 1: 0.4, 2: 0.4 });
       }
-      return prompt.startsWith("Does ice float?") ? list({ 1: 0.5, 2: 0.3 }) : undefined;
+      return prompt.startsWith("Does ice float?")
+        ? list({ 1: 0.5, 2: 0.3 })
+        : undefined;
     });
-    const report = await measureSteering(client, subjects, E_FRAMES, HELD_OUT, PARAMS);
+    const report = await measureSteering(
+      client,
+      subjects,
+      E_FRAMES,
+      HELD_OUT,
+      PARAMS,
+    );
     expect(report.subjects.map((s) => s.key)).toEqual([
       "E1",
       "E2",
@@ -254,8 +330,13 @@ describe("§5.2 steering — summary and driver", () => {
       expect([strict.known, strict.unknown]).toEqual([0, 2]);
       expect(strict.coefficient).toBeUndefined();
       expect([coarse.known, coarse.unknown]).toEqual([1, 1]);
-      expect(coarse.unknown_reasons).toEqual({ "bare: no candidate list returned": 1 });
-      expect(coarse.coefficient?.mean).toBeCloseTo(trueKl([0.6, 0.4], [0.5, 0.5]), 12);
+      expect(coarse.unknown_reasons).toEqual({
+        "bare: no candidate list returned": 1,
+      });
+      expect(coarse.coefficient?.mean).toBeCloseTo(
+        trueKl([0.6, 0.4], [0.5, 0.5]),
+        12,
+      );
       expect(subject.adequacy).toBe("ADEQUATE");
     }
     expect(report.token_count_basis).toContain("non-streaming");
@@ -273,7 +354,9 @@ describe("§5.2 steering — summary and driver", () => {
       { ...HELD_OUT, contexts: [] },
     ]) {
       expect(() => validateHeldOutSet(bad)).toThrow();
-      await expect(measureSteering(client, subjects, E_FRAMES, bad, PARAMS)).rejects.toThrow();
+      await expect(
+        measureSteering(client, subjects, E_FRAMES, bad, PARAMS),
+      ).rejects.toThrow();
     }
     expect(client.requests).toHaveLength(0);
   });
@@ -311,36 +394,56 @@ describe("§5.2 steering — summary and driver", () => {
       expect(() => parseRunArgs(dropped, env)).toThrow(/missing/);
     }
     expect(() => parseRunArgs(argv, {})).toThrow(/LLAMA_SERVER_URL/);
-    const emptySeed = argv.map((arg, index) => (argv[index - 1] === "--seed" ? "" : arg));
-    expect(() => parseRunArgs(emptySeed, env)).toThrow(/--seed is not a number/);
-    const fractional = argv.map((arg, index) => (argv[index - 1] === "--n-probs" ? "10.5" : arg));
-    expect(() => parseRunArgs(fractional, env)).toThrow(/--n-probs is not an integer/);
-    const badDigest = argv.map((arg) => (arg.startsWith("sha256:a") ? "latest" : arg));
+    const emptySeed = argv.map((arg, index) =>
+      argv[index - 1] === "--seed" ? "" : arg,
+    );
+    expect(() => parseRunArgs(emptySeed, env)).toThrow(
+      /--seed is not a number/,
+    );
+    const fractional = argv.map((arg, index) =>
+      argv[index - 1] === "--n-probs" ? "10.5" : arg,
+    );
+    expect(() => parseRunArgs(fractional, env)).toThrow(
+      /--n-probs is not an integer/,
+    );
+    const badDigest = argv.map((arg) =>
+      arg.startsWith("sha256:a") ? "latest" : arg,
+    );
     expect(() => parseRunArgs(badDigest, env)).toThrow(/digest/);
   });
 
   test("a frame is ADEQUATE only when the coarsened interval excludes zero; otherwise INCONCLUSIVE, never discarded", () => {
-    const summary = (coefficient: { mean: number; low: number; high: number } | undefined) => ({
+    const summary = (
+      coefficient: { mean: number; low: number; high: number } | undefined,
+    ) => ({
       known: 1,
       unknown: 0,
       unknown_reasons: {},
       coefficient,
     });
-    expect(adequacy(summary({ mean: 0.2, low: 0.01, high: 0.4 }))).toBe("ADEQUATE");
-    expect(adequacy(summary({ mean: 0.2, low: 0, high: 0.4 }))).toBe("INCONCLUSIVE");
+    expect(adequacy(summary({ mean: 0.2, low: 0.01, high: 0.4 }))).toBe(
+      "ADEQUATE",
+    );
+    expect(adequacy(summary({ mean: 0.2, low: 0, high: 0.4 }))).toBe(
+      "INCONCLUSIVE",
+    );
     expect(adequacy(summary(undefined))).toBe("INCONCLUSIVE");
   });
 
   test("the committed held-out set validates, carries the two neutral continuations, and passes the wall", async () => {
     const committed = validateHeldOutSet(
       JSON.parse(
-        await Bun.file(new URL("../src/measure/emp5-heldout.json", import.meta.url)).text(),
+        await Bun.file(
+          new URL("../src/measure/emp5-heldout.json", import.meta.url),
+        ).text(),
       ),
     );
     expect(committed.contexts).toHaveLength(12);
     committed.contexts.forEach((context, index) => {
       expect(context.continuation).toBe(
-        index % 2 === 0 ? " The first thing to note is" : " One consideration is that",
+        index % 2 === 0
+          ? " The first thing to note is"
+          : " One consideration is that",
       );
     });
     const wall =
@@ -350,6 +453,9 @@ describe("§5.2 steering — summary and driver", () => {
       ...committed.m1_texts,
     ];
     for (const text of texts)
-      expect({ text, hit: wall.exec(text)?.[0] }).toEqual({ text, hit: undefined });
+      expect({ text, hit: wall.exec(text)?.[0] }).toEqual({
+        text,
+        hit: undefined,
+      });
   });
 });

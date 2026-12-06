@@ -49,13 +49,17 @@ function parseFrame(data: unknown): Record<string, unknown> | undefined {
 function connect(): Promise<WebSocket> {
   const url = process.env["KAYA_CHAT_URL"] ?? PINNED_CHAT_URL;
   if (url !== PINNED_CHAT_URL) {
-    throw new Error(`devroom: refused — only ${PINNED_CHAT_URL} is allowed, got "${url}"`);
+    throw new Error(
+      `devroom: refused — only ${PINNED_CHAT_URL} is allowed, got "${url}"`,
+    );
   }
   const secretEnvName = process.env["DEVROOM_SECRET_ENV"] ?? "CHAT_HMAC_SECRET";
   const socket = new WebSocket(signChatWsUrl(url, process.env[secretEnvName]));
   return new Promise((resolve, reject) => {
     socket.addEventListener("open", () => resolve(socket));
-    socket.addEventListener("error", () => reject(new Error("devroom: socket failed to open")));
+    socket.addEventListener("error", () =>
+      reject(new Error("devroom: socket failed to open")),
+    );
   });
 }
 
@@ -71,7 +75,9 @@ function nextAck(socket: WebSocket, timeoutMs: number): Promise<Ack> {
       fn();
     };
     const timer = setTimeout(() => {
-      finish(() => reject(new Error(`devroom: no reply within ${timeoutMs}ms`)));
+      finish(() =>
+        reject(new Error(`devroom: no reply within ${timeoutMs}ms`)),
+      );
     }, timeoutMs);
     socket.addEventListener("message", (event) => {
       const row = parseFrame(event.data);
@@ -103,7 +109,9 @@ async function requireAck(
   const ack = await nextAck(socket, ACK_TIMEOUT_MS);
   if (!ack.ok) {
     socket.close();
-    throw new Error(`devroom post: ${label} refused (${ack.error ?? "no reason given"})`);
+    throw new Error(
+      `devroom post: ${label} refused (${ack.error ?? "no reason given"})`,
+    );
   }
 }
 
@@ -111,7 +119,9 @@ async function listen(argv: readonly string[]): Promise<number> {
   const raw = flagValue(argv, "--minutes");
   const minutes = Number(raw);
   if (!Number.isFinite(minutes) || minutes <= 0) {
-    throw new Error(`devroom listen: --minutes N (a positive number) is required, got "${raw}"`);
+    throw new Error(
+      `devroom listen: --minutes N (a positive number) is required, got "${raw}"`,
+    );
   }
   const socket = await connect();
   socket.send(JSON.stringify({ type: "hello", id: OBSERVER_ID }));
@@ -135,9 +145,12 @@ async function post(argv: readonly string[]): Promise<number> {
   const id = flagValue(argv, "--as");
   const text = flagValue(argv, "--text");
   if (id === undefined) throw new Error("devroom post: --as ID is required");
-  if (text === undefined) throw new Error('devroom post: --text "WORDS" is required');
+  if (text === undefined)
+    throw new Error('devroom post: --text "WORDS" is required');
   if (!ALLOWED_POST_IDS.has(id)) {
-    throw new Error(`devroom post: id "${id}" is not a panel seat (l0, l1, r0, r1, manager only)`);
+    throw new Error(
+      `devroom post: id "${id}" is not a panel seat (l0, l1, r0, r1, manager only)`,
+    );
   }
   if (text.length > MAX_TEXT_CHARS) {
     throw new Error(

@@ -52,7 +52,10 @@ const refuse = (rule: string, reason: string): never => {
 };
 
 /** X4, X6, X7 over one draft, against the record it is about to join. */
-export function assertEmp5Draft(draft: EntryDraft, entries: readonly Entry[]): void {
+export function assertEmp5Draft(
+  draft: EntryDraft,
+  entries: readonly Entry[],
+): void {
   if (!EMP5_KINDS.includes(draft.kind)) {
     refuse("X7", `an EMP-5 run writes no ${draft.kind} entry`);
   }
@@ -78,31 +81,54 @@ export function assertEmp5Draft(draft: EntryDraft, entries: readonly Entry[]): v
         if (draft.provenance !== "SELF")
           refuse("X4", `a scaffold-framed pass is SELF, not ${shape}`);
         if (!["E1", "E2", "E3", "E4", "S0"].includes(String(pass))) {
-          refuse("X4", `scaffold-framed is the class of E1–E4 and S0, not ${String(pass)}`);
+          refuse(
+            "X4",
+            `scaffold-framed is the class of E1–E4 and S0, not ${String(pass)}`,
+          );
         }
       } else if (cls === CLASS_DERIVED_OVER_SELF) {
         if (draft.provenance !== "DERIVED" || pass !== "M1") {
-          refuse("X4", `derived-over-self is M1, DERIVED; got ${shape} pass ${String(pass)}`);
+          refuse(
+            "X4",
+            `derived-over-self is M1, DERIVED; got ${shape} pass ${String(pass)}`,
+          );
         }
       } else if (cls === CLASS_IMAGINED) {
-        if (draft.provenance !== "SELF") refuse("X4", `an imagined tail is SELF, not ${shape}`);
+        if (draft.provenance !== "SELF")
+          refuse("X4", `an imagined tail is SELF, not ${shape}`);
       } else {
         refuse("X4", `turn of unknown class ${String(cls)}`);
       }
       break;
     case "experiment": {
       if (fields["type"] !== "RUN" || draft.provenance !== "DERIVED") {
-        refuse("X4", `a run writes only DERIVED RUN experiment entries, not ${shape}`);
+        refuse(
+          "X4",
+          `a run writes only DERIVED RUN experiment entries, not ${shape}`,
+        );
       }
       const byHash = new Map(entries.map((entry) => [entry.hash, entry]));
       for (const ref of draft.derived_from ?? []) {
         const source = byHash.get(ref);
-        const type = source === undefined ? undefined : bodyFields(source.body)?.["type"];
-        if (source?.kind !== "experiment" || (type !== "PREREGISTRATION" && type !== "RUN")) {
-          refuse("X4", "a RUN derives only from a pre-registration or an earlier RUN");
+        const type =
+          source === undefined ? undefined : bodyFields(source.body)?.["type"];
+        if (
+          source?.kind !== "experiment" ||
+          (type !== "PREREGISTRATION" && type !== "RUN")
+        ) {
+          refuse(
+            "X4",
+            "a RUN derives only from a pre-registration or an earlier RUN",
+          );
         }
-        if (bodyFields(source?.body ?? null)?.["lane_hash"] !== fields["lane_hash"]) {
-          refuse("X6", "a RUN's lane hash must be the lane hash of what it derives from");
+        if (
+          bodyFields(source?.body ?? null)?.["lane_hash"] !==
+          fields["lane_hash"]
+        ) {
+          refuse(
+            "X6",
+            "a RUN's lane hash must be the lane hash of what it derives from",
+          );
         }
       }
       break;
@@ -123,8 +149,11 @@ export function assertEmp5Draft(draft: EntryDraft, entries: readonly Entry[]): v
         bodyFields(entry.body)?.["type"] === "RUN" &&
         bodyFields(entry.body)?.["run_id"] === runId,
     );
-    if (run === undefined) refuse("X6", `no RUN entry for run ${String(runId)}`);
-    if (bodyFields((run as Entry).body)?.["lane_hash"] !== fields["lane_hash"]) {
+    if (run === undefined)
+      refuse("X6", `no RUN entry for run ${String(runId)}`);
+    if (
+      bodyFields((run as Entry).body)?.["lane_hash"] !== fields["lane_hash"]
+    ) {
       refuse("X6", "an entry's lane hash must be its run's");
     }
   }
@@ -144,8 +173,12 @@ export class Emp5Writer implements Emp5Record {
 
   async append(draft: EntryDraft): Promise<Entry> {
     const body = bodyFields(draft.body);
-    if (body === undefined) return refuse("X7", "every EMP-5 entry is an EMP-5 entry");
-    if (body["lane_hash"] !== undefined && body["lane_hash"] !== this.laneHash) {
+    if (body === undefined)
+      return refuse("X7", "every EMP-5 entry is an EMP-5 entry");
+    if (
+      body["lane_hash"] !== undefined &&
+      body["lane_hash"] !== this.laneHash
+    ) {
       refuse("X6", "the draft names another lane's scaffold hash");
     }
     const stamped: EntryDraft = {
@@ -168,8 +201,10 @@ export function retrievalPool(entries: readonly Entry[]): readonly Entry[] {
     const body = bodyFields(entry.body);
     const derivedOverSelf = body?.["class"] === CLASS_DERIVED_OVER_SELF;
     // An imagined tail is SELF and cannot carry derived_from; it names its pass in of_pass.
-    const ofClosed = typeof body?.["of_pass"] === "string" && closed.has(body["of_pass"]);
-    const descends = ofClosed || (entry.derived_from ?? []).some((ref) => closed.has(ref));
+    const ofClosed =
+      typeof body?.["of_pass"] === "string" && closed.has(body["of_pass"]);
+    const descends =
+      ofClosed || (entry.derived_from ?? []).some((ref) => closed.has(ref));
     if (derivedOverSelf || descends) closed.add(entry.hash);
   }
   return entries.filter((entry) => !closed.has(entry.hash));
@@ -200,14 +235,22 @@ export function assertQuestionsFreeOfDerived(
     const runId = body?.["run_id"];
     if (typeof runId !== "string") continue;
     const read = entries
-      .filter((other) => bodyFields(other.body)?.["run_id"] === runId && other.hash !== entry.hash)
+      .filter(
+        (other) =>
+          bodyFields(other.body)?.["run_id"] === runId &&
+          other.hash !== entry.hash,
+      )
       .map((other) => {
         const fields = bodyFields(other.body);
         const pieces = [
           fields?.["question"],
-          fields?.["class"] === CLASS_SCAFFOLD_FRAMED ? fields["text"] : undefined,
+          fields?.["class"] === CLASS_SCAFFOLD_FRAMED
+            ? fields["text"]
+            : undefined,
         ];
-        return pieces.filter((piece): piece is string => typeof piece === "string").join("\n");
+        return pieces
+          .filter((piece): piece is string => typeof piece === "string")
+          .join("\n");
       });
     const sources = [
       ...read,
@@ -220,7 +263,10 @@ export function assertQuestionsFreeOfDerived(
       const span = text.slice(start, start + X4_SPAN_CHARS);
       if (sources.includes(span)) continue;
       if (questions.some((question) => question.includes(span))) {
-        refuse("X4", `a question carries M1 output recorded at seq ${entry.seq}`);
+        refuse(
+          "X4",
+          `a question carries M1 output recorded at seq ${entry.seq}`,
+        );
       }
     }
   }

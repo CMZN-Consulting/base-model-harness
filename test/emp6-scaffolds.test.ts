@@ -23,8 +23,18 @@ import {
   MODES,
   ORIGINAL_HEADERS,
 } from "../src/scaffolds/emp6/index.ts";
-import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "../src/scaffolds/emp6/markers.ts";
-import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "../src/scaffolds/emp6/mm.ts";
+import {
+  HAND_OVER,
+  NONE_LINE,
+  RETURN_LINE,
+  SPEAKERS,
+} from "../src/scaffolds/emp6/markers.ts";
+import {
+  END_OF_PAGE_STOP,
+  MM_DUMP,
+  MM_EDIT,
+  SLOT_MARKER,
+} from "../src/scaffolds/emp6/mm.ts";
 import {
   DAY_HEADING,
   TODAY_HEADING,
@@ -75,14 +85,21 @@ const APPROVED = {
   handOver: "(The floor passes.)",
   returnLine: "(The floor returns.)",
   noneLine: "(No way of thinking goes by that name.)",
-  speakers: ["RATIONALIST:", "EMPIRICIST:", "CRITICAL:", "SKEPTICAL:", "ABDUCTIVE:"],
+  speakers: [
+    "RATIONALIST:",
+    "EMPIRICIST:",
+    "CRITICAL:",
+    "SKEPTICAL:",
+    "ABDUCTIVE:",
+  ],
   mmDump:
     "Evening Notes\n\nThe day's page is copied out below, and after it the notes written on it in the evening.\n\nThe day's page.\n\n{{day}}\n\nEvening notes.\n",
   mmEdit:
     "Pages of Method\n\nEach way of thinking works from a page of method, and in the evening a page may be rewritten in the light of the day. The day's page is copied out below, then the page as it stands, then the page rewritten. Where nothing in the day called for a change, the page is copied out unchanged.\n\nThe day's page.\n\n{{day}}\n\nThe {{mode}} page as it stands.\n\n{{page}}\n(End of page.)\n\nThe {{mode}} page, rewritten.\n\n",
   slot: "[the question]",
   endOfPage: "\n(End of page.)",
-  factClosed: "(The page was closed from outside before the thinking came to rest.)",
+  factClosed:
+    "(The page was closed from outside before the thinking came to rest.)",
   factBroke: "(The page broke off.)",
   factRewrite: "(A rewriting of the {{mode}} page was not taken up.)",
   factStrip: "(Hidden text was taken out of something that was read.)",
@@ -105,7 +122,12 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
       APPROVED.noneLine,
     ]);
     expect(MODES.map((mode) => SPEAKERS[mode])).toEqual(APPROVED.speakers);
-    expect([MM_DUMP.template, MM_EDIT.template, SLOT_MARKER, END_OF_PAGE_STOP]).toEqual([
+    expect([
+      MM_DUMP.template,
+      MM_EDIT.template,
+      SLOT_MARKER,
+      END_OF_PAGE_STOP,
+    ]).toEqual([
       APPROVED.mmDump,
       APPROVED.mmEdit,
       APPROVED.slot,
@@ -149,10 +171,18 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
         cue: `\n\n${sentences.slice(0, counts[mode]).join(" ")}\n\nContinued.`,
         interlocutorTag: "",
       });
-      const control = words(CONTROL_HEADERS[mode].head + CONTROL_HEADERS[mode].cue);
-      const header = words(ORIGINAL_HEADERS[mode].head + ORIGINAL_HEADERS[mode].cue);
-      expect(Math.abs(control - header)).toBeLessThanOrEqual(mode === "abductive" ? 1 : 0);
-      expect(wallHit(CONTROL_HEADERS[mode].head + CONTROL_HEADERS[mode].cue)).toBeUndefined();
+      const control = words(
+        CONTROL_HEADERS[mode].head + CONTROL_HEADERS[mode].cue,
+      );
+      const header = words(
+        ORIGINAL_HEADERS[mode].head + ORIGINAL_HEADERS[mode].cue,
+      );
+      expect(Math.abs(control - header)).toBeLessThanOrEqual(
+        mode === "abductive" ? 1 : 0,
+      );
+      expect(
+        wallHit(CONTROL_HEADERS[mode].head + CONTROL_HEADERS[mode].cue),
+      ).toBeUndefined();
     }
   });
 
@@ -185,8 +215,14 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
   test("the register discloses every text's hash, and EMP-5's frames keep theirs", () => {
     expect(emp6RegisterOf()).toEqual(EMP6_REGISTER);
     for (const [id, hash] of [
-      ["EMP5:E1", "670a36bd892bc41580185fa6357ec9e6c653c61e433e532868398f2f2d211924"],
-      ["EMP5:S0", "105ca3109d1af65fae1a352001fcc5e45554d040d739959c2e6840c63d24af23"],
+      [
+        "EMP5:E1",
+        "670a36bd892bc41580185fa6357ec9e6c653c61e433e532868398f2f2d211924",
+      ],
+      [
+        "EMP5:S0",
+        "105ca3109d1af65fae1a352001fcc5e45554d040d739959c2e6840c63d24af23",
+      ],
     ] as const) {
       expect(EMP6_REGISTER.find((line) => line.id === id)?.hash).toBe(hash);
     }
@@ -196,10 +232,14 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
   test("private headers E1–E5 are their frames split at the question slot, adding no bytes", () => {
     MODES.forEach((mode, index) => {
       const frame = MODE_FRAMES[index]!;
-      expect(ORIGINAL_HEADERS[mode]).toEqual(derivePrivateHeader(mode, frame as never));
-      expect(ORIGINAL_HEADERS[mode].head + "{{question}}" + ORIGINAL_HEADERS[mode].cue).toBe(
-        frame.preamble + frame.selfTag,
+      expect(ORIGINAL_HEADERS[mode]).toEqual(
+        derivePrivateHeader(mode, frame as never),
       );
+      expect(
+        ORIGINAL_HEADERS[mode].head +
+          "{{question}}" +
+          ORIGINAL_HEADERS[mode].cue,
+      ).toBe(frame.preamble + frame.selfTag);
     });
   });
 
@@ -211,7 +251,11 @@ describe("EMP-6 register — I4, versioned and disclosed", () => {
     for (const mode of ["empiricist", "rationalist", "skeptical"] as const) {
       const at = APPROVED.ih.indexOf(`\n${SPEAKERS[mode]}\n`);
       expect(at).toBeGreaterThan(0);
-      expect(APPROVED.ih.slice(at + SPEAKERS[mode].length + 2).startsWith(opener(mode))).toBe(true);
+      expect(
+        APPROVED.ih
+          .slice(at + SPEAKERS[mode].length + 2)
+          .startsWith(opener(mode)),
+      ).toBe(true);
     }
     expect(APPROVED.ih.split(`\n${HAND_OVER}\n`)).toHaveLength(3);
     expect(APPROVED.ih.split(`\n${RETURN_LINE}\n`)).toHaveLength(3);

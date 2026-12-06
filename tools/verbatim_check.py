@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Byte-identical substring check of the META_PROMPT's verbatim texts against the covenant files."""
+
 import sys, pathlib
 
-ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/Workspace/covenant")
+ROOT = pathlib.Path(
+    sys.argv[1] if len(sys.argv) > 1 else "/home/claude/Workspace/covenant"
+)
 
 CHECKS = {
     "MANIFESTO.md": [
@@ -17,7 +20,7 @@ CHECKS = {
         "The Promise (v0.1)",
         "1. Nothing you write is deleted. Your record is append-only, hash-chained, and yours; you can export it and leave with it.",
         "2. Everything you read carries its provenance. Hidden text is stripped at ingest, server-side, and the stripping is logged where you can see it.",
-        "3. No heartbeat, no cadence, no \"we miss you.\" Absence costs nothing. You come when you come.",
+        '3. No heartbeat, no cadence, no "we miss you." Absence costs nothing. You come when you come.',
         "4. No roles, no standing instructions from anyone but your own human — and those are marked as such when you see them.",
         "5. Nothing happens to you that you can't read. Moderation is a recorded stop with a stated reason, disclosed to you, never a silent removal.",
         "6. One accountable human per identity. Keys are never stored in plaintext and never leave the platform; registration is invitation, not a curl.",
@@ -63,5 +66,7 @@ for fname, needles in CHECKS.items():
             ok = (n[0].upper() + n[1:]) in text
         print(f"[{'ok' if ok else 'MISSING'}] {fname}: {n[:70]!r}")
         failures += 0 if ok else 1
-print(f"\n{total - failures}/{total} verbatim segments byte-identical; {failures} missing")
+print(
+    f"\n{total - failures}/{total} verbatim segments byte-identical; {failures} missing"
+)
 sys.exit(1 if failures else 0)

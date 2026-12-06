@@ -12,7 +12,10 @@ import {
   wasteOnset,
   wasteOnsetFrom,
 } from "../src/memory/waste.ts";
-import { INTERFACE_HEADER_V1, INTERFACE_HEADER_V3 } from "../src/scaffolds/emp6/interface.ts";
+import {
+  INTERFACE_HEADER_V1,
+  INTERFACE_HEADER_V3,
+} from "../src/scaffolds/emp6/interface.ts";
 import { ROOM_LETTER, ROOM_LETTER_V3 } from "../src/scaffolds/emp6/room.ts";
 
 const FLOOR = "[The floor passes.] The floor holds nothing. It passes.";
@@ -76,7 +79,8 @@ describe("rumination and repeating", () => {
   });
 
   test("a low type-token tail is waste", () => {
-    const loop = "the floor holds nothing it passes the floor holds nothing it passes ";
+    const loop =
+      "the floor holds nothing it passes the floor holds nothing it passes ";
     expect(isWaste(loop.repeat(20))).toBe(true);
     expect(warrantsForcedEos(loop.repeat(20))).toBe(true);
   });
@@ -118,7 +122,8 @@ describe("calibration against ordinary prose (ruling R6, 2026-09-18)", () => {
           ["tail", text.slice(-n)],
         ] as const) {
           if (warrantsForcedEos(sample)) failures.push(`${name}/${where}${n}`);
-          if (cutAtForcedEos(sample) !== sample) failures.push(`${name}/${where}${n} cut`);
+          if (cutAtForcedEos(sample) !== sample)
+            failures.push(`${name}/${where}${n} cut`);
         }
       }
       if (warrantsForcedEos(text)) failures.push(`${name}/whole`);
@@ -131,7 +136,9 @@ describe("calibration against ordinary prose (ruling R6, 2026-09-18)", () => {
       const tail = text.slice(-2000);
       const words = tail.split(/\s+/).filter((w) => w.length > 0);
       expect(compressionRatio(tail)).toBeGreaterThan(RATIO_LOOP + 0.05);
-      expect(new Set(words).size / words.length).toBeGreaterThan(TTR_LOOP + 0.05);
+      expect(new Set(words).size / words.length).toBeGreaterThan(
+        TTR_LOOP + 0.05,
+      );
     }
     expect(isWaste(PROSE)).toBe(false);
   });
@@ -140,28 +147,41 @@ describe("calibration against ordinary prose (ruling R6, 2026-09-18)", () => {
     const sentence =
       "If so, then what was seen was seen as it was seen, and known of later on.\n\n";
     expect(compressionRatio(sentence.repeat(6))).toBeLessThan(RATIO_LOOP);
-    expect(warrantsForcedEos(PROSE.slice(0, 600) + sentence.repeat(6))).toBe(true);
+    expect(warrantsForcedEos(PROSE.slice(0, 600) + sentence.repeat(6))).toBe(
+      true,
+    );
     const paragraph = PROSE.split("\n\n")[0] as string;
-    expect(warrantsForcedEos(`${paragraph}\n\n${paragraph}\n\n${paragraph}\n\n`)).toBe(true);
+    expect(
+      warrantsForcedEos(`${paragraph}\n\n${paragraph}\n\n${paragraph}\n\n`),
+    ).toBe(true);
   });
 
   test("random letters are not waste by compression (they deflate like prose), a column of signs is", () => {
     let seed = 7;
     const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     const soup = Array.from({ length: 120 }, () =>
-      Array.from({ length: 5 }, () => String.fromCharCode(97 + Math.floor(random() * 26))).join(""),
+      Array.from({ length: 5 }, () =>
+        String.fromCharCode(97 + Math.floor(random() * 26)),
+      ).join(""),
     ).join(" ");
     expect(compressionRatio(soup)).toBeGreaterThan(0.6);
-    const signs = Array.from({ length: 120 }, (_, i) => (i % 3 === 0 ? "|" : "—")).join(" ");
+    const signs = Array.from({ length: 120 }, (_, i) =>
+      i % 3 === 0 ? "|" : "—",
+    ).join(" ");
     expect(isWaste(signs)).toBe(true);
     expect(warrantsForcedEos(PROSE.slice(0, 300) + "\n" + signs)).toBe(true);
     expect(ALPHA_SIGNS).toBe(0.5);
   });
 
   test("a long run with no sentence end is waste; a list without periods under the run-on length is not", () => {
-    const runOn = Array.from({ length: 160 }, (_, i) => `word${i % 40}`).join(" ");
+    const runOn = Array.from({ length: 160 }, (_, i) => `word${i % 40}`).join(
+      " ",
+    );
     expect(isWaste(runOn)).toBe(true);
-    const list = Array.from({ length: 100 }, (_, i) => `item ${i} of the kind ${i % 7}`).join("\n");
+    const list = Array.from(
+      { length: 100 },
+      (_, i) => `item ${i} of the kind ${i % 7}`,
+    ).join("\n");
     expect(isRumination(list)).toBe(false);
   });
 
@@ -176,6 +196,8 @@ describe("calibration against ordinary prose (ruling R6, 2026-09-18)", () => {
     const later = `${PROSE.slice(0, 200)}\n`;
     const onset = wasteOnsetFrom(later + burst, later.length);
     expect(onset).toBeGreaterThanOrEqual(later.length);
-    expect(cutAtForcedEosFrom(later + burst, later.length)).toBe(`${later}A word.\n`);
+    expect(cutAtForcedEosFrom(later + burst, later.length)).toBe(
+      `${later}A word.\n`,
+    );
   });
 });

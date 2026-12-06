@@ -4,7 +4,8 @@ import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { countHits } from "./fetch.ts";
 import { loadQueryFiles } from "./query-files.ts";
 
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 export type ProbeRow = {
   readonly claim: string;
@@ -66,7 +67,9 @@ if (import.meta.main) {
     }
     await sleep(250);
   }
-  const finishable = rows.every((row) => row.error === null && row.count >= 0 && row.count <= 8000);
+  const finishable = rows.every(
+    (row) => row.error === null && row.count >= 0 && row.count <= 8000,
+  );
   const total = rows.reduce((sum, row) => sum + Math.max(row.count, 0), 0);
   const report = {
     at: new Date().toISOString(),
@@ -77,6 +80,9 @@ if (import.meta.main) {
     total_reported: total,
     rows,
   };
-  await writeFile(join(CORPUS_ROOT, "prisma", "probe.json"), `${JSON.stringify(report, null, 2)}\n`);
+  await writeFile(
+    join(CORPUS_ROOT, "prisma", "probe.json"),
+    `${JSON.stringify(report, null, 2)}\n`,
+  );
   console.log(JSON.stringify({ finishable, total_reported: total }, null, 2));
 }

@@ -48,12 +48,18 @@ export function stopSequences(scaffold: Scaffold): readonly string[] {
   return [scaffold.interlocutorTag, scaffold.endOfTurn];
 }
 
-export function renderPrompt(_scaffold: Scaffold, _turns: readonly Turn[]): string {
+export function renderPrompt(
+  _scaffold: Scaffold,
+  _turns: readonly Turn[],
+): string {
   return notImplemented("sampler/scaffold.renderPrompt");
 }
 
 /** Cut a completion at the first interlocutor tag; the remainder is the imagined tail (I11). */
-export function truncateImaginedTail(scaffold: Scaffold, completion: string): Truncation {
+export function truncateImaginedTail(
+  scaffold: Scaffold,
+  completion: string,
+): Truncation {
   const at = completion.indexOf(scaffold.interlocutorTag);
   if (at === -1) return { kept: completion };
   return {

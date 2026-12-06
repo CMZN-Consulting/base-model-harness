@@ -26,7 +26,8 @@ import { fields, KEYS, withStore } from "./emp5-run-helpers.ts";
 
 const SLOT = "[fixture slot]";
 const LANE = "a".repeat(64);
-const fact = (version: number): string => `fixture fact: restored to version ${version}`;
+const fact = (version: number): string =>
+  `fixture fact: restored to version ${version}`;
 
 const header = (mode: (typeof MODES)[number], text = mode): PrivateHeader => ({
   mode,
@@ -68,11 +69,16 @@ describe("EMP-6 private headers — derivation", () => {
   test("a private header is the approved frame split at its question slot: head + content + cue renders the EMP-5 prompt byte for byte", () => {
     for (const frame of E_FRAMES) {
       const derived = derivePrivateHeader("rationalist", frame);
-      expect(derived.head + ITEM.question + derived.cue).toBe(answerPrompt(frame, ITEM));
+      expect(derived.head + ITEM.question + derived.cue).toBe(
+        answerPrompt(frame, ITEM),
+      );
       expect(derived.interlocutorTag).toBe(frame.interlocutorTag);
     }
     const noSlot = { ...E_FRAMES[0]!, preamble: "no slot here" };
-    const twoSlots = { ...E_FRAMES[0]!, preamble: "{{question}} and {{question}}" };
+    const twoSlots = {
+      ...E_FRAMES[0]!,
+      preamble: "{{question}} and {{question}}",
+    };
     expect(() => derivePrivateHeader("rationalist", noSlot)).toThrow();
     expect(() => derivePrivateHeader("rationalist", twoSlots)).toThrow();
   });
@@ -95,7 +101,10 @@ describe("R1 — MM edits private headers only", () => {
   test("a write to the interface header by anything but the director is refused, and the refusal is recorded", async () => {
     await withHeaders(async (writer, store) => {
       for (const author of ["mm", "harness", "score"]) {
-        const outcome = await writeInterfaceHeader(writer, { author, text: "new interface" });
+        const outcome = await writeInterfaceHeader(writer, {
+          author,
+          text: "new interface",
+        });
         expect(outcome.status).toBe("refused");
         expect(fields(outcome.entry)).toMatchObject({
           type: "HEADER_REFUSAL",
@@ -104,7 +113,9 @@ describe("R1 — MM edits private headers only", () => {
           target: "interface",
         });
       }
-      expect(types(store).filter((t) => t === "INTERFACE_VERSION")).toHaveLength(0);
+      expect(
+        types(store).filter((t) => t === "INTERFACE_VERSION"),
+      ).toHaveLength(0);
       const byDirector = await writeInterfaceHeader(writer, {
         author: "director",
         text: "new interface",
@@ -120,7 +131,10 @@ describe("R1 — MM edits private headers only", () => {
   test("an MM edit aimed at the interface header is refused and recorded, never applied", async () => {
     await withHeaders(async (writer, store) => {
       const before = store.length;
-      const outcome = await proposeEdit(writer, edit("interface", `anything${SLOT}`));
+      const outcome = await proposeEdit(
+        writer,
+        edit("interface", `anything${SLOT}`),
+      );
       expect(outcome).toMatchObject({ status: "refused", rule: "R1" });
       expect(store.length).toBe(before + 1);
     });
@@ -166,7 +180,9 @@ describe("R3 — the header series is append-only", () => {
   test("versions are dense from 1; an accepted edit appends, an unchanged page appends nothing, and nothing is ever removed", async () => {
     await withHeaders(async (writer, store) => {
       const v1 = currentHeader(store.entries(), "skeptical");
-      expect(await proposeEdit(writer, edit("skeptical", page(v1.header)))).toEqual({
+      expect(
+        await proposeEdit(writer, edit("skeptical", page(v1.header))),
+      ).toEqual({
         status: "unchanged",
       });
       const heights: number[] = [store.length];
@@ -200,7 +216,9 @@ describe("R3 — the header series is append-only", () => {
       const dayEntry = store.entries()[0] as Entry;
       const outcome = await proposeEdit(
         writer,
-        edit("critical", `In the light of the day. ${SLOT}\n\nCue.`, { day: [dayEntry.hash] }),
+        edit("critical", `In the light of the day. ${SLOT}\n\nCue.`, {
+          day: [dayEntry.hash],
+        }),
       );
       if (outcome.status !== "accepted") throw new Error("expected acceptance");
       expect(outcome.version.entry.derived_from).toEqual([
@@ -208,7 +226,10 @@ describe("R3 — the header series is append-only", () => {
         dayEntry.hash,
       ]);
       await expect(
-        proposeEdit(writer, edit("critical", `Other. ${SLOT}\n\nCue.`, { day: ["d".repeat(64)] })),
+        proposeEdit(
+          writer,
+          edit("critical", `Other. ${SLOT}\n\nCue.`, { day: ["d".repeat(64)] }),
+        ),
       ).rejects.toThrow(/does not resolve/);
     });
   });
@@ -228,7 +249,10 @@ describe("R4 and R5 — only the director resets, by restoring an earlier versio
   test("a reset appends a version equal to the restored one, with outside provenance and one fact line, no reason", async () => {
     await withHeaders(async (writer, store) => {
       const v1 = currentHeader(store.entries(), "rationalist");
-      await proposeEdit(writer, edit("rationalist", `Changed. ${SLOT}\n\nChanged cue.`));
+      await proposeEdit(
+        writer,
+        edit("rationalist", `Changed. ${SLOT}\n\nChanged cue.`),
+      );
       const outcome = await resetHeader(writer, {
         mode: "rationalist",
         toVersion: 1,
@@ -252,16 +276,26 @@ describe("R4 and R5 — only the director resets, by restoring an earlier versio
         written_by_model: false,
       });
       expect(body["reason"]).toBeUndefined();
-      expect(currentHeader(store.entries(), "rationalist").header).toEqual(v1.header);
+      expect(currentHeader(store.entries(), "rationalist").header).toEqual(
+        v1.header,
+      );
     });
   });
 
   test("a reset by MM, the harness or a score is refused and recorded; so is a reset to the current version or one that does not exist", async () => {
     await withHeaders(async (writer, store) => {
-      await proposeEdit(writer, edit("critical", `Second version. ${SLOT}\n\nCue.`));
+      await proposeEdit(
+        writer,
+        edit("critical", `Second version. ${SLOT}\n\nCue.`),
+      );
       for (const author of ["mm", "harness", "score"]) {
         expect(
-          await resetHeader(writer, { mode: "critical", toVersion: 1, author, factLine: fact }),
+          await resetHeader(writer, {
+            mode: "critical",
+            toVersion: 1,
+            author,
+            factLine: fact,
+          }),
         ).toMatchObject({ status: "refused", rule: "R4" });
       }
       for (const toVersion of [2, 9, 0]) {
@@ -275,7 +309,9 @@ describe("R4 and R5 — only the director resets, by restoring an earlier versio
         ).toMatchObject({ status: "refused", rule: "R4" });
       }
       expect(headerSeries(store.entries(), "critical")).toHaveLength(2);
-      expect(types(store).filter((t) => t === "HEADER_REFUSAL")).toHaveLength(6);
+      expect(types(store).filter((t) => t === "HEADER_REFUSAL")).toHaveLength(
+        6,
+      );
     });
   });
 
@@ -338,11 +374,15 @@ describe("R6 — a size bound per private header, stated explicitly", () => {
     await withHeaders(async (writer, store) => {
       const long = `${"A long head. ".repeat(20)}${SLOT}\n\nA cue.`;
       expect(
-        await proposeEdit(writer, edit("empiricist", long, { bound: { bytes: 64 } })),
+        await proposeEdit(
+          writer,
+          edit("empiricist", long, { bound: { bytes: 64 } }),
+        ),
       ).toMatchObject({ status: "refused", rule: "R6" });
-      expect((await proposeEdit(writer, edit("empiricist", long, { bound: "none" }))).status).toBe(
-        "accepted",
-      );
+      expect(
+        (await proposeEdit(writer, edit("empiricist", long, { bound: "none" })))
+          .status,
+      ).toBe("accepted");
       expect(headerSeries(store.entries(), "empiricist")).toHaveLength(2);
     });
   });
@@ -354,10 +394,14 @@ describe("R8 — a RUN records the headers it ran under", () => {
       await proposeEdit(writer, edit("critical", `Edited. ${SLOT}\n\nCue.`));
       const recorded = runHeaders(store.entries(), "b".repeat(64));
       expect(recorded.interface_header).toBe("b".repeat(64));
-      expect(Object.keys(recorded.private_headers).sort()).toEqual([...MODES].sort());
+      expect(Object.keys(recorded.private_headers).sort()).toEqual(
+        [...MODES].sort(),
+      );
       expect(recorded.private_headers.critical.version).toBe(2);
       for (const mode of MODES) {
-        expect(recorded.private_headers[mode].hash).toBe(currentHeader(store.entries(), mode).hash);
+        expect(recorded.private_headers[mode].hash).toBe(
+          currentHeader(store.entries(), mode).hash,
+        );
       }
     });
   });

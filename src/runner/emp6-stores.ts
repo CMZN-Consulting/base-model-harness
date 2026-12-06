@@ -33,8 +33,18 @@ import {
   FACT_TAKEN_UP,
   RESET_LINE,
 } from "../scaffolds/emp6/facts.ts";
-import { END_OF_PAGE_STOP, MM_DUMP, MM_EDIT, SLOT_MARKER } from "../scaffolds/emp6/mm.ts";
-import { DAY_HEADING, TODAY_HEADING, WEEK_END, WEEK_HEADING } from "../scaffolds/emp6/morning.ts";
+import {
+  END_OF_PAGE_STOP,
+  MM_DUMP,
+  MM_EDIT,
+  SLOT_MARKER,
+} from "../scaffolds/emp6/mm.ts";
+import {
+  DAY_HEADING,
+  TODAY_HEADING,
+  WEEK_END,
+  WEEK_HEADING,
+} from "../scaffolds/emp6/morning.ts";
 import {
   INDEX_EMPTY,
   INDEX_END,
@@ -105,7 +115,8 @@ export const CLASS_KEEP = "SELF: keep";
 export const CLASS_UNKEEP = "SELF: unkeep";
 
 type Fields = Readonly<Record<string, unknown>>;
-const fieldsOf = (entry: Entry): Fields => (bodyFields(entry.body) ?? {}) as Fields;
+const fieldsOf = (entry: Entry): Fields =>
+  (bodyFields(entry.body) ?? {}) as Fields;
 const dateOf = (entry: Entry): string => entry.ts.slice(0, 10);
 const REWRITE_RULES = new Set(["R2", "R3", "R6"]);
 
@@ -139,7 +150,10 @@ export function titleOf(entry: Entry): string {
     (value): value is string => typeof value === "string",
   );
   const title =
-    text ?? (typeof body["type"] === "string" ? `${entry.kind} ${body["type"]}` : entry.kind);
+    text ??
+    (typeof body["type"] === "string"
+      ? `${entry.kind} ${body["type"]}`
+      : entry.kind);
   return title.split("\n")[0] as string;
 }
 
@@ -162,7 +176,11 @@ export function buildIndex(
   const years = [...new Set(days.map((day) => day.slice(0, 4)))];
   return years.map((year) => {
     const months = [
-      ...new Set(days.filter((day) => day.startsWith(year)).map((day) => day.slice(0, 7))),
+      ...new Set(
+        days
+          .filter((day) => day.startsWith(year))
+          .map((day) => day.slice(0, 7)),
+      ),
     ];
     const monthNodes = months.map((month) => {
       const dayNodes = days
@@ -171,7 +189,11 @@ export function buildIndex(
           const lines = byDay.get(day) as IndexLine[];
           return { day, count: lines.length, entries: lines };
         });
-      return { month, count: dayNodes.reduce((sum, day) => sum + day.count, 0), days: dayNodes };
+      return {
+        month,
+        count: dayNodes.reduce((sum, day) => sum + day.count, 0),
+        days: dayNodes,
+      };
     });
     return {
       year,
@@ -192,20 +214,28 @@ export function eagerShelf(
   const year = today.slice(0, 4);
   return {
     years: index.map((node) => ({ year: node.year, count: node.count })),
-    months: (index.find((node) => node.year === year)?.months ?? []).map((node) => ({
-      month: node.month,
-      count: node.count,
-    })),
+    months: (index.find((node) => node.year === year)?.months ?? []).map(
+      (node) => ({
+        month: node.month,
+        count: node.count,
+      }),
+    ),
   };
 }
 
 /** A keep or unkeep, the Model's, recorded as its own entry. */
 export async function recordKeep(
   writer: Emp6Writer,
-  keep: { readonly runId: string; readonly target: string; readonly action: "keep" | "unkeep" },
+  keep: {
+    readonly runId: string;
+    readonly target: string;
+    readonly action: "keep" | "unkeep";
+  },
 ): Promise<Entry> {
   if (!writer.entries().some((entry) => entry.hash === keep.target)) {
-    throw new TypeError(`keep target ${keep.target} does not resolve in the record`);
+    throw new TypeError(
+      `keep target ${keep.target} does not resolve in the record`,
+    );
   }
   return writer.append({
     provenance: "SELF",
@@ -236,7 +266,9 @@ export function keptHashes(entries: readonly Entry[]): ReadonlySet<string> {
 export function assemblyEligible(entries: readonly Entry[]): readonly Entry[] {
   const kept = keptHashes(entries);
   return entries.filter(
-    (entry) => kept.has(entry.hash) && fieldsOf(entry)["class"] !== CLASS_DERIVED_OVER_SELF,
+    (entry) =>
+      kept.has(entry.hash) &&
+      fieldsOf(entry)["class"] !== CLASS_DERIVED_OVER_SELF,
   );
 }
 
@@ -247,9 +279,14 @@ export type WeekDay = {
 };
 
 /** The events of the seven days before `today`, by day, oldest first; days without events are left out. */
-export function weekEvents(entries: readonly Entry[], today: string): readonly WeekDay[] {
+export function weekEvents(
+  entries: readonly Entry[],
+  today: string,
+): readonly WeekDay[] {
   const todayDate = today.slice(0, 10);
-  const first = new Date(Date.parse(`${todayDate}T00:00:00.000Z`) - 7 * 24 * 3600 * 1000)
+  const first = new Date(
+    Date.parse(`${todayDate}T00:00:00.000Z`) - 7 * 24 * 3600 * 1000,
+  )
     .toISOString()
     .slice(0, 10);
   const allDates = [...new Set(entries.map(dateOf))].sort();
@@ -298,7 +335,10 @@ function eventLine(entry: Entry): string | undefined {
     body["type"] === "HEADER_VERSION" &&
     entry.provenance === "EXTERNAL_RECORD"
   ) {
-    return fill(RESET_LINE, { mode: String(body["mode"]), n: String(body["restores"]) });
+    return fill(RESET_LINE, {
+      mode: String(body["mode"]),
+      n: String(body["restores"]),
+    });
   }
   if (
     entry.kind === "experiment" &&
@@ -308,10 +348,17 @@ function eventLine(entry: Entry): string | undefined {
     return fill(FACT_TAKEN_UP, { mode: String(body["mode"]) });
   }
   if (entry.kind === "strip_log") return FACT_HIDDEN_TEXT;
-  if (entry.kind === "night_q" || entry.kind === "night_a" || entry.kind === "moderation") {
+  if (
+    entry.kind === "night_q" ||
+    entry.kind === "night_a" ||
+    entry.kind === "moderation"
+  ) {
     return titleOf(entry);
   }
-  if (entry.provenance === "EXTERNAL_RECORD" && body["experiment"] === undefined)
+  if (
+    entry.provenance === "EXTERNAL_RECORD" &&
+    body["experiment"] === undefined
+  )
     return titleOf(entry);
   return undefined;
 }
@@ -343,7 +390,8 @@ export type MirrorFragment = {
 
 function nightText(entry: Entry): string | undefined {
   const body = fieldsOf(entry);
-  if (entry.kind !== "turn" || body["class"] !== CLASS_NORMAL_MODE) return undefined;
+  if (entry.kind !== "turn" || body["class"] !== CLASS_NORMAL_MODE)
+    return undefined;
   return typeof body["text"] === "string" && body["text"].trim().length > 0
     ? body["text"]
     : undefined;
@@ -362,8 +410,12 @@ export const MIRROR_FROM_ROOM_VERSION = 3;
  * An example page never enters the mirror, not even inside a page of the room that recalled it; a
  * record that holds no example page holds no such sitting.
  */
-function sittingsThatRecalledExamples(entries: readonly Entry[]): ReadonlySet<string> {
-  const examples = new Set(entries.filter(isExamplePage).map((entry) => entry.hash));
+function sittingsThatRecalledExamples(
+  entries: readonly Entry[],
+): ReadonlySet<string> {
+  const examples = new Set(
+    entries.filter(isExamplePage).map((entry) => entry.hash),
+  );
   const runs = new Set<string>();
   if (examples.size === 0) return runs;
   for (const entry of entries) {
@@ -371,7 +423,8 @@ function sittingsThatRecalledExamples(entries: readonly Entry[]): ReadonlySet<st
     const body = fieldsOf(entry);
     const hashes = body["hashes"];
     if (typeof body["run_id"] !== "string" || !Array.isArray(hashes)) continue;
-    if (hashes.some((h) => typeof h === "string" && examples.has(h))) runs.add(body["run_id"]);
+    if (hashes.some((h) => typeof h === "string" && examples.has(h)))
+      runs.add(body["run_id"]);
   }
   return runs;
 }
@@ -404,7 +457,9 @@ export function curateMirror(
   const pages = mirrorPages(entries);
   if (pages.length === 0) return [];
   const chosen =
-    query.trim().length === 0 ? pages.slice(-k).reverse() : rankByShared(pages, query).slice(0, k);
+    query.trim().length === 0
+      ? pages.slice(-k).reverse()
+      : rankByShared(pages, query).slice(0, k);
   return chosen.map((page) => ({
     label: "a page from this room",
     text: page.text,
@@ -415,7 +470,10 @@ export function curateMirror(
 const WORDS = /[a-z0-9]+/g;
 
 /** Pages ranked by how many of the query's distinct words they share, ties by record order. */
-function rankByShared(pages: readonly SittingPage[], query: string): readonly SittingPage[] {
+function rankByShared(
+  pages: readonly SittingPage[],
+  query: string,
+): readonly SittingPage[] {
   const needles = new Set(query.toLowerCase().match(WORDS) ?? []);
   return pages
     .map((page) => {
@@ -459,31 +517,48 @@ export type ShelfPassage = {
 };
 
 /** One passage from the shelf with its entry and attribution; undefined when the shelf is empty. */
-export function pickShelfEntry(entries: readonly Entry[], query: string): ShelfPassage | undefined {
+export function pickShelfEntry(
+  entries: readonly Entry[],
+  query: string,
+): ShelfPassage | undefined {
   const text = pickShelfPassage(entries, query);
   if (text === undefined) return undefined;
   const entry = entries.find(
     (each) => isShelf(each) && !isExamplePage(each) && shelfText(each) === text,
   );
   if (entry === undefined) return undefined;
-  return { entry, text, attribution: fill(ATTRIBUTION_SHELF, { source: shelfSourceOf(entry) }) };
+  return {
+    entry,
+    text,
+    attribution: fill(ATTRIBUTION_SHELF, { source: shelfSourceOf(entry) }),
+  };
 }
 
 /** One passage from the shelf, by the words of the last page; a standing query when there is none. */
-export function pickShelfPassage(entries: readonly Entry[], query: string): string | undefined {
+export function pickShelfPassage(
+  entries: readonly Entry[],
+  query: string,
+): string | undefined {
   // The ordinary selection never serves an example page: those stand only by the switch's rotation.
   const shelves = entries.filter(
     (entry) => shelfText(entry) !== undefined && !isExamplePage(entry),
   );
   if (shelves.length === 0) return undefined;
   const q = query.trim().length > 0 ? query : SHELF_FALLBACK_QUERY;
-  const hits = new RecordHippocampus(() => shelves).recall({ pattern: q, limit: 4 });
+  const hits = new RecordHippocampus(() => shelves).recall({
+    pattern: q,
+    limit: 4,
+  });
   for (const hit of hits) {
-    if (hit.excerpt.split(/\s+/).filter((word) => word.length > 0).length >= 60) return hit.excerpt;
+    if (hit.excerpt.split(/\s+/).filter((word) => word.length > 0).length >= 60)
+      return hit.excerpt;
   }
   for (const entry of shelves) {
     const text = shelfText(entry);
-    if (text !== undefined && text.split(/\s+/).filter((word) => word.length > 0).length >= 60) {
+    if (
+      text !== undefined &&
+      text.split(/\s+/).filter((word) => word.length > 0).length >= 60
+    ) {
       return text;
     }
   }
@@ -502,7 +577,10 @@ export function renderShelf(
 ): string {
   if (examples.length > 0) {
     const standing: (string | ShelfPassage)[] = [];
-    if (passage !== undefined && (typeof passage !== "string" || passage.trim().length > 0)) {
+    if (
+      passage !== undefined &&
+      (typeof passage !== "string" || passage.trim().length > 0)
+    ) {
       standing.push(passage);
     }
     standing.push(...examples);
@@ -515,10 +593,18 @@ export function renderShelf(
   }
   if (passage === undefined) return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
   if (typeof passage === "string") {
-    if (passage.trim().length === 0) return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
+    if (passage.trim().length === 0)
+      return SHELF_HEADING + SHELF_EMPTY + SHELF_END;
     return SHELF_HEADING + passage.trim() + "\n" + SHELF_END;
   }
-  return SHELF_HEADING + passage.attribution + "\n" + passage.text.trim() + "\n" + SHELF_END;
+  return (
+    SHELF_HEADING +
+    passage.attribution +
+    "\n" +
+    passage.text.trim() +
+    "\n" +
+    SHELF_END
+  );
 }
 
 const BOOKKEEPING_TYPES = new Set([
@@ -534,19 +620,34 @@ const BOOKKEEPING_TYPES = new Set([
 ]);
 
 /** Names the sitting can seek: nights, shelf passages, and letters that arrived. */
-export function isCatalogueEntry(entry: Entry, seen?: ReadonlySet<string>): boolean {
-  if (entry.kind === "recall" || entry.kind === "stop" || entry.kind === "strip_log") return false;
+export function isCatalogueEntry(
+  entry: Entry,
+  seen?: ReadonlySet<string>,
+): boolean {
+  if (
+    entry.kind === "recall" ||
+    entry.kind === "stop" ||
+    entry.kind === "strip_log"
+  )
+    return false;
   // The shelf is named on the index only once a passage of it has stood in the room.
-  if (isShelf(entry) && seen !== undefined && !hasStoodInRoom(entry, seen)) return false;
+  if (isShelf(entry) && seen !== undefined && !hasStoodInRoom(entry, seen))
+    return false;
   const body = fieldsOf(entry);
-  if (body["class"] === CLASS_KEEP || body["class"] === CLASS_UNKEEP) return false;
-  if (typeof body["type"] === "string" && BOOKKEEPING_TYPES.has(body["type"])) return false;
+  if (body["class"] === CLASS_KEEP || body["class"] === CLASS_UNKEEP)
+    return false;
+  if (typeof body["type"] === "string" && BOOKKEEPING_TYPES.has(body["type"]))
+    return false;
   // A page is named once, by the writer's first part; typed lines and joined blocks stand on it.
   if (isTyped(entry) || isJoined(entry)) return false;
   if (isPart(entry)) return body["part"] === 0;
   if (isLegacyNight(entry)) return true;
   if (body["type"] === "SHELF") return true;
-  if (entry.provenance === "EXTERNAL_RECORD" && body["experiment"] === undefined) return true;
+  if (
+    entry.provenance === "EXTERNAL_RECORD" &&
+    body["experiment"] === undefined
+  )
+    return true;
   return false;
 }
 
@@ -572,9 +673,14 @@ export function recallPool(entries: readonly Entry[]): readonly Entry[] {
 }
 
 /** A page's index name: the first line of the writer's own words. */
-export function catalogueTitle(entry: Entry, entries: readonly Entry[]): string {
+export function catalogueTitle(
+  entry: Entry,
+  entries: readonly Entry[],
+): string {
   if (isPart(entry)) {
-    const page = sittingPages(entries).find((each) => each.named.hash === entry.hash);
+    const page = sittingPages(entries).find(
+      (each) => each.named.hash === entry.hash,
+    );
     if (page !== undefined) return pageName(page);
   }
   return titleOf(entry);
@@ -596,7 +702,9 @@ function indexLineText(line: IndexLine): string {
 export function renderIndex(entries: readonly Entry[], today: string): string {
   const catalogue = catalogueEntries(entries);
   if (catalogue.length === 0) return INDEX_HEADING + INDEX_EMPTY + INDEX_END;
-  const index = buildIndex(catalogue, (entry) => catalogueTitle(entry, entries));
+  const index = buildIndex(catalogue, (entry) =>
+    catalogueTitle(entry, entries),
+  );
   const todayDate = today.slice(0, 10);
   const todayYear = todayDate.slice(0, 4);
   const todayMonth = todayDate.slice(0, 7);
@@ -609,7 +717,9 @@ export function renderIndex(entries: readonly Entry[], today: string): string {
     }
     for (const month of year.months) {
       if (!full && month.month !== todayMonth) {
-        parts.push(fill(INDEX_MONTH, { month: month.month, n: String(month.count) }));
+        parts.push(
+          fill(INDEX_MONTH, { month: month.month, n: String(month.count) }),
+        );
         continue;
       }
       for (const day of month.days) {
@@ -645,7 +755,11 @@ export function dailyView(
 ): { readonly template: string; readonly dump: Entry | undefined } {
   const dump = entries.find((entry) => {
     const body = fieldsOf(entry);
-    return entry.kind === "consolidation" && body["type"] === "MM_DUMP" && body["run_id"] === runId;
+    return (
+      entry.kind === "consolidation" &&
+      body["type"] === "MM_DUMP" &&
+      body["run_id"] === runId
+    );
   });
   return { template: MM_DUMP.template, dump };
 }
@@ -663,14 +777,18 @@ export async function runSleep(
   bound: SizeBound,
 ): Promise<SleepOutcome> {
   if (day.status !== "sleep") {
-    throw new Emp5Refusal("§K.2", "MM runs at sleep, and this day did not sleep");
+    throw new Emp5Refusal(
+      "§K.2",
+      "MM runs at sleep, and this day did not sleep",
+    );
   }
   const writer = new Emp6Writer(deps.store, deps.signer, config.laneHash);
   const runId = String(fieldsOf(day.run)["run_id"]);
   const dayHashes = [...day.segments, ...day.passes].map((entry) => entry.hash);
   const ask = async (prompt: string, stop: readonly string[]) => {
     const room = config.ctx - (await deps.client.tokenize(prompt)).length - 1;
-    if (room < 1) return { content: "", stop: true, stop_type: "limit" as const };
+    if (room < 1)
+      return { content: "", stop: true, stop_type: "limit" as const };
     return deps.client.complete({
       prompt,
       ...config.sampler,
@@ -703,9 +821,10 @@ export async function runSleep(
   for (const mode of MODES) {
     const current = currentHeader(writer.entries(), mode).header;
     const page = current.head + SLOT_MARKER + current.cue;
-    const rewritten = await ask(fill(MM_EDIT.template, { day: day.page, mode, page }), [
-      END_OF_PAGE_STOP,
-    ]);
+    const rewritten = await ask(
+      fill(MM_EDIT.template, { day: day.page, mode, page }),
+      [END_OF_PAGE_STOP],
+    );
     edits.push(
       await proposeEdit(writer, {
         mode,
@@ -728,26 +847,36 @@ export function namedRecall(
 ): readonly RecallHit[] {
   const wanted = query.trim().toLowerCase();
   const hippocampus = new RecordHippocampus(() => entries);
-  const ranked = hippocampus.recall({ pattern: query, limit: Math.max(limit, entries.length) });
+  const ranked = hippocampus.recall({
+    pattern: query,
+    limit: Math.max(limit, entries.length),
+  });
   // A name comes back by its name: an entry whose first line is the query ranks first.
   const named = ranked.filter((hit) => {
-    const first = hit.excerpt.split("\n").find((line) => line.trim().length > 0) ?? "";
+    const first =
+      hit.excerpt.split("\n").find((line) => line.trim().length > 0) ?? "";
     return first.trim().toLowerCase() === wanted;
   });
   const rest = ranked.filter((hit) => !named.includes(hit));
   const byHash = new Map(entries.map((entry) => [entry.hash, entry]));
   return [...named, ...rest].slice(0, limit).map((hit) => {
     const entry = byHash.get(hit.hash);
-    return entry === undefined ? hit : { ...hit, attribution: attributionOf(entry) };
+    return entry === undefined
+      ? hit
+      : { ...hit, attribution: attributionOf(entry) };
   });
 }
 
 /** How a Reach return reads on the page: data with provenance, not an instruction. */
-export function renderRecallReturn(query: string, hits: readonly RecallHit[]): string {
+export function renderRecallReturn(
+  query: string,
+  hits: readonly RecallHit[],
+): string {
   const head = `${RECALL_HEAD}${query}${RECALL_TAIL}\n`;
   if (hits.length === 0) return `${head}${RECALL_EMPTY}\n${RECALL_END}\n`;
   const blocks = hits.map(
-    (hit) => `${hit.attribution ?? `${hit.hash.slice(0, 16)} · ${hit.provenance}`}\n${hit.excerpt}`,
+    (hit) =>
+      `${hit.attribution ?? `${hit.hash.slice(0, 16)} · ${hit.provenance}`}\n${hit.excerpt}`,
   );
   return `${head}${blocks.join(RECALL_SEP)}\n${RECALL_END}\n`;
 }
@@ -758,7 +887,9 @@ export type HeardMessage = { readonly who: string; readonly words: string };
 /** How a `listen:` return reads on the page (bridge spec §3): served strings, byte for byte. */
 export function renderListenReturn(messages: readonly HeardMessage[]): string {
   if (messages.length === 0) return `${LISTEN_EMPTY}\n`;
-  const lines = messages.map((m) => fill(LISTEN_LINE, { who: m.who, words: m.words }));
+  const lines = messages.map((m) =>
+    fill(LISTEN_LINE, { who: m.who, words: m.words }),
+  );
   return `${LISTEN_HEAD}\n${lines.join("\n")}\n${LISTEN_END}\n`;
 }
 
@@ -771,7 +902,11 @@ export function recallQuery(line: string): string | undefined {
 /** Record a Reach fetch as a DERIVED recall entry (I3). */
 export async function recordNamedRecall(
   writer: Emp6Writer,
-  recall: { readonly runId: string; readonly query: string; readonly hits: readonly RecallHit[] },
+  recall: {
+    readonly runId: string;
+    readonly query: string;
+    readonly hits: readonly RecallHit[];
+  },
 ): Promise<Entry> {
   if (recall.hits.length === 0) {
     throw new TypeError("a recall re-presents at least one entry");

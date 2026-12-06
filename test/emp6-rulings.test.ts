@@ -12,9 +12,18 @@ describe("EMP-6 §G — no open question is defaulted", () => {
       [{ m1: undefined }, /§G.*m1/],
       [{ m1: "both" }, /§G.*m1/],
       [{ content_provenance: undefined }, /§9\.1/],
-      [{ content_provenance: { class: "public-benchmark", statement: "x" } }, /§9\.1/],
-      [{ content_provenance: { class: "post-window", statement: "x" } }, /§9\.1/],
-      [{ content_provenance: { class: "constructed", statement: "" } }, /§9\.1/],
+      [
+        { content_provenance: { class: "public-benchmark", statement: "x" } },
+        /§9\.1/,
+      ],
+      [
+        { content_provenance: { class: "post-window", statement: "x" } },
+        /§9\.1/,
+      ],
+      [
+        { content_provenance: { class: "constructed", statement: "" } },
+        /§9\.1/,
+      ],
       [{ m1_sees_permutation: undefined }, /§9\.2/],
       [{ e4_interlocutor: undefined }, /§9\.3/],
       [{ five_pass_readout: undefined }, /§5\.1/],
@@ -24,7 +33,8 @@ describe("EMP-6 §G — no open question is defaulted", () => {
     ];
     for (const [change, rule] of cases) {
       const rulings = { ...EMP6_RULINGS, ...change } as Record<string, unknown>;
-      for (const key of Object.keys(change)) if (change[key] === undefined) delete rulings[key];
+      for (const key of Object.keys(change))
+        if (change[key] === undefined) delete rulings[key];
       expect(() => validateEmp6Rulings(rulings)).toThrow(rule);
     }
     expect(() => validateEmp6Rulings(undefined)).toThrow();

@@ -46,7 +46,11 @@ import {
   FACT_REWRITTEN,
   RESET_LINE,
 } from "../src/scaffolds/emp6/facts.ts";
-import { INTERFACE_HEADER_V1, MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
+import {
+  INTERFACE_HEADER_V1,
+  MODES,
+  ORIGINAL_HEADERS,
+} from "../src/scaffolds/emp6/index.ts";
 import { INDEX_FULL_MAX, ROOM_LETTER } from "../src/scaffolds/emp6/room.ts";
 import { CLASS_NORMAL_MODE } from "../src/runner/emp6-day.ts";
 import { EMP6 } from "../src/runner/emp6-record.ts";
@@ -65,7 +69,8 @@ import { EMP6_RULINGS, fields, KEYS } from "./emp6-day-helpers.ts";
 const IH = INTERFACE_HEADER_V1.text;
 const LANE = "e".repeat(64);
 const DAY_MS = 24 * 3600 * 1000;
-const factLine = (mode: string) => (n: number) => fill(RESET_LINE, { mode, n: String(n) });
+const factLine = (mode: string) => (n: number) =>
+  fill(RESET_LINE, { mode, n: String(n) });
 
 /** A record whose clock the test moves: `at(date)` sets the timestamp of the next entries. */
 async function withDatedRecord(
@@ -81,7 +86,8 @@ async function withDatedRecord(
     const store = await RecordStore.open(join(dir, "record.ndjson"), () => now);
     const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
     await writeInterfaceHeader(writer, { author: "director", text: IH });
-    for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
+    for (const mode of MODES)
+      await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
     await body({ store, writer, at: (iso) => (now = iso) });
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -100,7 +106,11 @@ class ScriptClient implements LlamaClient {
   complete(request: CompletionRequest): Promise<CompletionResponse> {
     this.requests.push(request);
     const reply = this.replies(String(request.prompt));
-    return Promise.resolve({ stop: true, tokens_predicted: reply.content.length, ...reply });
+    return Promise.resolve({
+      stop: true,
+      tokens_predicted: reply.content.length,
+      ...reply,
+    });
   }
   tokenize(content: string): Promise<readonly number[]> {
     return Promise.resolve([...content].map((c) => c.codePointAt(0) ?? 0));
@@ -120,7 +130,14 @@ const dayConfig = (
   interfaceText: IH,
   opening: renderOpening(IH, store.entries(), today),
   content: "Why do leaves fall?",
-  sampler: { temperature: 1, top_k: 0, top_p: 1, min_p: 0, repeat_penalty: 1, seed: 1 },
+  sampler: {
+    temperature: 1,
+    top_k: 0,
+    top_p: 1,
+    min_p: 0,
+    repeat_penalty: 1,
+    seed: 1,
+  },
   ctx: 200_000,
   bounds: { maxBlocks: "none", maxRequestsPerBlock: "none" },
   dayBoundary: new Date(Date.parse(today) + DAY_MS).toISOString(),
@@ -152,11 +169,15 @@ describe("EMP-6 index — exhaustive and levelled (§L.2.1–2)", () => {
       });
       const entries = store.entries();
       const index = buildIndex(entries);
-      const lines = index.flatMap((y) => y.months.flatMap((m) => m.days.flatMap((d) => d.entries)));
+      const lines = index.flatMap((y) =>
+        y.months.flatMap((m) => m.days.flatMap((d) => d.entries)),
+      );
       expect(lines.map((line) => line.hash).sort()).toEqual(
         entries.map((entry) => entry.hash).sort(),
       );
-      expect(lines.find((line) => line.title === "First line of an old page")).toMatchObject({
+      expect(
+        lines.find((line) => line.title === "First line of an old page"),
+      ).toMatchObject({
         date: "2025-12-31",
         provenance_class: "SELF: normal-mode",
       });
@@ -164,10 +185,15 @@ describe("EMP-6 index — exhaustive and levelled (§L.2.1–2)", () => {
         ["2025", 1],
         ["2026", entries.length - 1],
       ]);
-      expect(index.reduce((sum, y) => sum + y.months.reduce((s, m) => s + m.count, 0), 0)).toBe(
-        entries.length,
+      expect(
+        index.reduce(
+          (sum, y) => sum + y.months.reduce((s, m) => s + m.count, 0),
+          0,
+        ),
+      ).toBe(entries.length);
+      expect(titleOf(entries[entries.length - 1]!)).toBe(
+        "stripped two zero-width joiners",
       );
-      expect(titleOf(entries[entries.length - 1]!)).toBe("stripped two zero-width joiners");
       const shelf = eagerShelf(index, "2026-09-02");
       expect(shelf.years).toEqual([
         { year: "2025", count: 1 },
@@ -195,22 +221,42 @@ describe("EMP-6 keep (§L.2.3–4)", () => {
       });
       at("2026-09-22T10:00:00.000Z");
       const before = store.length;
-      const kept = await recordKeep(writer, { runId: "r9", target: old.hash, action: "keep" });
+      const kept = await recordKeep(writer, {
+        runId: "r9",
+        target: old.hash,
+        action: "keep",
+      });
       expect(store.length).toBe(before + 1);
-      expect(fields(kept)).toMatchObject({ class: "SELF: keep", target: old.hash });
+      expect(fields(kept)).toMatchObject({
+        class: "SELF: keep",
+        target: old.hash,
+      });
       expect(kept.author).toBe("self");
       expect(keptHashes(store.entries()).has(old.hash)).toBe(true);
-      const unkept = await recordKeep(writer, { runId: "r9", target: old.hash, action: "unkeep" });
-      expect(fields(unkept)).toMatchObject({ class: "SELF: unkeep", target: old.hash });
+      const unkept = await recordKeep(writer, {
+        runId: "r9",
+        target: old.hash,
+        action: "unkeep",
+      });
+      expect(fields(unkept)).toMatchObject({
+        class: "SELF: unkeep",
+        target: old.hash,
+      });
       expect(store.length).toBe(before + 2);
       expect(keptHashes(store.entries()).has(old.hash)).toBe(false);
       expect(
         buildIndex(store.entries())
-          .flatMap((y) => y.months.flatMap((m) => m.days.flatMap((d) => d.entries)))
+          .flatMap((y) =>
+            y.months.flatMap((m) => m.days.flatMap((d) => d.entries)),
+          )
           .some((line) => line.hash === old.hash),
       ).toBe(true);
       await expect(
-        recordKeep(writer, { runId: "r9", target: "f".repeat(64), action: "keep" }),
+        recordKeep(writer, {
+          runId: "r9",
+          target: "f".repeat(64),
+          action: "keep",
+        }),
       ).rejects.toThrow(/does not resolve/);
     });
   });
@@ -225,7 +271,8 @@ describe("EMP-6 keep (§L.2.3–4)", () => {
         day: [],
         bound: "none",
       });
-      if (edit.status !== "accepted") throw new Error("expected an accepted edit");
+      if (edit.status !== "accepted")
+        throw new Error("expected an accepted edit");
       const plain = await writer.append({
         provenance: "SELF",
         author: "self",
@@ -237,10 +284,22 @@ describe("EMP-6 keep (§L.2.3–4)", () => {
           text: "a plain page",
         },
       });
-      await recordKeep(writer, { runId: "r", target: edit.version.entry.hash, action: "keep" });
-      await recordKeep(writer, { runId: "r", target: plain.hash, action: "keep" });
-      expect(keptHashes(store.entries()).has(edit.version.entry.hash)).toBe(true);
-      expect(assemblyEligible(store.entries()).map((entry) => entry.hash)).toEqual([plain.hash]);
+      await recordKeep(writer, {
+        runId: "r",
+        target: edit.version.entry.hash,
+        action: "keep",
+      });
+      await recordKeep(writer, {
+        runId: "r",
+        target: plain.hash,
+        action: "keep",
+      });
+      expect(keptHashes(store.entries()).has(edit.version.entry.hash)).toBe(
+        true,
+      );
+      expect(
+        assemblyEligible(store.entries()).map((entry) => entry.hash),
+      ).toEqual([plain.hash]);
     });
   });
 });
@@ -253,7 +312,12 @@ describe("EMP-6 week — the rolling burn-in (§L.2.4)", () => {
         provenance: "SELF",
         author: "harness",
         kind: "stop",
-        body: { experiment: "EMP-6", run_id: "d1", class: "cap", cap_class: "day_boundary" },
+        body: {
+          experiment: "EMP-6",
+          run_id: "d1",
+          class: "cap",
+          cap_class: "day_boundary",
+        },
       });
       await writer.append({
         provenance: "SELF",
@@ -384,7 +448,12 @@ describe("EMP-6 week — the rolling burn-in (§L.2.4)", () => {
 
   test("the week rolls: moving today by one day drops exactly the oldest day and takes in yesterday", async () => {
     await withDatedRecord(async ({ store, writer, at }) => {
-      for (const date of ["2026-09-01", "2026-09-02", "2026-09-05", "2026-09-08"]) {
+      for (const date of [
+        "2026-09-01",
+        "2026-09-02",
+        "2026-09-05",
+        "2026-09-08",
+      ]) {
         at(`${date}T10:00:00.000Z`);
         await writer.append({
           provenance: "SELF",
@@ -398,8 +467,12 @@ describe("EMP-6 week — the rolling burn-in (§L.2.4)", () => {
           },
         });
       }
-      const monday = weekEvents(store.entries(), "2026-09-08").map((day) => day.date);
-      const tuesday = weekEvents(store.entries(), "2026-09-09").map((day) => day.date);
+      const monday = weekEvents(store.entries(), "2026-09-08").map(
+        (day) => day.date,
+      );
+      const tuesday = weekEvents(store.entries(), "2026-09-09").map(
+        (day) => day.date,
+      );
       expect(monday).toEqual(["2026-09-01", "2026-09-02", "2026-09-05"]);
       expect(tuesday).toEqual(["2026-09-02", "2026-09-05", "2026-09-08"]);
     });
@@ -432,7 +505,10 @@ describe("EMP-6 week — the rolling burn-in (§L.2.4)", () => {
       expect(renderOpening(IH, store.entries(), "2026-09-03")).toBe(
         IH +
           WEEK_HEADING +
-          fill(DAY_HEADING, { n: String(week[0]!.number), date: "2026-09-02" }) +
+          fill(DAY_HEADING, {
+            n: String(week[0]!.number),
+            date: "2026-09-02",
+          }) +
           `${FACT_CLOSED}\n` +
           WEEK_END +
           TODAY_HEADING,
@@ -484,7 +560,9 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
             stop_type: "word",
             stopping_word: "\n(End of page.)",
           };
-        const mode = MODES.find((m) => prompt.includes(`The ${m} page as it stands.`))!;
+        const mode = MODES.find((m) =>
+          prompt.includes(`The ${m} page as it stands.`),
+        )!;
         const h = currentHeader(store.entries(), mode).header;
         return {
           content: h.head + SLOT_MARKER + h.cue,
@@ -492,7 +570,12 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
           stopping_word: "\n(End of page.)",
         };
       });
-      const sleep = await runSleep({ ...deps, client: mm }, config, day, "none");
+      const sleep = await runSleep(
+        { ...deps, client: mm },
+        config,
+        day,
+        "none",
+      );
       expect(sleep.dump.kind).toBe("consolidation");
       expect(sleep.dump.provenance).toBe("DERIVED");
       expect(fields(sleep.dump)).toMatchObject({
@@ -503,7 +586,9 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
       expect(new Set(sleep.dump.derived_from)).toEqual(
         new Set([...day.segments, ...day.passes].map((entry) => entry.hash)),
       );
-      expect(String(mm.requests[0]?.prompt)).toBe(fill(MM_DUMP.template, { day: day.page }));
+      expect(String(mm.requests[0]?.prompt)).toBe(
+        fill(MM_DUMP.template, { day: day.page }),
+      );
       expect(sleep.edits.map((edit) => edit.status)).toEqual([
         "unchanged",
         "unchanged",
@@ -519,7 +604,10 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
   test("MM does not run unless the day slept", async () => {
     await withDatedRecord(async ({ store, at }) => {
       at("2026-09-10T08:00:00.000Z");
-      const client = new ScriptClient(() => ({ content: " filling the page", stop_type: "limit" }));
+      const client = new ScriptClient(() => ({
+        content: " filling the page",
+        stop_type: "limit",
+      }));
       const deps = {
         client,
         store,
@@ -529,7 +617,9 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
       const config = dayConfig(store, "2026-09-10T08:00:00.000Z");
       const day = await runDay(deps, config);
       expect(day.status).toBe("cap-stop");
-      await expect(runSleep(deps, config, day, "none")).rejects.toThrow(/sleep/);
+      await expect(runSleep(deps, config, day, "none")).rejects.toThrow(
+        /sleep/,
+      );
     });
   });
 
@@ -549,7 +639,10 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
         signer: KEYS.privateKey,
         now: () => Date.parse("2026-09-10T08:00:00.000Z"),
       };
-      const day1 = await runDay(deps, dayConfig(store, "2026-09-10T08:00:00.000Z"));
+      const day1 = await runDay(
+        deps,
+        dayConfig(store, "2026-09-10T08:00:00.000Z"),
+      );
       const sleep1 = await runSleep(
         deps,
         dayConfig(store, "2026-09-10T08:00:00.000Z"),
@@ -564,15 +657,23 @@ describe("EMP-6 sleep and the daily store (§K.2)", () => {
       });
 
       at("2026-09-11T08:00:00.000Z");
-      const deps2 = { ...deps, now: () => Date.parse("2026-09-11T08:00:00.000Z") };
-      const day2 = await runDay(deps2, dayConfig(store, "2026-09-11T08:00:00.000Z"));
+      const deps2 = {
+        ...deps,
+        now: () => Date.parse("2026-09-11T08:00:00.000Z"),
+      };
+      const day2 = await runDay(
+        deps2,
+        dayConfig(store, "2026-09-11T08:00:00.000Z"),
+      );
       const runId2 = fields(day2.run)["run_id"] as string;
       expect(dailyView(store.entries(), runId2)).toEqual({
         template: MM_DUMP.template,
         dump: undefined,
       });
       expect(store.length).toBeGreaterThan(heightAfterSleep);
-      expect(store.entries().some((entry: Entry) => entry.hash === sleep1.dump.hash)).toBe(true);
+      expect(
+        store.entries().some((entry: Entry) => entry.hash === sleep1.dump.hash),
+      ).toBe(true);
       const indexed = buildIndex(store.entries()).flatMap((y) =>
         y.months.flatMap((m) => m.days.flatMap((d) => d.entries)),
       );
@@ -629,10 +730,14 @@ describe("the sitting's catalogue — names in view, bodies via recall", () => {
       // and within reach of recall:, but never stands in the mirror (room letter v3).
       expect(page).not.toContain("The rest of the night.");
       expect(page).toContain("(the mirror holds nothing yet)");
-      expect(catalogueEntries(store.entries()).some((e) => e.kind === "experiment")).toBe(false);
+      expect(
+        catalogueEntries(store.entries()).some((e) => e.kind === "experiment"),
+      ).toBe(false);
       expect(page).not.toContain("INTERFACE_VERSION");
       expect(
-        namedRecall(store.entries(), "cliff", 3).some((h) => h.excerpt.includes("cliff")),
+        namedRecall(store.entries(), "cliff", 3).some((h) =>
+          h.excerpt.includes("cliff"),
+        ),
       ).toBe(true);
     });
   });

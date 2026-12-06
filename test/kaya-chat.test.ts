@@ -21,16 +21,21 @@ describe("kaya chat landing", () => {
   test("titles name the letter; bodies stay off the title line", () => {
     expect(chatTitle("dm", "fable")).toBe("fable, a letter.");
     expect(chatTitle("feed", "grok")).toBe("grok, on the feed.");
-    expect(chatPageText({ kind: "dm", from: "fable", body: "the cliff holds." })).toBe(
-      "fable, a letter.\nthe cliff holds.",
-    );
+    expect(
+      chatPageText({ kind: "dm", from: "fable", body: "the cliff holds." }),
+    ).toBe("fable, a letter.\nthe cliff holds.");
   });
 
   test("hello acks and errors are not envelopes", () => {
     expect(parseChatEnvelope({ ok: true, id: "kaya" })).toBeUndefined();
     expect(parseChatEnvelope({ ok: false, error: "taken" })).toBeUndefined();
     expect(
-      parseChatEnvelope({ kind: "dm", from: "fable", body: "hi", body_sha256: "a".repeat(64) }),
+      parseChatEnvelope({
+        kind: "dm",
+        from: "fable",
+        body: "hi",
+        body_sha256: "a".repeat(64),
+      }),
     ).toEqual({
       kind: "dm",
       from: "fable",
@@ -44,28 +49,40 @@ describe("kaya chat landing", () => {
     const url = new URL(signed);
     expect(url.searchParams.get("ts")).toMatch(/^[0-9]+$/);
     expect(url.searchParams.get("sig")).toMatch(/^[0-9a-f]{64}$/);
-    expect(signChatWsUrl("ws://127.0.0.1:9210/chat/ws", "")).toBe("ws://127.0.0.1:9210/chat/ws");
+    expect(signChatWsUrl("ws://127.0.0.1:9210/chat/ws", "")).toBe(
+      "ws://127.0.0.1:9210/chat/ws",
+    );
   });
 
   test("CHAT_TARGET local vs host; host URL is never defaulted", () => {
     expect(resolveChatWsUrl({})).toBe("ws://127.0.0.1:9210/chat/ws");
-    expect(resolveChatWsUrl({ CHAT_WS_URL: "ws://127.0.0.1:9211/chat/ws" })).toBe(
-      "ws://127.0.0.1:9211/chat/ws",
-    );
     expect(
-      resolveChatWsUrl({ CHAT_TARGET: "host", CHAT_WS_URL_HOST: "ws://10.0.0.9:9210/chat/ws" }),
+      resolveChatWsUrl({ CHAT_WS_URL: "ws://127.0.0.1:9211/chat/ws" }),
+    ).toBe("ws://127.0.0.1:9211/chat/ws");
+    expect(
+      resolveChatWsUrl({
+        CHAT_TARGET: "host",
+        CHAT_WS_URL_HOST: "ws://10.0.0.9:9210/chat/ws",
+      }),
     ).toBe("ws://10.0.0.9:9210/chat/ws");
-    expect(() => resolveChatWsUrl({ CHAT_TARGET: "host" })).toThrow(/CHAT_WS_URL_HOST/);
+    expect(() => resolveChatWsUrl({ CHAT_TARGET: "host" })).toThrow(
+      /CHAT_WS_URL_HOST/,
+    );
   });
 
   test("the production chat bus is refused in every mode (never the production bus, 2026-09-18)", () => {
-    expect(() => resolveChatWsUrl({ CHAT_WS_URL: "ws://127.0.0.1:9110/chat/ws" })).toThrow(
-      /production chat bus/,
-    );
     expect(() =>
-      resolveChatWsUrl({ CHAT_TARGET: "host", CHAT_WS_URL_HOST: "ws://10.0.0.9:9110/chat/ws" }),
+      resolveChatWsUrl({ CHAT_WS_URL: "ws://127.0.0.1:9110/chat/ws" }),
     ).toThrow(/production chat bus/);
-    expect(() => assertNotProductionBus("ws://127.0.0.1:9110/chat/ws")).toThrow(/9110/);
+    expect(() =>
+      resolveChatWsUrl({
+        CHAT_TARGET: "host",
+        CHAT_WS_URL_HOST: "ws://10.0.0.9:9110/chat/ws",
+      }),
+    ).toThrow(/production chat bus/);
+    expect(() => assertNotProductionBus("ws://127.0.0.1:9110/chat/ws")).toThrow(
+      /9110/,
+    );
     expect(assertNotProductionBus("ws://127.0.0.1:9210/chat/ws")).toBe(
       "ws://127.0.0.1:9210/chat/ws",
     );
@@ -84,8 +101,12 @@ describe("kaya chat landing", () => {
       expect(landed.stripLog?.kind).toBe("strip_log");
       expect(landed.stripLog?.provenance).toBe("SELF");
       expect(landed.stripLog!.seq).toBeLessThan(landed.letter.seq);
-      const log = (landed.stripLog!.body as { strip_log: { rule: string }[] }).strip_log;
-      expect(log.map((row) => row.rule)).toEqual(["html_comment", "hidden_unicode"]);
+      const log = (landed.stripLog!.body as { strip_log: { rule: string }[] })
+        .strip_log;
+      expect(log.map((row) => row.rule)).toEqual([
+        "html_comment",
+        "hidden_unicode",
+      ]);
       const body = landed.letter.body as {
         text: string;
         raw_sha256: string;

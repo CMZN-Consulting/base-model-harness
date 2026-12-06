@@ -21,7 +21,9 @@ export async function* streamCompletion(
     ...(signal !== undefined ? { signal } : {}),
   });
   if (!response.ok || response.body === null) {
-    throw new Error(`llama.cpp /completion: HTTP ${response.status} ${await response.text()}`);
+    throw new Error(
+      `llama.cpp /completion: HTTP ${response.status} ${await response.text()}`,
+    );
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -46,7 +48,9 @@ export async function* streamCompletion(
       yield {
         content: typeof parsed.content === "string" ? parsed.content : "",
         stop: parsed.stop === true,
-        ...(typeof parsed.stop_type === "string" ? { stop_type: parsed.stop_type } : {}),
+        ...(typeof parsed.stop_type === "string"
+          ? { stop_type: parsed.stop_type }
+          : {}),
         ...(typeof parsed.stopping_word === "string"
           ? { stopping_word: parsed.stopping_word }
           : {}),
@@ -69,7 +73,9 @@ export async function slotAction(
     body: JSON.stringify({ filename }),
   });
   if (!response.ok) {
-    throw new Error(`llama.cpp /slots: HTTP ${response.status} ${await response.text()}`);
+    throw new Error(
+      `llama.cpp /slots: HTTP ${response.status} ${await response.text()}`,
+    );
   }
   return (await response.json()) as Record<string, unknown>;
 }

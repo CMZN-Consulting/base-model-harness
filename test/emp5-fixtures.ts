@@ -10,9 +10,17 @@ import type {
   LlamaClient,
 } from "../src/sampler/llama-client.ts";
 import type { SamplerParams } from "../src/runner/emp5.ts";
-import type { AnswerFrame, EFrame, M1Frame, QuestionItem } from "../src/scaffolds/emp5/frame.ts";
+import type {
+  AnswerFrame,
+  EFrame,
+  M1Frame,
+  QuestionItem,
+} from "../src/scaffolds/emp5/frame.ts";
 
-const NO_RETRIEVAL = { version: "none/1", description: "fixture: nothing is retrieved" } as const;
+const NO_RETRIEVAL = {
+  version: "none/1",
+  description: "fixture: nothing is retrieved",
+} as const;
 
 function eFrame(id: EFrame["id"]): EFrame {
   return {
@@ -29,7 +37,12 @@ function eFrame(id: EFrame["id"]): EFrame {
   };
 }
 
-export const E_FRAMES: readonly EFrame[] = [eFrame("E1"), eFrame("E2"), eFrame("E3"), eFrame("E4")];
+export const E_FRAMES: readonly EFrame[] = [
+  eFrame("E1"),
+  eFrame("E2"),
+  eFrame("E3"),
+  eFrame("E4"),
+];
 
 export const S0_FRAME: AnswerFrame = {
   id: "S0",
@@ -82,17 +95,28 @@ export const clock = (): string => "2026-09-14T00:00:00.000Z";
 export class SpyClient implements LlamaClient {
   readonly requests: CompletionRequest[] = [];
 
-  constructor(private readonly answer: (request: CompletionRequest, index: number) => string) {}
+  constructor(
+    private readonly answer: (
+      request: CompletionRequest,
+      index: number,
+    ) => string,
+  ) {}
 
   complete(request: CompletionRequest): Promise<CompletionResponse> {
     const index = this.requests.length;
     this.requests.push(request);
     const content = this.answer(request, index);
-    return Promise.resolve({ content, stop: true, tokens_predicted: content.length });
+    return Promise.resolve({
+      content,
+      stop: true,
+      tokens_predicted: content.length,
+    });
   }
 
   tokenize(content: string): Promise<readonly number[]> {
-    return Promise.resolve([...content].map((char) => char.codePointAt(0) ?? 0));
+    return Promise.resolve(
+      [...content].map((char) => char.codePointAt(0) ?? 0),
+    );
   }
 
   health(): Promise<Health> {

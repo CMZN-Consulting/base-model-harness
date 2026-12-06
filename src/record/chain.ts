@@ -26,7 +26,11 @@ import {
 } from "./entry.ts";
 
 export type ChainCheck =
-  | { readonly ok: true; readonly height: number; readonly head: Entry | undefined }
+  | {
+      readonly ok: true;
+      readonly height: number;
+      readonly head: Entry | undefined;
+    }
   | { readonly ok: false; readonly seq: number; readonly reason: string };
 
 /** The hash preimage of an entry: its fields without `hash` and `sig`, nothing else. */
@@ -39,7 +43,9 @@ export function hashPreimage(entry: Unhashed | Entry): Unhashed {
     author: entry.author,
     kind: entry.kind,
     body: entry.body,
-    ...(entry.derived_from !== undefined ? { derived_from: entry.derived_from } : {}),
+    ...(entry.derived_from !== undefined
+      ? { derived_from: entry.derived_from }
+      : {}),
   };
   return preimage;
 }
@@ -66,24 +72,31 @@ export function validateFields(
   if (candidate.ts !== undefined && Number.isNaN(Date.parse(candidate.ts))) {
     return `ts does not parse: ${candidate.ts}`;
   }
-  if ((candidate as { readonly body?: unknown }).body === undefined) return "body is required";
+  if ((candidate as { readonly body?: unknown }).body === undefined)
+    return "body is required";
 
   const refs = candidate.derived_from;
   switch (candidate.provenance) {
     case "SELF":
-      if (refs !== undefined && refs.length > 0) return "SELF must not carry derived_from";
+      if (refs !== undefined && refs.length > 0)
+        return "SELF must not carry derived_from";
       break;
     case "DERIVED":
-      if (refs === undefined || refs.length === 0) return "DERIVED requires derived_from";
+      if (refs === undefined || refs.length === 0)
+        return "DERIVED requires derived_from";
       for (const ref of refs) {
-        if (!isHex64(ref)) return `derived_from contains a malformed hash: ${String(ref)}`;
-        if (!known.has(ref)) return `derived_from does not resolve in this record: ${ref}`;
+        if (!isHex64(ref))
+          return `derived_from contains a malformed hash: ${String(ref)}`;
+        if (!known.has(ref))
+          return `derived_from does not resolve in this record: ${ref}`;
       }
       break;
     case "EXTERNAL_RECORD":
-      if (refs === undefined || refs.length === 0) return "EXTERNAL_RECORD requires derived_from";
+      if (refs === undefined || refs.length === 0)
+        return "EXTERNAL_RECORD requires derived_from";
       for (const ref of refs) {
-        if (!isHex64(ref)) return `derived_from contains a malformed hash: ${String(ref)}`;
+        if (!isHex64(ref))
+          return `derived_from contains a malformed hash: ${String(ref)}`;
       }
       break;
   }
@@ -105,7 +118,8 @@ export function makeEntry(
 ): Entry {
   const known = new Set(entries.map((entry) => entry.hash));
   const reason = validateFields(draft, known);
-  if (reason !== undefined) throw new TypeError(`invalid entry draft: ${reason}`);
+  if (reason !== undefined)
+    throw new TypeError(`invalid entry draft: ${reason}`);
   const previous = head(entries);
   const unhashed: Unhashed = {
     seq: entries.length,
@@ -115,7 +129,9 @@ export function makeEntry(
     author: draft.author,
     kind: draft.kind,
     body: draft.body,
-    ...(draft.derived_from !== undefined ? { derived_from: draft.derived_from } : {}),
+    ...(draft.derived_from !== undefined
+      ? { derived_from: draft.derived_from }
+      : {}),
   };
   return { ...unhashed, hash: computeHash(unhashed) };
 }
@@ -126,18 +142,33 @@ export function verifyChain(entries: readonly Entry[]): ChainCheck {
   for (let index = 0; index < entries.length; index += 1) {
     const entry = entries[index] as Entry;
     if (entry.seq !== index) {
-      return { ok: false, seq: index, reason: `seq ${entry.seq} at position ${index}` };
+      return {
+        ok: false,
+        seq: index,
+        reason: `seq ${entry.seq} at position ${index}`,
+      };
     }
-    const expectedPrev = index === 0 ? GENESIS_PREV_HASH : (entries[index - 1] as Entry).hash;
+    const expectedPrev =
+      index === 0 ? GENESIS_PREV_HASH : (entries[index - 1] as Entry).hash;
     if (entry.prev_hash !== expectedPrev) {
-      return { ok: false, seq: index, reason: "prev_hash does not link to the previous entry" };
+      return {
+        ok: false,
+        seq: index,
+        reason: "prev_hash does not link to the previous entry",
+      };
     }
     const fieldReason = validateFields(entry, known);
-    if (fieldReason !== undefined) return { ok: false, seq: index, reason: fieldReason };
+    if (fieldReason !== undefined)
+      return { ok: false, seq: index, reason: fieldReason };
     if (computeHash(entry) !== entry.hash) {
-      return { ok: false, seq: index, reason: "hash does not match the entry's content" };
+      return {
+        ok: false,
+        seq: index,
+        reason: "hash does not match the entry's content",
+      };
     }
-    if (known.has(entry.hash)) return { ok: false, seq: index, reason: "duplicate hash" };
+    if (known.has(entry.hash))
+      return { ok: false, seq: index, reason: "duplicate hash" };
     known.add(entry.hash);
   }
   return { ok: true, height: entries.length, head: head(entries) };
@@ -149,7 +180,10 @@ export function signEntry(entry: Entry, privateKey: KeyObject): Entry {
   return { ...entry, sig: signature.toString("base64") };
 }
 
-export function verifyEntrySignature(entry: Entry, publicKey: KeyObject): boolean {
+export function verifyEntrySignature(
+  entry: Entry,
+  publicKey: KeyObject,
+): boolean {
   if (entry.sig === undefined || !isHex64(entry.hash)) return false;
   try {
     return verify(

@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { pairedReadings } from "../src/measure/steering-paired.ts";
-import type { KlResult, SteeringReport, SubjectReport } from "../src/measure/steering.ts";
+import type {
+  KlResult,
+  SteeringReport,
+  SubjectReport,
+} from "../src/measure/steering.ts";
 
 const BOOTSTRAP = { resamples: 500, seed: 1, level: 0.95 };
 const known = (kl: number): KlResult => ({
@@ -10,9 +14,16 @@ const known = (kl: number): KlResult => ({
   rest_framed: 0,
   rest_bare: 0,
 });
-const unknown: KlResult = { status: "UNKNOWN", reason: "no candidate list returned" };
+const unknown: KlResult = {
+  status: "UNKNOWN",
+  reason: "no candidate list returned",
+};
 
-function subject(key: string, values: readonly KlResult[], tokens: number): SubjectReport {
+function subject(
+  key: string,
+  values: readonly KlResult[],
+  tokens: number,
+): SubjectReport {
   return {
     key,
     frame_hash: "0".repeat(64),
@@ -54,11 +65,31 @@ function report(subjects: readonly SubjectReport[]): SteeringReport {
 
 describe("§5.2 paired reading against S0", () => {
   test("a frame that shifts more than S0 on every shared context is COARSENED ABOVE S0; one that does not is NOT ABOVE S0", () => {
-    const s0 = subject("S0", [known(0.1), known(0.2), known(0.3), known(0.2)], 20);
-    const strong = subject("E1", [known(0.5), known(0.6), known(0.7), known(0.4)], 60);
-    const same = subject("E2", [known(0.1), known(0.2), known(0.3), known(0.2)], 55);
-    const mixed = subject("E3", [known(0.3), known(0.0), known(0.5), known(0.1)], 50);
-    const readings = pairedReadings(report([strong, same, mixed, s0]), "S0", ["E1", "E2", "E3"]);
+    const s0 = subject(
+      "S0",
+      [known(0.1), known(0.2), known(0.3), known(0.2)],
+      20,
+    );
+    const strong = subject(
+      "E1",
+      [known(0.5), known(0.6), known(0.7), known(0.4)],
+      60,
+    );
+    const same = subject(
+      "E2",
+      [known(0.1), known(0.2), known(0.3), known(0.2)],
+      55,
+    );
+    const mixed = subject(
+      "E3",
+      [known(0.3), known(0.0), known(0.5), known(0.1)],
+      50,
+    );
+    const readings = pairedReadings(report([strong, same, mixed, s0]), "S0", [
+      "E1",
+      "E2",
+      "E3",
+    ]);
     const byKey = new Map(readings.map((reading) => [reading.key, reading]));
     expect(byKey.get("E1")?.paired).toMatchObject({
       pairs: 4,

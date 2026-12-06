@@ -12,7 +12,9 @@ export const DIGEST_BYTES = 32;
 
 export function digest32(bytes: Uint8Array): Digest32 {
   if (bytes.length !== DIGEST_BYTES) {
-    throw new RangeError(`a digest is exactly ${DIGEST_BYTES} bytes, got ${bytes.length}`);
+    throw new RangeError(
+      `a digest is exactly ${DIGEST_BYTES} bytes, got ${bytes.length}`,
+    );
   }
   return Uint8Array.from(bytes) as Digest32;
 }

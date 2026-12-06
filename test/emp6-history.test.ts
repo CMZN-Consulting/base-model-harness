@@ -10,9 +10,17 @@ import {
   registerOriginal,
   writeInterfaceHeader,
 } from "../src/runner/emp6-headers.ts";
-import { commitHistory, historyViews, sentenceLines } from "../src/runner/emp6-history.ts";
+import {
+  commitHistory,
+  historyViews,
+  sentenceLines,
+} from "../src/runner/emp6-history.ts";
 import { Emp6Writer } from "../src/runner/emp6-record.ts";
-import { INTERFACE_HEADER_V1, MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
+import {
+  INTERFACE_HEADER_V1,
+  MODES,
+  ORIGINAL_HEADERS,
+} from "../src/scaffolds/emp6/index.ts";
 import { SLOT_MARKER } from "../src/scaffolds/emp6/mm.ts";
 import { fields, KEYS, withStore } from "./emp6-day-helpers.ts";
 
@@ -21,7 +29,8 @@ const TODAY = "2026-09-14";
 
 function git(dir: string, ...args: string[]): string {
   const run = Bun.spawnSync(["git", "-C", dir, ...args], { stderr: "pipe" });
-  if (run.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${run.stderr.toString()}`);
+  if (run.exitCode !== 0)
+    throw new Error(`git ${args.join(" ")}: ${run.stderr.toString()}`);
   return run.stdout.toString().trim();
 }
 
@@ -33,8 +42,12 @@ async function withHistory(
     git(repoDir, "init", "-q");
     await withStore(async (store) => {
       const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
-      await writeInterfaceHeader(writer, { author: "director", text: INTERFACE_HEADER_V1.text });
-      for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
+      await writeInterfaceHeader(writer, {
+        author: "director",
+        text: INTERFACE_HEADER_V1.text,
+      });
+      for (const mode of MODES)
+        await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
       await body({ writer, repoDir });
     });
   } finally {
@@ -61,12 +74,22 @@ describe("EMP-6 history repo (§K.3, §L.5)", () => {
         expect(views[`headers/${mode}.lines.txt`]).toBeString();
       }
       expect(views["headers/critical.lines.txt"]).toBe(
-        sentenceLines(`A first sentence. A second one? ${SLOT_MARKER}\n\nA cue.`),
+        sentenceLines(
+          `A first sentence. A second one? ${SLOT_MARKER}\n\nA cue.`,
+        ),
       );
-      expect(sentenceLines("One. Two? Three! Four")).toBe("One.\nTwo?\nThree!\nFour\n");
-      expect(Object.keys(views).some((path) => path.startsWith("daily/"))).toBe(true);
-      expect(Object.keys(views).some((path) => path.startsWith("weekly/"))).toBe(true);
-      expect(Object.keys(views).some((path) => path.startsWith("longterm/"))).toBe(true);
+      expect(sentenceLines("One. Two? Three! Four")).toBe(
+        "One.\nTwo?\nThree!\nFour\n",
+      );
+      expect(Object.keys(views).some((path) => path.startsWith("daily/"))).toBe(
+        true,
+      );
+      expect(
+        Object.keys(views).some((path) => path.startsWith("weekly/")),
+      ).toBe(true);
+      expect(
+        Object.keys(views).some((path) => path.startsWith("longterm/")),
+      ).toBe(true);
     });
   });
 
@@ -105,7 +128,10 @@ describe("EMP-6 history repo (§K.3, §L.5)", () => {
       });
       expect(first.status).toBe("committed");
       const commits = git(repoDir, "rev-list", "--count", "HEAD");
-      const drifted = { ...views, "headers/skeptical.json": `${views["headers/skeptical.json"]} ` };
+      const drifted = {
+        ...views,
+        "headers/skeptical.json": `${views["headers/skeptical.json"]} `,
+      };
       const extra = { ...views, "headers/unreviewed.txt": "text" };
       const { ["weekly/week.txt"]: _missing, ...missing } = views;
       for (const files of [drifted, extra, missing]) {
@@ -118,7 +144,10 @@ describe("EMP-6 history repo (§K.3, §L.5)", () => {
         });
         expect(outcome.status).toBe("refused");
         if (outcome.status !== "refused") return;
-        expect(fields(outcome.entry)).toMatchObject({ type: "HISTORY_REFUSAL", day: 2 });
+        expect(fields(outcome.entry)).toMatchObject({
+          type: "HISTORY_REFUSAL",
+          day: 2,
+        });
         expect(verifyEntrySignature(outcome.entry, KEYS.publicKey)).toBe(true);
       }
       expect(git(repoDir, "rev-list", "--count", "HEAD")).toBe(commits);
@@ -139,7 +168,9 @@ describe("EMP-6 history repo (§K.3, §L.5)", () => {
           files: views,
         }),
       ).rejects.toThrow(/role/);
-      expect(Bun.spawnSync(["git", "-C", repoDir, "rev-parse", "HEAD"]).exitCode).not.toBe(0);
+      expect(
+        Bun.spawnSync(["git", "-C", repoDir, "rev-parse", "HEAD"]).exitCode,
+      ).not.toBe(0);
     });
   });
 
@@ -148,7 +179,10 @@ describe("EMP-6 history repo (§K.3, §L.5)", () => {
     for (const file of await readdir(dir)) {
       if (!file.endsWith(".ts") || file === "emp6-history.ts") continue;
       const source = await readFile(join(dir, file), "utf8");
-      expect({ file, reads: source.includes("emp6-history") }).toEqual({ file, reads: false });
+      expect({ file, reads: source.includes("emp6-history") }).toEqual({
+        file,
+        reads: false,
+      });
     }
   });
 });

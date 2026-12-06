@@ -7,7 +7,8 @@
 import type { Proposal } from "./proposal.ts";
 
 export type ValidationResult =
-  { readonly valid: true } | { readonly valid: false; readonly reasons: readonly string[] };
+  | { readonly valid: true }
+  | { readonly valid: false; readonly reasons: readonly string[] };
 
 export interface ProposalValidator {
   validate(proposal: Proposal): ValidationResult;

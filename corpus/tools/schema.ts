@@ -3,7 +3,13 @@
 export const CLAIMS = ["C1", "C2", "C3", "C4", "C5"] as const;
 export type Claim = (typeof CLAIMS)[number];
 
-export const DECISIONS = ["include", "exclude", "umbrella-covered", "pending", "retired"] as const;
+export const DECISIONS = [
+  "include",
+  "exclude",
+  "umbrella-covered",
+  "pending",
+  "retired",
+] as const;
 export type Decision = (typeof DECISIONS)[number];
 
 export const STANCES = ["for", "against", "mixed", "null", "methods"] as const;

@@ -16,10 +16,22 @@ import { sha256Hex } from "../record/canonical.ts";
 import type { Entry } from "../record/entry.ts";
 import type { LlamaClient } from "../sampler/llama-client.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
-import { FACT_REWRITE_NOT_TAKEN_UP, FACT_REWRITTEN } from "../scaffolds/emp6/facts.ts";
+import {
+  FACT_REWRITE_NOT_TAKEN_UP,
+  FACT_REWRITTEN,
+} from "../scaffolds/emp6/facts.ts";
 import { INTERFACE_HEADER_V5 } from "../scaffolds/emp6/interface.ts";
-import { HAND_OVER, NONE_LINE, RETURN_LINE, SPEAKERS } from "../scaffolds/emp6/markers.ts";
-import { END_OF_PAGE_STOP, MM_EDIT, SLOT_MARKER } from "../scaffolds/emp6/mm.ts";
+import {
+  HAND_OVER,
+  NONE_LINE,
+  RETURN_LINE,
+  SPEAKERS,
+} from "../scaffolds/emp6/markers.ts";
+import {
+  END_OF_PAGE_STOP,
+  MM_EDIT,
+  SLOT_MARKER,
+} from "../scaffolds/emp6/mm.ts";
 import { MODES, type Mode } from "../scaffolds/emp6/modes.ts";
 import { ORIGINAL_HEADERS } from "../scaffolds/emp6/index.ts";
 import { MINDFUL_NEEDS_PAGE, WAY_MINDFUL } from "../scaffolds/emp6/tools.ts";
@@ -73,9 +85,13 @@ export function parseReachLine(line: string): ReachRequest | undefined {
   if (m === null) return undefined;
   const rest = (m[1] ?? "").trim();
   const colon = rest.indexOf(":");
-  const name = (colon === -1 ? rest : rest.slice(0, colon)).trim().toLowerCase();
+  const name = (colon === -1 ? rest : rest.slice(0, colon))
+    .trim()
+    .toLowerCase();
   const subject = colon === -1 ? undefined : rest.slice(colon + 1).trim();
-  const mode = (MODES as readonly string[]).includes(name) ? (name as Mode) : undefined;
+  const mode = (MODES as readonly string[]).includes(name)
+    ? (name as Mode)
+    : undefined;
   return {
     line,
     name,
@@ -89,7 +105,8 @@ export function parseReachLine(line: string): ReachRequest | undefined {
 export function gatherRequests(content: string): readonly ReachRequest[] {
   const lines = content.split("\n");
   let start = lines.length;
-  while (start > 0 && REACH_LINE.test((lines[start - 1] as string).trim())) start -= 1;
+  while (start > 0 && REACH_LINE.test((lines[start - 1] as string).trim()))
+    start -= 1;
   return lines
     .slice(start)
     .map((line) => parseReachLine(line))
@@ -152,10 +169,18 @@ export type ReachDeps = {
 function headerFor(
   entries: readonly Entry[],
   mode: Mode,
-): { readonly header: PrivateHeader; readonly version: number; readonly hash: string } {
+): {
+  readonly header: PrivateHeader;
+  readonly version: number;
+  readonly hash: string;
+} {
   try {
     const current = headerInForce(entries, mode);
-    return { header: current.header, version: current.version, hash: current.hash };
+    return {
+      header: current.header,
+      version: current.version,
+      hash: current.hash,
+    };
   } catch {
     return { header: ORIGINAL_HEADERS[mode], version: 1, hash: "" };
   }
@@ -173,7 +198,10 @@ async function speakOnce(
   const header = version.header;
   const prompt = passPrompt(INTERFACE_HEADER_V5.text, header, subject);
   const tokens = await deps.client.tokenize(prompt);
-  const room = Math.max(1, Math.min(PASS_BURST, (deps.ctx ?? 8192) - tokens.length - 1));
+  const room = Math.max(
+    1,
+    Math.min(PASS_BURST, (deps.ctx ?? 8192) - tokens.length - 1),
+  );
   const response = await deps.client.complete({
     prompt,
     n_predict: room,
@@ -182,12 +210,21 @@ async function speakOnce(
     top_p: deps.sampler?.top_p ?? 0.95,
     cache_prompt: false,
     stream: false,
-    stop: [header.interlocutorTag, NESTED_STOP, `\n${HAND_OVER}`, `\n${RETURN_LINE}`],
+    stop: [
+      header.interlocutorTag,
+      NESTED_STOP,
+      `\n${HAND_OVER}`,
+      `\n${RETURN_LINE}`,
+    ],
   });
   const at = response.content.indexOf(header.interlocutorTag);
-  const kept = (at === -1 ? response.content : response.content.slice(0, at)).trimEnd();
+  const kept = (
+    at === -1 ? response.content : response.content.slice(0, at)
+  ).trimEnd();
   const imagined =
-    at === -1 ? undefined : response.content.slice(at + header.interlocutorTag.length);
+    at === -1
+      ? undefined
+      : response.content.slice(at + header.interlocutorTag.length);
   const handedTo =
     response.stopping_word === NESTED_STOP
       ? "nested"
@@ -201,7 +238,9 @@ async function speakOnce(
     kept,
     ...(imagined !== undefined && imagined.length > 0 ? { imagined } : {}),
     ended: response.stop_type ?? "none",
-    ...(response.stopping_word !== undefined ? { stopping_word: response.stopping_word } : {}),
+    ...(response.stopping_word !== undefined
+      ? { stopping_word: response.stopping_word }
+      : {}),
     ...(handedTo !== undefined ? { handed_to: handedTo } : {}),
     hop,
     subject_sha256: sha256Hex(subject),
@@ -223,7 +262,8 @@ async function nextHandOver(
 ): Promise<ReachRequest | undefined> {
   const entries = deps.entries();
   const header = headerFor(entries, mode).header;
-  const prompt = passPrompt(INTERFACE_HEADER_V5.text, header, subject) + kept + NESTED_STOP;
+  const prompt =
+    passPrompt(INTERFACE_HEADER_V5.text, header, subject) + kept + NESTED_STOP;
   const response = await deps.client.complete({
     prompt,
     n_predict: 24,
@@ -245,12 +285,18 @@ async function rewritePage(
   hop: number,
 ): Promise<MindfulPass> {
   if (deps.writer === undefined || deps.bound === undefined) {
-    throw new TypeError("the mindful way needs a writer and a stated size bound");
+    throw new TypeError(
+      "the mindful way needs a writer and a stated size bound",
+    );
   }
   const entries = deps.entries();
   const current = headerInForce(entries, page);
   const pageText = current.header.head + SLOT_MARKER + current.header.cue;
-  const prompt = fill(MM_EDIT.template, { day: subject, mode: page, page: pageText });
+  const prompt = fill(MM_EDIT.template, {
+    day: subject,
+    mode: page,
+    page: pageText,
+  });
   const tokens = await deps.client.tokenize(prompt);
   const room = Math.max(1, (deps.ctx ?? 8192) - tokens.length - 1);
   const response = await deps.client.complete({
@@ -333,7 +379,12 @@ export async function speakReachedWaysDetailed(
       current = next;
     }
   }
-  return { joined: `${blocks.join("")}${RETURN_LINE}\n`, passes, mindful, unknown };
+  return {
+    joined: `${blocks.join("")}${RETURN_LINE}\n`,
+    passes,
+    mindful,
+    unknown,
+  };
 }
 
 /** The joined block alone, for callers that keep the older shape. */
@@ -343,5 +394,10 @@ export async function speakReachedWays(
   content: string,
   ctx = 8192,
 ): Promise<string> {
-  return (await speakReachedWaysDetailed({ client, entries: () => entries, ctx }, content)).joined;
+  return (
+    await speakReachedWaysDetailed(
+      { client, entries: () => entries, ctx },
+      content,
+    )
+  ).joined;
 }

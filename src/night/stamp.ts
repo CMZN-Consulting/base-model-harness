@@ -24,13 +24,20 @@ function mac(key: StampKey, payload: JsonValue): Buffer {
   return createHmac("sha256", key).update(canonicalize(payload)).digest();
 }
 
-export function createStamp<T extends JsonValue>(key: StampKey, payload: T): Stamped<T> {
+export function createStamp<T extends JsonValue>(
+  key: StampKey,
+  payload: T,
+): Stamped<T> {
   return { payload, stamp: mac(key, payload).toString("hex") };
 }
 
 /** Constant-time verification; malformed stamps fail closed. */
-export function verifyStamp<T extends JsonValue>(key: StampKey, stamped: Stamped<T>): boolean {
-  if (typeof stamped.stamp !== "string" || !STAMP_HEX.test(stamped.stamp)) return false;
+export function verifyStamp<T extends JsonValue>(
+  key: StampKey,
+  stamped: Stamped<T>,
+): boolean {
+  if (typeof stamped.stamp !== "string" || !STAMP_HEX.test(stamped.stamp))
+    return false;
   const given = Buffer.from(stamped.stamp, "hex");
   const expected = mac(key, stamped.payload);
   return given.length === expected.length && timingSafeEqual(given, expected);

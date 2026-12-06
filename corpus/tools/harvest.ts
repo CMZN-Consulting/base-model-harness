@@ -21,7 +21,8 @@ import { loadQueryFiles } from "./query-files.ts";
 import { buildPrisma } from "./prisma.ts";
 
 export const COUNT_CAP = 8000;
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 export type CellAudit = {
   readonly claim: string;
@@ -54,26 +55,41 @@ function scratchPath(claim: string, database: string): string {
   return join(CORPUS_ROOT, "prisma", "scratch", `${claim}.${database}.json`);
 }
 
-async function loadScratch(claim: string, database: string): Promise<Scratch | null> {
+async function loadScratch(
+  claim: string,
+  database: string,
+): Promise<Scratch | null> {
   try {
-    return JSON.parse(await readFile(scratchPath(claim, database), "utf8")) as Scratch;
+    return JSON.parse(
+      await readFile(scratchPath(claim, database), "utf8"),
+    ) as Scratch;
   } catch {
     return null;
   }
 }
 
-async function saveScratch(claim: string, database: string, scratch: Scratch): Promise<void> {
+async function saveScratch(
+  claim: string,
+  database: string,
+  scratch: Scratch,
+): Promise<void> {
   await mkdir(join(CORPUS_ROOT, "prisma", "scratch"), { recursive: true });
   await writeFile(scratchPath(claim, database), `${JSON.stringify(scratch)}\n`);
 }
 
-async function harvestOpenAlex(file: QueryFile, max: number): Promise<{ hits: Hit[]; pages: number }> {
+async function harvestOpenAlex(
+  file: QueryFile,
+  max: number,
+): Promise<{ hits: Hit[]; pages: number }> {
   const retrieval = retrievalOf(file, file.query);
   const prior = await loadScratch(file.claim, file.database);
   const hits: Hit[] = prior?.hits ?? [];
   let cursor: string | null = prior?.cursor ?? "*";
   let pages = prior?.pages ?? 0;
-  if (prior !== null) console.log(`RESUME ${file.claim} openalex page ${pages} hits ${hits.length}`);
+  if (prior !== null)
+    console.log(
+      `RESUME ${file.claim} openalex page ${pages} hits ${hits.length}`,
+    );
   while (cursor !== null && hits.length < max) {
     const page = parseOpenAlexWorks(
       JSON.parse(await getText(openAlexUrl(file.query, cursor, 200))),
@@ -82,25 +98,37 @@ async function harvestOpenAlex(file: QueryFile, max: number): Promise<{ hits: Hi
     pages += 1;
     hits.push(...page.hits);
     cursor = page.next;
-    await saveScratch(file.claim, file.database, { cursor, start: 0, hits, pages });
-    console.log(`  ${file.claim} openalex p${pages} +${page.hits.length} total ${hits.length}`);
+    await saveScratch(file.claim, file.database, {
+      cursor,
+      start: 0,
+      hits,
+      pages,
+    });
+    console.log(
+      `  ${file.claim} openalex p${pages} +${page.hits.length} total ${hits.length}`,
+    );
     if (page.hits.length === 0) break;
     await sleep(2000);
   }
   return { hits: hits.slice(0, max), pages };
 }
 
-async function harvestPubmed(file: QueryFile, max: number): Promise<{ hits: Hit[]; pages: number }> {
+async function harvestPubmed(
+  file: QueryFile,
+  max: number,
+): Promise<{ hits: Hit[]; pages: number }> {
   const retrieval = retrievalOf(file, file.query);
-  const ids = parsePubmedIdList(JSON.parse(await getText(pubmedSearchUrl(file.query, max)))).slice(
-    0,
-    max,
-  );
+  const ids = parsePubmedIdList(
+    JSON.parse(await getText(pubmedSearchUrl(file.query, max))),
+  ).slice(0, max);
   const hits: Hit[] = [];
   let pages = 1;
   for (let i = 0; i < ids.length; i += 200) {
     const chunk = ids.slice(i, i + 200);
-    const page = parsePubmedEsummary(JSON.parse(await getText(pubmedSummaryUrl(chunk))), retrieval);
+    const page = parsePubmedEsummary(
+      JSON.parse(await getText(pubmedSummaryUrl(chunk))),
+      retrieval,
+    );
     hits.push(...page.hits);
     pages += 1;
     await sleep(350);
@@ -108,7 +136,10 @@ async function harvestPubmed(file: QueryFile, max: number): Promise<{ hits: Hit[
   return { hits, pages };
 }
 
-async function harvestArxiv(file: QueryFile, max: number): Promise<{ hits: Hit[]; pages: number }> {
+async function harvestArxiv(
+  file: QueryFile,
+  max: number,
+): Promise<{ hits: Hit[]; pages: number }> {
   const retrieval = retrievalOf(file, file.query);
   const prior = await loadScratch(file.claim, file.database);
   const hits: Hit[] = prior?.hits ?? [];
@@ -116,14 +147,27 @@ async function harvestArxiv(file: QueryFile, max: number): Promise<{ hits: Hit[]
   let pages = prior?.pages ?? 0;
   const total = parseArxivTotal(await getText(arxivUrl(file.query, 0, 1)));
   const want = Math.min(max, total === 0 ? max : total);
-  if (prior !== null) console.log(`RESUME ${file.claim} arxiv start ${start} hits ${hits.length}`);
+  if (prior !== null)
+    console.log(
+      `RESUME ${file.claim} arxiv start ${start} hits ${hits.length}`,
+    );
   while (hits.length < want) {
-    const page = parseArxivAtom(await getText(arxivUrl(file.query, start, 50)), retrieval);
+    const page = parseArxivAtom(
+      await getText(arxivUrl(file.query, start, 50)),
+      retrieval,
+    );
     pages += 1;
     hits.push(...page.hits);
     start += 50;
-    await saveScratch(file.claim, file.database, { cursor: null, start, hits, pages });
-    console.log(`  ${file.claim} arxiv p${pages} +${page.hits.length} total ${hits.length}`);
+    await saveScratch(file.claim, file.database, {
+      cursor: null,
+      start,
+      hits,
+      pages,
+    });
+    console.log(
+      `  ${file.claim} arxiv p${pages} +${page.hits.length} total ${hits.length}`,
+    );
     if (page.hits.length === 0) break;
     await sleep(4000);
   }
@@ -135,11 +179,24 @@ if (import.meta.main) {
     throw new Error("refusing harvest without --i-am-starting-wave-1");
   }
   const rank = (database: string): number =>
-    database === "pubmed" ? 0 : database === "arxiv" ? 1 : database === "openalex" ? 2 : 3;
-  const claimRank: Record<string, number> = { C3: 0, C2: 1, C4: 2, C5: 3, C1: 4 };
+    database === "pubmed"
+      ? 0
+      : database === "arxiv"
+        ? 1
+        : database === "openalex"
+          ? 2
+          : 3;
+  const claimRank: Record<string, number> = {
+    C3: 0,
+    C2: 1,
+    C4: 2,
+    C5: 3,
+    C1: 4,
+  };
   const files = [...(await loadQueryFiles(join(CORPUS_ROOT, "queries")))].sort(
     (a, b) =>
-      rank(a.database) - rank(b.database) || (claimRank[a.claim] ?? 9) - (claimRank[b.claim] ?? 9),
+      rank(a.database) - rank(b.database) ||
+      (claimRank[a.claim] ?? 9) - (claimRank[b.claim] ?? 9),
   );
   const indexPath = INDEX_PATH;
   let rows = await readIndex(indexPath);
@@ -160,7 +217,9 @@ if (import.meta.main) {
   })();
   for (const file of files) {
     if (only !== null) {
-      const token = only.includes(".") ? `${file.claim}.${file.database}` : file.database;
+      const token = only.includes(".")
+        ? `${file.claim}.${file.database}`
+        : file.database;
       const alt = `${file.claim.toLowerCase()}.${file.database}`;
       if (token !== only && alt !== only && file.database !== only) continue;
     }
@@ -175,7 +234,9 @@ if (import.meta.main) {
         reason: "unrun:rate-limit",
         pages: 0,
       });
-      console.log(`SKIP ${file.claim} arxiv (rate-limit; resume without --skip-arxiv)`);
+      console.log(
+        `SKIP ${file.claim} arxiv (rate-limit; resume without --skip-arxiv)`,
+      );
       continue;
     }
     if (file.database === "crossref") {
@@ -245,7 +306,9 @@ if (import.meta.main) {
       reason: null,
       pages: harvested.pages,
     });
-    console.log(`OK ${file.claim} ${file.database} +${rows.length - before} / ${count}`);
+    console.log(
+      `OK ${file.claim} ${file.database} +${rows.length - before} / ${count}`,
+    );
     await writeIndex(indexPath, rows);
   }
   await writeIndex(indexPath, rows);

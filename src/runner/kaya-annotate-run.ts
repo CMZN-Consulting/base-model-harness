@@ -7,7 +7,8 @@ import { emp6LaneHash } from "../scaffolds/emp6/index.ts";
 import { alreadyAnnotated, annotateSittings } from "./kaya-annotate.ts";
 
 const ROOT = join(import.meta.dir, "../..");
-const RECORD = process.env["KAYA_RECORD"] ?? join(ROOT, "data/kaya/record.ndjson");
+const RECORD =
+  process.env["KAYA_RECORD"] ?? join(ROOT, "data/kaya/record.ndjson");
 const KEY_PATH = process.env["KAYA_KEY"] ?? join(ROOT, "data/kaya/ed25519.pem");
 
 const store = await RecordStore.open(RECORD);
@@ -22,7 +23,11 @@ if (alreadyAnnotated(store.entries())) {
     `${RECORD}: ${written.length} entries appended (seq ${before}–${store.length - 1}); chain ${check.ok ? "verifies" : "BROKEN"}`,
   );
   for (const entry of written) {
-    const body = entry.body as { type: string; run_id?: string; subject?: string };
+    const body = entry.body as {
+      type: string;
+      run_id?: string;
+      subject?: string;
+    };
     console.log(
       `  ${entry.seq} ${body.type} ${body.run_id ?? body.subject ?? ""} ${entry.hash.slice(0, 16)}`,
     );

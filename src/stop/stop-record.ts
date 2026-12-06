@@ -28,6 +28,10 @@ export function stopDraft(author: string, body: StopBody): EntryDraft {
 }
 
 /** Hashes of the N `turn` entries before and after `seq`. */
-export function contextHashes(_entries: readonly Entry[], _seq: number, _n: number): StopContext {
+export function contextHashes(
+  _entries: readonly Entry[],
+  _seq: number,
+  _n: number,
+): StopContext {
   return notImplemented("stop/stop-record.contextHashes");
 }

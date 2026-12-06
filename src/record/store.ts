@@ -49,7 +49,8 @@ export function parseNdjson(text: string): Entry[] {
     } catch {
       throw new RecordIntegrityError(index, "line is not JSON");
     }
-    if (!isEntryShape(parsed)) throw new RecordIntegrityError(index, "line is not an entry");
+    if (!isEntryShape(parsed))
+      throw new RecordIntegrityError(index, "line is not an entry");
     if (canonicalize(parsed) !== line) {
       throw new RecordIntegrityError(index, "line is not in canonical form");
     }
@@ -69,7 +70,10 @@ export class RecordStore {
   ) {}
 
   /** Open (or create) a record file. An existing file must verify, or opening fails. */
-  static async open(path: string, clock: () => string = isoNow): Promise<RecordStore> {
+  static async open(
+    path: string,
+    clock: () => string = isoNow,
+  ): Promise<RecordStore> {
     await mkdir(dirname(path), { recursive: true });
     let text = "";
     try {
@@ -105,7 +109,10 @@ export class RecordStore {
     return next;
   }
 
-  private async appendInOrder(draft: EntryDraft, signer?: KeyObject): Promise<Entry> {
+  private async appendInOrder(
+    draft: EntryDraft,
+    signer?: KeyObject,
+  ): Promise<Entry> {
     const unsigned = makeEntry(this.chain, draft, this.clock);
     const entry = signer === undefined ? unsigned : signEntry(unsigned, signer);
     const handle = await open(this.path, "a");
@@ -131,9 +138,15 @@ export class RecordStore {
     const onDisk = parseNdjson(text);
     const check = verifyChain(onDisk);
     if (check.ok && publicKey !== undefined) {
-      const unsigned = onDisk.find((entry) => !verifyEntrySignature(entry, publicKey));
+      const unsigned = onDisk.find(
+        (entry) => !verifyEntrySignature(entry, publicKey),
+      );
       if (unsigned !== undefined) {
-        return { ok: false, seq: unsigned.seq, reason: "signature missing or does not verify" };
+        return {
+          ok: false,
+          seq: unsigned.seq,
+          reason: "signature missing or does not verify",
+        };
       }
     }
     if (check.ok && check.height !== this.chain.length) {

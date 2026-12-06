@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { INDEX_PATH } from "./desk-paths.ts";
 import { CORPUS_ROOT } from "./hash-manifest.ts";
 import { prismaCounts, readIndex } from "./index-io.ts";
-import { mergeKey, normalizeDoi, normalizePmid, normalizeTitle } from "./normalize.ts";
+import {
+  mergeKey,
+  normalizeDoi,
+  normalizePmid,
+  normalizeTitle,
+} from "./normalize.ts";
 import type { IndexRow } from "./schema.ts";
 
 type Sediment = "v0" | "dump" | "pubmed" | "openalex" | "arxiv";
@@ -19,7 +24,10 @@ function sediments(row: IndexRow): Sediment[] {
   return out;
 }
 
-function pair(a: IndexRow, b: IndexRow): { left: string; right: string; title: string; years: string } {
+function pair(
+  a: IndexRow,
+  b: IndexRow,
+): { left: string; right: string; title: string; years: string } {
   return {
     left: `${a.id} [${sediments(a).join("+")}] ${a.year ?? "n/y"}`,
     right: `${b.id} [${sediments(b).join("+")}] ${b.year ?? "n/y"}`,
@@ -39,7 +47,11 @@ if (import.meta.main) {
   const byOpenalex = new Map<string, IndexRow[]>();
   const byTitle = new Map<string, IndexRow[]>();
 
-  const push = (map: Map<string, IndexRow[]>, key: string | null, row: IndexRow): void => {
+  const push = (
+    map: Map<string, IndexRow[]>,
+    key: string | null,
+    row: IndexRow,
+  ): void => {
     if (key === null || key.length === 0) return;
     const list = map.get(key);
     if (list === undefined) map.set(key, [row]);
@@ -51,7 +63,12 @@ if (import.meta.main) {
   let includesNoStance = 0;
   let includesNoDossierOrUmbrella = 0;
   let claimSplit = 0;
-  const claimSplitExamples: { id: string; title: string; a: string | null; b: string | null }[] = [];
+  const claimSplitExamples: {
+    id: string;
+    title: string;
+    a: string | null;
+    b: string | null;
+  }[] = [];
   let screened = 0;
   const decisionBySediment: Record<string, Record<string, number>> = {};
 
@@ -66,8 +83,13 @@ if (import.meta.main) {
     push(byArxiv, row.arxiv, row);
     push(byOpenalex, row.openalex, row);
     push(byTitle, normalizeTitle(row.title), row);
-    if (row.decision === "include" && row.stance === null) includesNoStance += 1;
-    if (row.decision === "include" && row.dossier === null && row.umbrella === null) {
+    if (row.decision === "include" && row.stance === null)
+      includesNoStance += 1;
+    if (
+      row.decision === "include" &&
+      row.dossier === null &&
+      row.umbrella === null
+    ) {
       includesNoDossierOrUmbrella += 1;
     }
     if (row.screen_a !== null && row.screen_b !== null) {
@@ -104,50 +126,69 @@ if (import.meta.main) {
     return years.size === 1;
   });
   const sameTitleYearOffByOne = titleGroups.filter((list) => {
-    const years = list.map((row) => row.year).filter((year): year is number => year !== null);
+    const years = list
+      .map((row) => row.year)
+      .filter((year): year is number => year !== null);
     if (years.length < 2) return false;
     const min = Math.min(...years);
     const max = Math.max(...years);
     return max - min === 1;
   });
   const sameTitleYearGap = titleGroups.filter((list) => {
-    const years = list.map((row) => row.year).filter((year): year is number => year !== null);
+    const years = list
+      .map((row) => row.year)
+      .filter((year): year is number => year !== null);
     if (years.length < 2) return false;
     return Math.max(...years) - Math.min(...years) > 1;
   });
 
-  const crossLayer = (groups: IndexRow[][]): { n: number; examples: ReturnType<typeof pair>[] } => {
+  const crossLayer = (
+    groups: IndexRow[][],
+  ): { n: number; examples: ReturnType<typeof pair>[] } => {
     const hits = groups.filter((list) => {
       const tags = new Set(list.flatMap(sediments));
       return tags.size > 1;
     });
     return {
       n: hits.length,
-      examples: hits.slice(0, 8).map((list) => pair(list[0] as IndexRow, list[1] as IndexRow)),
+      examples: hits
+        .slice(0, 8)
+        .map((list) => pair(list[0] as IndexRow, list[1] as IndexRow)),
     };
   };
 
   const doiBlocksTitle = sameTitleSameYear.filter((list) => {
-    const dois = new Set(list.map((row) => normalizeDoi(row.doi)).filter((doi) => doi !== null));
+    const dois = new Set(
+      list.map((row) => normalizeDoi(row.doi)).filter((doi) => doi !== null),
+    );
     return dois.size > 0 && list.some((row) => normalizeDoi(row.doi) === null);
   });
 
   let scratchOverlap = { hits: 0, doiHit: 0, titleYearHit: 0, titleOnlyHit: 0 };
   try {
     const scratch = JSON.parse(
-      await readFile(join(CORPUS_ROOT, "prisma", "scratch", "C1.openalex.json"), "utf8"),
+      await readFile(
+        join(CORPUS_ROOT, "prisma", "scratch", "C1.openalex.json"),
+        "utf8",
+      ),
     ) as { hits: { doi: string | null; title: string; year: number | null }[] };
     const doiSet = new Set(
-      rows.map((row) => normalizeDoi(row.doi)).filter((doi): doi is string => doi !== null),
+      rows
+        .map((row) => normalizeDoi(row.doi))
+        .filter((doi): doi is string => doi !== null),
     );
-    const tySet = new Set(rows.map((row) => `${normalizeTitle(row.title)}::${row.year ?? ""}`));
+    const tySet = new Set(
+      rows.map((row) => `${normalizeTitle(row.title)}::${row.year ?? ""}`),
+    );
     const titleSet = new Set(rows.map((row) => normalizeTitle(row.title)));
     scratchOverlap.hits = scratch.hits.length;
     for (const hit of scratch.hits) {
       const doi = normalizeDoi(hit.doi);
       if (doi !== null && doiSet.has(doi)) scratchOverlap.doiHit += 1;
-      else if (tySet.has(`${normalizeTitle(hit.title)}::${hit.year ?? ""}`)) scratchOverlap.titleYearHit += 1;
-      else if (titleSet.has(normalizeTitle(hit.title))) scratchOverlap.titleOnlyHit += 1;
+      else if (tySet.has(`${normalizeTitle(hit.title)}::${hit.year ?? ""}`))
+        scratchOverlap.titleYearHit += 1;
+      else if (titleSet.has(normalizeTitle(hit.title)))
+        scratchOverlap.titleOnlyHit += 1;
     }
   } catch {
     scratchOverlap = { hits: 0, doiHit: 0, titleYearHit: 0, titleOnlyHit: 0 };
@@ -194,7 +235,10 @@ if (import.meta.main) {
       same_title_same_year: crossLayer(sameTitleSameYear),
       year_off_by_one: crossLayer(sameTitleYearOffByOne),
     },
-    claim_split_on_agreed_include: { n: claimSplit, examples: claimSplitExamples },
+    claim_split_on_agreed_include: {
+      n: claimSplit,
+      examples: claimSplitExamples,
+    },
     includes_missing_stance: includesNoStance,
     includes_without_dossier_or_umbrella: includesNoDossierOrUmbrella,
     c1_scratch_already_on_index: scratchOverlap,

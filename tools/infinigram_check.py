@@ -20,6 +20,7 @@ Each phrase must already be within the word limit -- this script checks and refu
 oversized phrases, it does not truncate them for you (a truncated phrase is not the
 phrase you meant to check).
 """
+
 import argparse
 import json
 import sys
@@ -61,7 +62,12 @@ def main():
     )
     ap.add_argument("phrases_file")
     ap.add_argument("--index", default=DEFAULT_INDEX)
-    ap.add_argument("--max-words", type=int, default=10, help="rule 8 ceiling; refuses longer phrases")
+    ap.add_argument(
+        "--max-words",
+        type=int,
+        default=10,
+        help="rule 8 ceiling; refuses longer phrases",
+    )
     ap.add_argument("--outdir", default=".")
     args = ap.parse_args()
 
@@ -69,10 +75,16 @@ def main():
 
     oversized = [p for p in phrases if len(p.split()) > args.max_words]
     if oversized:
-        print(f"REFUSING {len(oversized)} phrase(s) over the {args.max_words}-word limit:", file=sys.stderr)
+        print(
+            f"REFUSING {len(oversized)} phrase(s) over the {args.max_words}-word limit:",
+            file=sys.stderr,
+        )
         for p in oversized:
             print(f"  ({len(p.split())} words) {p!r}", file=sys.stderr)
-        print("Fix phrases.txt (trim or split them) and re-run. Nothing was sent.", file=sys.stderr)
+        print(
+            "Fix phrases.txt (trim or split them) and re-run. Nothing was sent.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     results = []
@@ -80,7 +92,12 @@ def main():
         try:
             r = count(p, args.index)
             results.append(
-                {"phrase": p, "count": r.get("count"), "approx": r.get("approx"), "index": args.index}
+                {
+                    "phrase": p,
+                    "count": r.get("count"),
+                    "approx": r.get("approx"),
+                    "index": args.index,
+                }
             )
             print(f"{r.get('count'):>12}  approx={str(r.get('approx')):5}  {p}")
         except urllib.error.URLError as e:
@@ -88,7 +105,11 @@ def main():
             print(f"ERROR  {p!r}: {e}")
 
     with open(f"{args.outdir}/infinigram_results.json", "w") as f:
-        json.dump({"index": args.index, "max_words": args.max_words, "results": results}, f, indent=2)
+        json.dump(
+            {"index": args.index, "max_words": args.max_words, "results": results},
+            f,
+            indent=2,
+        )
     print(f"\nWrote {args.outdir}/infinigram_results.json")
 
 

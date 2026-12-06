@@ -34,7 +34,8 @@ function textField(value: unknown): string | null {
 }
 
 function yearFrom(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value);
+  if (typeof value === "number" && Number.isFinite(value))
+    return Math.trunc(value);
   if (typeof value === "string") {
     const match = /^(\d{4})/.exec(value);
     if (match !== null) return Number(match[1]);
@@ -42,7 +43,10 @@ function yearFrom(value: unknown): number | null {
   return null;
 }
 
-export function parseOpenAlexWorks(json: unknown, retrieval: Retrieval): FetchPage {
+export function parseOpenAlexWorks(
+  json: unknown,
+  retrieval: Retrieval,
+): FetchPage {
   const root = asRecord(json);
   const hits: Hit[] = [];
   for (const item of asArray(root["results"])) {
@@ -87,7 +91,10 @@ export function reconstructOpenAlexAbstract(index: unknown): string | null {
   return text.length === 0 ? null : text;
 }
 
-export function parseCrossrefWorks(json: unknown, retrieval: Retrieval): FetchPage {
+export function parseCrossrefWorks(
+  json: unknown,
+  retrieval: Retrieval,
+): FetchPage {
   const message = asRecord(asRecord(json)["message"]);
   const hits: Hit[] = [];
   for (const item of asArray(message["items"])) {
@@ -110,11 +117,15 @@ export function parseCrossrefWorks(json: unknown, retrieval: Retrieval): FetchPa
       retrieval,
     });
   }
-  const nextOffset = typeof message["next-cursor"] === "string" ? message["next-cursor"] : null;
+  const nextOffset =
+    typeof message["next-cursor"] === "string" ? message["next-cursor"] : null;
   return {
     hits: hits.filter((hit) => hit.title.length > 0),
     next: nextOffset,
-    rawCount: typeof message["total-results"] === "number" ? message["total-results"] : hits.length,
+    rawCount:
+      typeof message["total-results"] === "number"
+        ? message["total-results"]
+        : hits.length,
   };
 }
 
@@ -136,12 +147,16 @@ export function parsePubmedCount(json: unknown): number {
 }
 
 export function parseArxivTotal(xml: string): number {
-  const match = /<opensearch:totalResults>(\d+)<\/opensearch:totalResults>/.exec(xml);
+  const match =
+    /<opensearch:totalResults>(\d+)<\/opensearch:totalResults>/.exec(xml);
   if (match === null || match[1] === undefined) return 0;
   return Number(match[1]);
 }
 
-export function parsePubmedEsummary(json: unknown, retrieval: Retrieval): FetchPage {
+export function parsePubmedEsummary(
+  json: unknown,
+  retrieval: Retrieval,
+): FetchPage {
   const result = asRecord(asRecord(json)["result"]);
   const uids = asArray(result["uids"]);
   const hits: Hit[] = [];
@@ -149,7 +164,9 @@ export function parsePubmedEsummary(json: unknown, retrieval: Retrieval): FetchP
     const id = String(uid);
     const rec = asRecord(result[id]);
     hits.push({
-      doi: normalizeDoi(textField(rec["elocationid"]) ?? doiFromArticleIds(rec["articleids"])),
+      doi: normalizeDoi(
+        textField(rec["elocationid"]) ?? doiFromArticleIds(rec["articleids"]),
+      ),
       pmid: normalizePmid(id),
       openalex: null,
       arxiv: null,
@@ -160,7 +177,11 @@ export function parsePubmedEsummary(json: unknown, retrieval: Retrieval): FetchP
       retrieval,
     });
   }
-  return { hits: hits.filter((hit) => hit.title.length > 0), next: null, rawCount: hits.length };
+  return {
+    hits: hits.filter((hit) => hit.title.length > 0),
+    next: null,
+    rawCount: hits.length,
+  };
 }
 
 function doiFromArticleIds(value: unknown): string | null {
@@ -178,8 +199,12 @@ export function parseArxivAtom(xml: string, retrieval: Retrieval): FetchPage {
     const title = innerXml(chunk, "title")?.replace(/\s+/g, " ").trim() ?? "";
     const id = innerXml(chunk, "id");
     const published = innerXml(chunk, "published");
-    const summary = innerXml(chunk, "summary")?.replace(/\s+/g, " ").trim() ?? null;
-    const arxiv = id === null ? null : (id.match(/arxiv\.org\/abs\/([^<\s]+)/)?.[1] ?? null);
+    const summary =
+      innerXml(chunk, "summary")?.replace(/\s+/g, " ").trim() ?? null;
+    const arxiv =
+      id === null
+        ? null
+        : (id.match(/arxiv\.org\/abs\/([^<\s]+)/)?.[1] ?? null);
     hits.push({
       doi: normalizeDoi(innerXml(chunk, "arxiv:doi")),
       pmid: null,
@@ -192,7 +217,11 @@ export function parseArxivAtom(xml: string, retrieval: Retrieval): FetchPage {
       retrieval,
     });
   }
-  return { hits: hits.filter((hit) => hit.title.length > 0), next: null, rawCount: hits.length };
+  return {
+    hits: hits.filter((hit) => hit.title.length > 0),
+    next: null,
+    rawCount: hits.length,
+  };
 }
 
 function innerXml(xml: string, tag: string): string | null {
@@ -201,7 +230,11 @@ function innerXml(xml: string, tag: string): string | null {
   return match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").trim();
 }
 
-export function openAlexUrl(query: string, cursor: string | null, perPage: number): string {
+export function openAlexUrl(
+  query: string,
+  cursor: string | null,
+  perPage: number,
+): string {
   const url = new URL("https://api.openalex.org/works");
   url.searchParams.set("per_page", String(perPage));
   url.searchParams.set("cursor", cursor ?? "*");
@@ -217,7 +250,11 @@ export function openAlexUrl(query: string, cursor: string | null, perPage: numbe
   return url.toString();
 }
 
-export function crossrefUrl(query: string, cursor: string | null, rows: number): string {
+export function crossrefUrl(
+  query: string,
+  cursor: string | null,
+  rows: number,
+): string {
   const url = new URL("https://api.crossref.org/works");
   url.searchParams.set("query.title", query);
   url.searchParams.set("rows", String(rows));
@@ -226,7 +263,9 @@ export function crossrefUrl(query: string, cursor: string | null, rows: number):
 }
 
 export function pubmedSearchUrl(query: string, retmax: number): string {
-  const url = new URL("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi");
+  const url = new URL(
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+  );
   url.searchParams.set("db", "pubmed");
   url.searchParams.set("term", query);
   url.searchParams.set("retmax", String(retmax));
@@ -235,7 +274,9 @@ export function pubmedSearchUrl(query: string, retmax: number): string {
 }
 
 export function pubmedSummaryUrl(pmids: readonly string[]): string {
-  const url = new URL("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi");
+  const url = new URL(
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+  );
   url.searchParams.set("db", "pubmed");
   url.searchParams.set("id", pmids.join(","));
   url.searchParams.set("retmode", "json");
@@ -250,10 +291,15 @@ export function arxivUrl(query: string, start: number, max: number): string {
   return url.toString();
 }
 
-export async function getText(url: string, fetchImpl: typeof fetch = fetch): Promise<string> {
+export async function getText(
+  url: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string> {
   let last = 0;
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    const response = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT } });
+    const response = await fetchImpl(url, {
+      headers: { "User-Agent": USER_AGENT },
+    });
     last = response.status;
     if (response.ok) return await response.text();
     if (response.status !== 429 && response.status < 500) {
@@ -301,10 +347,14 @@ export async function countHits(
     return page.rawCount;
   }
   if (request.database === "pubmed") {
-    return parsePubmedCount(JSON.parse(await getText(pubmedSearchUrl(request.query, 0), fetchImpl)));
+    return parsePubmedCount(
+      JSON.parse(await getText(pubmedSearchUrl(request.query, 0), fetchImpl)),
+    );
   }
   if (request.database === "arxiv") {
-    return parseArxivTotal(await getText(arxivUrl(request.query, 0, 1), fetchImpl));
+    return parseArxivTotal(
+      await getText(arxivUrl(request.query, 0, 1), fetchImpl),
+    );
   }
   throw new Error(`no count for database ${request.database}`);
 }
@@ -324,24 +374,40 @@ export async function fetchHits(
   if (request.database === "openalex") {
     const page = parseOpenAlexWorks(
       JSON.parse(
-        await getText(openAlexUrl(request.query, "*", Math.min(request.max, 200)), fetchImpl),
+        await getText(
+          openAlexUrl(request.query, "*", Math.min(request.max, 200)),
+          fetchImpl,
+        ),
       ),
       retrieval,
     );
-    return { hits: page.hits.slice(0, request.max), rawCount: page.rawCount, pages: 1 };
+    return {
+      hits: page.hits.slice(0, request.max),
+      rawCount: page.rawCount,
+      pages: 1,
+    };
   }
   if (request.database === "crossref") {
     const page = parseCrossrefWorks(
       JSON.parse(
-        await getText(crossrefUrl(request.query, null, Math.min(request.max, 200)), fetchImpl),
+        await getText(
+          crossrefUrl(request.query, null, Math.min(request.max, 200)),
+          fetchImpl,
+        ),
       ),
       retrieval,
     );
-    return { hits: page.hits.slice(0, request.max), rawCount: page.rawCount, pages: 1 };
+    return {
+      hits: page.hits.slice(0, request.max),
+      rawCount: page.rawCount,
+      pages: 1,
+    };
   }
   if (request.database === "pubmed") {
     const ids = parsePubmedIdList(
-      JSON.parse(await getText(pubmedSearchUrl(request.query, request.max), fetchImpl)),
+      JSON.parse(
+        await getText(pubmedSearchUrl(request.query, request.max), fetchImpl),
+      ),
     ).slice(0, request.max);
     if (ids.length === 0) return { hits: [], rawCount: 0, pages: 1 };
     const page = parsePubmedEsummary(
@@ -355,7 +421,11 @@ export async function fetchHits(
       await getText(arxivUrl(request.query, 0, request.max), fetchImpl),
       retrieval,
     );
-    return { hits: page.hits.slice(0, request.max), rawCount: page.rawCount, pages: 1 };
+    return {
+      hits: page.hits.slice(0, request.max),
+      rawCount: page.rawCount,
+      pages: 1,
+    };
   }
   throw new Error(`no live fetch for database ${request.database}`);
 }
@@ -375,10 +445,15 @@ if (import.meta.main) {
   const write = args.includes("--write");
   const starting = args.includes("--i-am-starting-wave-1");
   const queries = await loadQueryFiles(join(CORPUS_ROOT, "queries"));
-  const file = queries.find((item) => item.claim === claim && item.database === database);
-  if (file === undefined) throw new Error(`no query file for ${claim} ${database}`);
+  const file = queries.find(
+    (item) => item.claim === claim && item.database === database,
+  );
+  if (file === undefined)
+    throw new Error(`no query file for ${claim} ${database}`);
   if (write && wave === "wave-1" && !starting) {
-    throw new Error("refusing to write wave-1 hits without --i-am-starting-wave-1");
+    throw new Error(
+      "refusing to write wave-1 hits without --i-am-starting-wave-1",
+    );
   }
   const result = await fetchHits({
     claim,
@@ -402,7 +477,10 @@ if (import.meta.main) {
   if (write) {
     const indexPath = INDEX_PATH;
     const rows = await readIndex(indexPath);
-    await writeIndex(indexPath, ingestHits(rows, result.hits, `w1-${claim.toLowerCase()}`));
+    await writeIndex(
+      indexPath,
+      ingestHits(rows, result.hits, `w1-${claim.toLowerCase()}`),
+    );
     audit.wrote = true;
   }
   const auditPath = join(CORPUS_ROOT, "prisma", "retrieval-audit.jsonl");

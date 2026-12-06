@@ -5,16 +5,25 @@ import {
   RECALL_GRAMMAR,
 } from "../src/runner/kaya-reach.ts";
 import { gatherBlock, joinBlock } from "../src/runner/emp6-day.ts";
-import { HAND_OVER, RETURN_LINE, SPEAKERS } from "../src/scaffolds/emp6/markers.ts";
+import {
+  HAND_OVER,
+  RETURN_LINE,
+  SPEAKERS,
+} from "../src/scaffolds/emp6/markers.ts";
 import { ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
 
 describe("sitting reach and recall openers", () => {
   test("a completed hand-over gathers the reach: lines above it", () => {
     const page = `a question stands.\nreach: empiricist\nreach: skeptical\n${HAND_OVER}\n`;
     const before = completedHandOver(page);
-    expect(before).toBe("a question stands.\nreach: empiricist\nreach: skeptical");
+    expect(before).toBe(
+      "a question stands.\nreach: empiricist\nreach: skeptical",
+    );
     const gathered = gatherBlock(before!);
-    expect(gathered.requests.map((request) => request.name)).toEqual(["empiricist", "skeptical"]);
+    expect(gathered.requests.map((request) => request.name)).toEqual([
+      "empiricist",
+      "skeptical",
+    ]);
   });
 
   test("an unfinished floor line is not a hand-over", () => {

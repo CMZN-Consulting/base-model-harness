@@ -5,7 +5,11 @@ import { join } from "node:path";
 import { sha256Hex } from "../src/record/canonical.ts";
 import type { Entry } from "../src/record/entry.ts";
 import { RecordStore } from "../src/record/store.ts";
-import type { CompletionRequest, CompletionResponse, Health } from "../src/sampler/llama-client.ts";
+import type {
+  CompletionRequest,
+  CompletionResponse,
+  Health,
+} from "../src/sampler/llama-client.ts";
 import type { StreamedPiece } from "../src/sampler/llama-stream.ts";
 import { renderOpening } from "../src/runner/emp6-stores.ts";
 import { sittingPages } from "../src/runner/kaya-pages.ts";
@@ -41,7 +45,10 @@ class ScriptSampler implements SittingSampler {
     signal?: AbortSignal,
   ): AsyncGenerator<StreamedPiece> {
     this.streamed.push(body);
-    const next = this.script[this.cursor] ?? { pieces: [], stop_type: "eos" as const };
+    const next = this.script[this.cursor] ?? {
+      pieces: [],
+      stop_type: "eos" as const,
+    };
     this.cursor += 1;
     for (const piece of next.pieces) {
       if (signal?.aborted) return;
@@ -53,26 +60,41 @@ class ScriptSampler implements SittingSampler {
       content: "",
       stop: true,
       stop_type: next.stop_type ?? "limit",
-      ...(next.stopping_word !== undefined ? { stopping_word: next.stopping_word } : {}),
+      ...(next.stopping_word !== undefined
+        ? { stopping_word: next.stopping_word }
+        : {}),
     };
   }
   complete(request: CompletionRequest): Promise<CompletionResponse> {
     this.passes.push(request);
-    if (request.n_predict === 0) return Promise.resolve({ content: "", stop: true });
-    return Promise.resolve({ content: this.passText, stop: true, stop_type: "eos" });
+    if (request.n_predict === 0)
+      return Promise.resolve({ content: "", stop: true });
+    return Promise.resolve({
+      content: this.passText,
+      stop: true,
+      stop_type: "eos",
+    });
   }
   tokenize(content: string): Promise<readonly number[]> {
-    return Promise.resolve(Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i));
+    return Promise.resolve(
+      Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i),
+    );
   }
   health(): Promise<Health> {
     return Promise.resolve({ status: "ok" });
   }
-  slot(action: "save" | "restore", filename: string): Promise<Record<string, unknown>> {
+  slot(
+    action: "save" | "restore",
+    filename: string,
+  ): Promise<Record<string, unknown>> {
     this.slots.push(`${action}:${filename}`);
     return Promise.resolve({ n_restored: 1 });
   }
   props(): Promise<Record<string, unknown> | undefined> {
-    return Promise.resolve({ default_generation_settings: { n_ctx: 8192 }, model_path: "/m.gguf" });
+    return Promise.resolve({
+      default_generation_settings: { n_ctx: 8192 },
+      model_path: "/m.gguf",
+    });
   }
 }
 
@@ -118,7 +140,8 @@ async function withDeps(
       store,
       signer: KEYS.privateKey,
       laneHash: "e".repeat(64),
-      readLine: () => Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
+      readLine: () =>
+        Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
       out: (text) => {
         out.push(text);
       },
@@ -143,13 +166,16 @@ async function withDeps(
 const byClass = (entries: readonly Entry[], cls: string) =>
   entries.filter((e) => fields(e)["class"] === cls);
 
-
 const dayAfter = (entries: readonly Entry[]): string => {
-  const latest = entries.map((entry) => entry.ts.slice(0, 10)).sort().at(-1);
+  const latest = entries
+    .map((entry) => entry.ts.slice(0, 10))
+    .sort()
+    .at(-1);
   if (latest === undefined) return "2026-09-19";
-  return new Date(Date.parse(`${latest}T00:00:00.000Z`) + 24 * 3600 * 1000).toISOString().slice(0, 10);
+  return new Date(Date.parse(`${latest}T00:00:00.000Z`) + 24 * 3600 * 1000)
+    .toISOString()
+    .slice(0, 10);
 };
-
 
 describe("a whole sitting, scripted — the record it leaves", () => {
   test("look, reach, a typed line, two bursts, then the typist ends it: every part in its place", async () => {
@@ -166,12 +192,19 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         const entries = store.entries();
         expect(outcome.runId).toBe("kaya-sitting-1");
         // The record opens with IH v5 (under the director's hand, saying who wrote it) and the headers.
-        const ih = entries.find((e) => fields(e)["type"] === "INTERFACE_VERSION") as Entry;
+        const ih = entries.find(
+          (e) => fields(e)["type"] === "INTERFACE_VERSION",
+        ) as Entry;
         expect(fields(ih)["hash"]).toBe(sha256Hex(INTERFACE_HEADER_V5.text));
         expect(fields(ih)["written_by"]).toBe("fixture");
         expect(fields(outcome.run)["type"]).toBe("RUN");
-        expect(fields(outcome.run)["model"]).toEqual({ basename: "m.gguf", url: "http://fixture" });
-        expect((fields(outcome.run)["room"] as { version: string }).version).toBe("emp6-room/4");
+        expect(fields(outcome.run)["model"]).toEqual({
+          basename: "m.gguf",
+          url: "http://fixture",
+        });
+        expect(
+          (fields(outcome.run)["room"] as { version: string }).version,
+        ).toBe("emp6-room/4");
         // The burn-in happened once, then the live slot is saved at the close.
         expect(sampler.slots[0]).toBe("save:burn.bin");
         expect(sampler.slots[sampler.slots.length - 1]).toBe("save:live.bin");
@@ -189,7 +222,9 @@ describe("a whole sitting, scripted — the record it leaves", () => {
           undefined,
           undefined,
         ]);
-        expect(parts.every((p) => p.provenance === "SELF" && p.author === "self")).toBe(true);
+        expect(
+          parts.every((p) => p.provenance === "SELF" && p.author === "self"),
+        ).toBe(true);
         // The recall return derives from the RUN (nothing matched yet) and stood on the page.
         const recall = entries.find((e) => e.kind === "recall") as Entry;
         expect(recall.derived_from).toEqual([outcome.run.hash]);
@@ -198,9 +233,9 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         const pass = byClass(entries, "SELF: scaffold-framed")[0] as Entry;
         expect(fields(pass)["mode"]).toBe("empiricist");
         expect(fields(pass)["interface_version"]).toBe("emp6-ih/5");
-        expect(String(sampler.passes[sampler.passes.length - 1]?.prompt)).toContain(
-          "recall: cliff",
-        );
+        expect(
+          String(sampler.passes[sampler.passes.length - 1]?.prompt),
+        ).toContain("recall: cliff");
         const joined = byClass(entries, "SELF: joined")[0] as Entry;
         expect(joined.derived_from).toEqual([pass.hash]);
         expect(outcome.page).toContain("EMPIRICIST:");
@@ -209,12 +244,16 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         expect(typed).toHaveLength(1);
         expect(typed[0]?.author).toBe("grok");
         expect(outcome.page).toContain("⟦Grok: Last night was kept.⟧\n");
-        expect(parts.some((p) => String(fields(p)["text"]).includes("Last night"))).toBe(false);
+        expect(
+          parts.some((p) => String(fields(p)["text"]).includes("Last night")),
+        ).toBe(false);
         // One stop entry: the page came to rest by itself (eos), with the manifest.
         const stops = entries.filter((e) => e.kind === "stop");
         expect(stops).toHaveLength(1);
         expect(fields(stops[0] as Entry)["class"]).toBe("sleep");
-        expect(fields(stops[0] as Entry)["page_sha256"]).toBe(sha256Hex(outcome.page));
+        expect(fields(stops[0] as Entry)["page_sha256"]).toBe(
+          sha256Hex(outcome.page),
+        );
         const page = sittingPages(entries)[0]!;
         expect(page.verified).toBe(true);
         expect(page.text).toBe(outcome.page);
@@ -232,7 +271,9 @@ describe("a whole sitting, scripted — the record it leaves", () => {
       async ({ deps, store }) => {
         const outcome = await runSitting(deps, OPTIONS);
         expect(fields(outcome.stop)["cap_class"]).toBe("closed_by_typist");
-        expect(renderOpening("", store.entries(), dayAfter(store.entries()))).toContain(FACT_CLOSED);
+        expect(
+          renderOpening("", store.entries(), dayAfter(store.entries())),
+        ).toContain(FACT_CLOSED);
       },
     );
   });
@@ -240,7 +281,14 @@ describe("a whole sitting, scripted — the record it leaves", () => {
   test("repetition closes the page where it began; the burst is kept whole; the week says so next day", async () => {
     const loop = "The floor holds nothing. It passes.\n";
     await withDeps(
-      [LOOK, REACH, { pieces: ["A thought.\n", loop, loop, loop, "and on"], stop_type: "limit" }],
+      [
+        LOOK,
+        REACH,
+        {
+          pieces: ["A thought.\n", loop, loop, loop, "and on"],
+          stop_type: "limit",
+        },
+      ],
       [""],
       async ({ deps, store }) => {
         const outcome = await runSitting(deps, OPTIONS);
@@ -249,8 +297,12 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         expect(fields(part)["text"]).toBe(`A thought.\n${loop}${loop}${loop}`);
         expect(outcome.page.endsWith("A thought.\n")).toBe(true);
         expect(outcome.page).not.toContain(loop);
-        expect(fields(outcome.stop)["cut_sha256"]).toBe(sha256Hex(loop.repeat(3)));
-        expect(renderOpening("", store.entries(), dayAfter(store.entries()))).toContain(FACT_REPETITION);
+        expect(fields(outcome.stop)["cut_sha256"]).toBe(
+          sha256Hex(loop.repeat(3)),
+        );
+        expect(
+          renderOpening("", store.entries(), dayAfter(store.entries())),
+        ).toContain(FACT_REPETITION);
         expect(sittingPages(store.entries())[0]?.verified).toBe(true);
       },
     );
@@ -261,7 +313,10 @@ describe("a whole sitting, scripted — the record it leaves", () => {
       [
         LOOK,
         REACH,
-        { pieces: ["First words, ", "then the hand", " never seen"], stop_type: "limit" },
+        {
+          pieces: ["First words, ", "then the hand", " never seen"],
+          stop_type: "limit",
+        },
       ],
       [""],
       async ({ deps, store, mercy, sampler }) => {
@@ -280,8 +335,12 @@ describe("a whole sitting, scripted — the record it leaves", () => {
         const outcome = await runSitting(deps, OPTIONS);
         expect(fields(outcome.stop)["cap_class"]).toBe("mercy");
         const parts = byClass(store.entries(), "SELF: normal-mode");
-        expect(fields(parts[2] as Entry)["text"]).toBe("First words, then the hand");
-        expect(store.entries().filter((e) => e.kind === "stop")).toHaveLength(1);
+        expect(fields(parts[2] as Entry)["text"]).toBe(
+          "First words, then the hand",
+        );
+        expect(store.entries().filter((e) => e.kind === "stop")).toHaveLength(
+          1,
+        );
       },
     );
   });
@@ -327,7 +386,11 @@ describe("a whole sitting, scripted — the record it leaves", () => {
     const dir = await mkdtemp(join(tmpdir(), "kaya-session-two-"));
     try {
       await withDeps(
-        [LOOK, REACH, { pieces: ["Granite is a cliff that holds."], stop_type: "eos" }],
+        [
+          LOOK,
+          REACH,
+          { pieces: ["Granite is a cliff that holds."], stop_type: "eos" },
+        ],
         [],
         async ({ deps }) => {
           await runSitting(deps, OPTIONS);
@@ -355,8 +418,11 @@ describe("a whole sitting, scripted — the record it leaves", () => {
 
   test("a server whose context differs from the stated one is refused before anything is written", async () => {
     await withDeps([], [], async ({ deps, sampler, store }) => {
-      sampler.props = () => Promise.resolve({ default_generation_settings: { n_ctx: 4096 } });
-      await expect(runSitting(deps, OPTIONS)).rejects.toThrow(/context is 4096/);
+      sampler.props = () =>
+        Promise.resolve({ default_generation_settings: { n_ctx: 4096 } });
+      await expect(runSitting(deps, OPTIONS)).rejects.toThrow(
+        /context is 4096/,
+      );
       expect(store.length).toBe(0);
     });
   });

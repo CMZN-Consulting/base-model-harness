@@ -24,11 +24,12 @@ export type PrismaTable = {
   readonly masthead: string;
 };
 
-export function excludedByReason(rows: readonly IndexRow[]): Record<ExclusionReason, number> {
-  const counts = Object.fromEntries(EXCLUSION_REASONS.map((reason) => [reason, 0])) as Record<
-    ExclusionReason,
-    number
-  >;
+export function excludedByReason(
+  rows: readonly IndexRow[],
+): Record<ExclusionReason, number> {
+  const counts = Object.fromEntries(
+    EXCLUSION_REASONS.map((reason) => [reason, 0]),
+  ) as Record<ExclusionReason, number>;
   for (const row of rows) {
     if (row.decision === "exclude" && row.exclusion !== null) {
       counts[row.exclusion] += 1;
@@ -37,11 +38,16 @@ export function excludedByReason(rows: readonly IndexRow[]): Record<ExclusionRea
   return counts;
 }
 
-export function buildPrisma(rows: readonly IndexRow[], wave: string): PrismaTable {
+export function buildPrisma(
+  rows: readonly IndexRow[],
+  wave: string,
+): PrismaTable {
   const counts = prismaCounts(rows);
   const lock = waveLocked(rows, wave);
   const waveRows = rowsForWave(rows, wave);
-  const screened = rows.filter((row) => row.screen_a !== null && row.screen_b !== null).length;
+  const screened = rows.filter(
+    (row) => row.screen_a !== null && row.screen_b !== null,
+  ).length;
   const dossiered = rows.filter((row) => row.dossier !== null).length;
   const dumpLinked = rows.filter((row) =>
     row.retrieval.some((item) => item.database === "dump"),
@@ -71,17 +77,28 @@ export function buildPrisma(rows: readonly IndexRow[], wave: string): PrismaTabl
   };
 }
 
-export function prismaReconciles(table: PrismaTable): { ok: boolean; reasons: string[] } {
+export function prismaReconciles(table: PrismaTable): {
+  ok: boolean;
+  reasons: string[];
+} {
   const reasons: string[] = [];
   if (table.pending > 0) reasons.push(`${table.pending} pending`);
-  if (table.awaiting_human > 0) reasons.push(`${table.awaiting_human} awaiting human`);
+  if (table.awaiting_human > 0)
+    reasons.push(`${table.awaiting_human} awaiting human`);
   if (table.retrieved === 0 && table.wave !== "v0" && table.wave !== "seed") {
     reasons.push(`no ${table.wave} retrievals`);
   }
   const accounted =
-    table.include + table.exclude + table.umbrella_covered + table.retired + table.pending;
+    table.include +
+    table.exclude +
+    table.umbrella_covered +
+    table.retired +
+    table.pending;
   if (accounted !== table.rows) {
     reasons.push(`decision sum ${accounted} ≠ rows ${table.rows}`);
   }
-  return { ok: reasons.length === 0 && table.locked, reasons: [...table.lock_reasons, ...reasons] };
+  return {
+    ok: reasons.length === 0 && table.locked,
+    reasons: [...table.lock_reasons, ...reasons],
+  };
 }

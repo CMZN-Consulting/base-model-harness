@@ -31,17 +31,26 @@ async function nextBatchIndex(dir: string): Promise<number> {
 
 if (import.meta.main) {
   const sizeArg = process.argv.find((arg) => arg.startsWith("--size="));
-  const size = sizeArg !== undefined ? Number(sizeArg.slice("--size=".length)) : BATCH;
+  const size =
+    sizeArg !== undefined ? Number(sizeArg.slice("--size=".length)) : BATCH;
   const rows = await readIndex(INDEX_PATH);
   const pending = rows.filter(
-    (row) => row.decision === "pending" && row.screen_a === null && row.screen_b === null,
+    (row) =>
+      row.decision === "pending" &&
+      row.screen_a === null &&
+      row.screen_b === null,
   );
   const missing = pending.filter(
     (row) =>
-      row.abstract === undefined || row.abstract === null || row.abstract.trim().length === 0,
+      row.abstract === undefined ||
+      row.abstract === null ||
+      row.abstract.trim().length === 0,
   );
   const ready = pending.filter(
-    (row) => row.abstract !== undefined && row.abstract !== null && row.abstract.trim().length > 0,
+    (row) =>
+      row.abstract !== undefined &&
+      row.abstract !== null &&
+      row.abstract.trim().length > 0,
   );
 
   const votesDirA = join(SCREEN_DIR, "votes", "A");
@@ -56,8 +65,16 @@ if (import.meta.main) {
     .join("\n");
   if (missing.length > 0) {
     const body = `${mechanical}\n`;
-    await writeFile(join(votesDirA, "mechanical-no-abstract.jsonl"), body, "utf8");
-    await writeFile(join(votesDirB, "mechanical-no-abstract.jsonl"), body, "utf8");
+    await writeFile(
+      join(votesDirA, "mechanical-no-abstract.jsonl"),
+      body,
+      "utf8",
+    );
+    await writeFile(
+      join(votesDirB, "mechanical-no-abstract.jsonl"),
+      body,
+      "utf8",
+    );
   }
 
   const start = await nextBatchIndex(batchDir);

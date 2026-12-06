@@ -16,7 +16,11 @@
  * option, which position and which token id were missing. The same holds when no candidates come
  * back at all, or when the listed probabilities are not a sub-distribution.
  */
-import type { CompletionRequest, LlamaClient, Prompt } from "../sampler/llama-client.ts";
+import type {
+  CompletionRequest,
+  LlamaClient,
+  Prompt,
+} from "../sampler/llama-client.ts";
 import { Emp5Refusal } from "./refusal.ts";
 
 export type ReadoutParams = {
@@ -50,7 +54,10 @@ export type ReadoutResult = {
 
 const MASS_TOLERANCE = 1e-6;
 
-export function readoutRequest(prompt: Prompt, params: ReadoutParams): CompletionRequest {
+export function readoutRequest(
+  prompt: Prompt,
+  params: ReadoutParams,
+): CompletionRequest {
   return {
     prompt,
     n_predict: 1,
@@ -78,26 +85,39 @@ export async function readOptions(
   const optionTokens: Record<string, readonly number[]> = {};
   for (const option of options) {
     const ids = await client.tokenize(` ${option}`, signal);
-    if (ids.length === 0) throw new Emp5Refusal("readout", `option ${option} tokenizes to nothing`);
+    if (ids.length === 0)
+      throw new Emp5Refusal("readout", `option ${option} tokenizes to nothing`);
     optionTokens[option] = ids;
   }
   for (const option of options) {
     const ids = optionTokens[option] as readonly number[];
     for (const other of options) {
       const otherIds = optionTokens[other] as readonly number[];
-      if (other !== option && ids.every((id, index) => otherIds[index] === id)) {
+      if (
+        other !== option &&
+        ids.every((id, index) => otherIds[index] === id)
+      ) {
         // P(option) would include every continuation into the other option: not disjoint.
-        throw new Emp5Refusal("readout", `option ${option} is a token prefix of option ${other}`);
+        throw new Emp5Refusal(
+          "readout",
+          `option ${option} is a token prefix of option ${other}`,
+        );
       }
     }
   }
   const requests: CompletionRequest[] = [];
   // One request per distinct prefix: options that share leading tokens share positions.
-  const positions = new Map<string, readonly { id: number; logprob: number }[] | undefined>();
+  const positions = new Map<
+    string,
+    readonly { id: number; logprob: number }[] | undefined
+  >();
   const candidatesAfter = async (prefix: readonly number[]) => {
     const key = prefix.join(",");
     if (!positions.has(key)) {
-      const request = readoutRequest(prefix.length === 0 ? base : [base, ...prefix], params);
+      const request = readoutRequest(
+        prefix.length === 0 ? base : [base, ...prefix],
+        params,
+      );
       guard(request);
       requests.push(request);
       const response = await client.complete(request, signal);
@@ -118,9 +138,17 @@ export async function readOptions(
     for (let position = 0; position < ids.length; position += 1) {
       const candidates = await candidatesAfter(ids.slice(0, position));
       if (candidates === undefined || candidates.length === 0) {
-        return done({ status: "UNKNOWN", reason: "no candidates returned", option, position });
+        return done({
+          status: "UNKNOWN",
+          reason: "no candidates returned",
+          option,
+          position,
+        });
       }
-      const listed = candidates.reduce((sum, candidate) => sum + Math.exp(candidate.logprob), 0);
+      const listed = candidates.reduce(
+        (sum, candidate) => sum + Math.exp(candidate.logprob),
+        0,
+      );
       if (!Number.isFinite(listed) || listed > 1 + MASS_TOLERANCE) {
         return done({
           status: "UNKNOWN",
@@ -144,9 +172,15 @@ export async function readOptions(
     }
     probabilities[option] = probability;
   }
-  const mass = Object.values(probabilities).reduce((sum, value) => sum + value, 0);
+  const mass = Object.values(probabilities).reduce(
+    (sum, value) => sum + value,
+    0,
+  );
   if (!Number.isFinite(mass) || mass > 1 + MASS_TOLERANCE) {
-    return done({ status: "UNKNOWN", reason: `option probabilities sum to ${mass}, above one` });
+    return done({
+      status: "UNKNOWN",
+      reason: `option probabilities sum to ${mass}, above one`,
+    });
   }
   return done({ status: "known", probabilities, option_mass: mass });
 }

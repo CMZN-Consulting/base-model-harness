@@ -38,8 +38,18 @@ describe("the mailbox: append-only, outside the record", () => {
   test("rows land in order, and a malformed line never stops the read", async () => {
     await withDir(async (dir) => {
       const path = join(dir, "mailbox.ndjson");
-      const a = mailboxRow({ received_at: "t1", from: "arda", kind: "group", body: "one" });
-      const b = mailboxRow({ received_at: "t2", from: "fable", kind: "feed", body: "two" });
+      const a = mailboxRow({
+        received_at: "t1",
+        from: "arda",
+        kind: "group",
+        body: "one",
+      });
+      const b = mailboxRow({
+        received_at: "t2",
+        from: "fable",
+        kind: "feed",
+        body: "two",
+      });
       await appendMailboxRow(path, a);
       await appendMailboxRow(path, b);
       const rows = await readMailboxRows(path);
@@ -58,7 +68,9 @@ describe("the mailbox: append-only, outside the record", () => {
     await withDir(async (dir) => {
       expect(isAllowed("arda", DEFAULT_ALLOWLIST)).toBe(true);
       expect(isAllowed("a-stranger", DEFAULT_ALLOWLIST)).toBe(false);
-      expect(await loadAllowlist(join(dir, "missing.json"))).toEqual(DEFAULT_ALLOWLIST);
+      expect(await loadAllowlist(join(dir, "missing.json"))).toEqual(
+        DEFAULT_ALLOWLIST,
+      );
       const bad = join(dir, "bad.json");
       await Bun.write(bad, "not json");
       expect(await loadAllowlist(bad)).toEqual(DEFAULT_ALLOWLIST);

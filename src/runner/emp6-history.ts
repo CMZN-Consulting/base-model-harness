@@ -32,13 +32,17 @@ export function historyViews(
       cue: header.cue,
       interlocutorTag: header.interlocutorTag,
     });
-    views[`headers/${mode}.lines.txt`] = sentenceLines(header.head + SLOT_MARKER + header.cue);
+    views[`headers/${mode}.lines.txt`] = sentenceLines(
+      header.head + SLOT_MARKER + header.cue,
+    );
   }
   const date = today.slice(0, 10);
   const dumps = entries.filter((entry) => {
     const body = bodyFields(entry.body);
     return (
-      entry.kind === "consolidation" && body?.["type"] === "MM_DUMP" && entry.ts.startsWith(date)
+      entry.kind === "consolidation" &&
+      body?.["type"] === "MM_DUMP" &&
+      entry.ts.startsWith(date)
     );
   });
   views["daily/today.txt"] = dumps
@@ -65,7 +69,11 @@ export function sentenceLines(text: string): string {
 }
 
 export type HistoryCommit =
-  | { readonly status: "committed"; readonly commit: string; readonly tag: string }
+  | {
+      readonly status: "committed";
+      readonly commit: string;
+      readonly tag: string;
+    }
   | { readonly status: "refused"; readonly entry: Entry };
 
 export async function commitHistory(
@@ -84,14 +92,19 @@ export async function commitHistory(
   }
   const entries = writer.entries();
   const views = historyViews(entries, commit.today);
-  const paths = [...new Set([...Object.keys(views), ...Object.keys(commit.files)])].sort();
+  const paths = [
+    ...new Set([...Object.keys(views), ...Object.keys(commit.files)]),
+  ].sort();
   const mismatches = paths
     .filter((path) => views[path] !== commit.files[path])
     .map((path) => ({
       path,
-      expected_sha256: views[path] === undefined ? null : sha256Hex(views[path] as string),
+      expected_sha256:
+        views[path] === undefined ? null : sha256Hex(views[path] as string),
       actual_sha256:
-        commit.files[path] === undefined ? null : sha256Hex(commit.files[path] as string),
+        commit.files[path] === undefined
+          ? null
+          : sha256Hex(commit.files[path] as string),
     }));
   if (mismatches.length > 0) {
     const entry = await writer.append({
@@ -120,7 +133,9 @@ export async function commitHistory(
     ),
     ...entries
       .filter(
-        (entry) => entry.kind === "consolidation" && entry.ts.startsWith(commit.today.slice(0, 10)),
+        (entry) =>
+          entry.kind === "consolidation" &&
+          entry.ts.startsWith(commit.today.slice(0, 10)),
       )
       .map((entry) => `entry ${entry.hash}`),
   ];

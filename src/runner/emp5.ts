@@ -32,8 +32,15 @@ import { canonicalize, isHex64 } from "../record/canonical.ts";
 import { computeHash } from "../record/chain.ts";
 import type { Entry, EntryDraft } from "../record/entry.ts";
 import type { RecordStore } from "../record/store.ts";
-import type { CompletionRequest, LlamaClient } from "../sampler/llama-client.ts";
-import { stopSequences, truncateImaginedTail, type Scaffold } from "../sampler/scaffold.ts";
+import type {
+  CompletionRequest,
+  LlamaClient,
+} from "../sampler/llama-client.ts";
+import {
+  stopSequences,
+  truncateImaginedTail,
+  type Scaffold,
+} from "../sampler/scaffold.ts";
 import {
   answerPrompt,
   E_FORM_IDS,
@@ -66,7 +73,12 @@ import {
   TOKEN_COUNT_BASIS,
 } from "./preregistration.ts";
 import { questionSetHash, validateQuestionSet } from "./question-set.ts";
-import { readOptions, type Readout, type ReadoutParams, type RequestGuard } from "./readout.ts";
+import {
+  readOptions,
+  type Readout,
+  type ReadoutParams,
+  type RequestGuard,
+} from "./readout.ts";
 import { Emp5Refusal } from "./refusal.ts";
 import { validateRulings, type Emp5Rulings } from "./rulings.ts";
 
@@ -134,21 +146,33 @@ export function assertPassIndependent(
     );
   }
   if (request.prompt !== answerPrompt(frame, item)) {
-    throw new Emp5Refusal("X1", `${frame.id} prompt is not exactly its frame and the question`);
+    throw new Emp5Refusal(
+      "X1",
+      `${frame.id} prompt is not exactly its frame and the question`,
+    );
   }
   // Every other field is a sampler number or the frame's own stop sequences: nothing else rides along.
   const expected = new Set([...PASS_REQUEST_FIELDS]);
   for (const key of Object.keys(request)) {
-    if (!expected.has(key)) throw new Emp5Refusal("X1", `${frame.id} request carries ${key}`);
+    if (!expected.has(key))
+      throw new Emp5Refusal("X1", `${frame.id} request carries ${key}`);
   }
   for (const key of SAMPLER_FIELDS) {
     const value = (request as Record<string, unknown>)[key];
     if (typeof value !== "number" || !Number.isFinite(value)) {
-      throw new Emp5Refusal("X1", `${frame.id} request field ${key} is not a sampler number`);
+      throw new Emp5Refusal(
+        "X1",
+        `${frame.id} request field ${key} is not a sampler number`,
+      );
     }
   }
-  if (canonicalize(request.stop ?? null) !== canonicalize(stopSequences(frame))) {
-    throw new Emp5Refusal("X1", `${frame.id} stop sequences are not its frame's`);
+  if (
+    canonicalize(request.stop ?? null) !== canonicalize(stopSequences(frame))
+  ) {
+    throw new Emp5Refusal(
+      "X1",
+      `${frame.id} stop sequences are not its frame's`,
+    );
   }
 }
 
@@ -161,7 +185,13 @@ const SAMPLER_FIELDS = [
   "seed",
   "n_predict",
 ] as const;
-const PASS_REQUEST_FIELDS = [...SAMPLER_FIELDS, "prompt", "stop", "stream", "cache_prompt"];
+const PASS_REQUEST_FIELDS = [
+  ...SAMPLER_FIELDS,
+  "prompt",
+  "stop",
+  "stream",
+  "cache_prompt",
+];
 
 /** X1 for the readout requests themselves: the guard every one of them passes before it is sent. */
 export function readoutGuard(frame: AnswerFrame, base: string): RequestGuard {
@@ -176,7 +206,10 @@ export function readoutGuard(frame: AnswerFrame, base: string): RequestGuard {
       request.stream !== false ||
       request.n_predict !== 1
     ) {
-      throw new Emp5Refusal("X1", `${frame.id} readout request carries more than its own pass`);
+      throw new Emp5Refusal(
+        "X1",
+        `${frame.id} readout request carries more than its own pass`,
+      );
     }
   };
 }
@@ -189,7 +222,10 @@ export function assertReadoutIndependent(
   base: string,
 ): void {
   if (base !== answerPrompt(frame, item) + kept + readoutSuffix(frame, item)) {
-    throw new Emp5Refusal("X1", `${frame.id} readout carries more than its own pass`);
+    throw new Emp5Refusal(
+      "X1",
+      `${frame.id} readout carries more than its own pass`,
+    );
   }
 }
 
@@ -206,7 +242,9 @@ async function completeAndCut(
     response,
     kept: cut.kept,
     ...(cut.imagined !== undefined ? { imagined: cut.imagined } : {}),
-    ...(response.stopping_word !== undefined ? { stoppingWord: response.stopping_word } : {}),
+    ...(response.stopping_word !== undefined
+      ? { stoppingWord: response.stopping_word }
+      : {}),
   };
 }
 
@@ -227,18 +265,27 @@ export async function runEPass(
     text: done.kept,
     tokensPredicted: done.response.tokens_predicted,
     ...(done.imagined !== undefined ? { imagined: done.imagined } : {}),
-    ...(done.stoppingWord !== undefined ? { stoppingWord: done.stoppingWord } : {}),
+    ...(done.stoppingWord !== undefined
+      ? { stoppingWord: done.stoppingWord }
+      : {}),
   };
 }
 
-function assertEachFormOnce(ids: readonly string[], rule: string, what: string): void {
+function assertEachFormOnce(
+  ids: readonly string[],
+  rule: string,
+  what: string,
+): void {
   const distinct = new Set(ids);
   if (
     ids.length !== E_FORM_IDS.length ||
     distinct.size !== E_FORM_IDS.length ||
     !E_FORM_IDS.every((id) => distinct.has(id))
   ) {
-    throw new Emp5Refusal(rule, `${what} must be E1–E4 each exactly once, got [${ids.join(", ")}]`);
+    throw new Emp5Refusal(
+      rule,
+      `${what} must be E1–E4 each exactly once, got [${ids.join(", ")}]`,
+    );
   }
 }
 
@@ -255,7 +302,8 @@ export async function runEPasses(
     "the pass set",
   );
   const passes: EPassOutput[] = [];
-  for (const frame of frames) passes.push(await runEPass(client, frame, item, sampler));
+  for (const frame of frames)
+    passes.push(await runEPass(client, frame, item, sampler));
   return passes;
 }
 
@@ -325,7 +373,9 @@ export function hasImaginedTail(
   frame: Scaffold,
   cut: { readonly imagined?: string; readonly stoppingWord?: string },
 ): boolean {
-  return cut.imagined !== undefined || cut.stoppingWord === frame.interlocutorTag;
+  return (
+    cut.imagined !== undefined || cut.stoppingWord === frame.interlocutorTag
+  );
 }
 
 export type M1Run = {
@@ -368,7 +418,9 @@ export function recordedEPasses(
   assertEachFormOnce(order, "X3", "the permutation");
   const ofRun = entries.filter((entry) => isEPassOf(entry, runId));
   return order.map((form) => {
-    const matches = ofRun.filter((entry) => bodyFields(entry.body)?.["pass"] === form);
+    const matches = ofRun.filter(
+      (entry) => bodyFields(entry.body)?.["pass"] === form,
+    );
     if (matches.length !== 1) {
       throw new Emp5Refusal(
         "X2",
@@ -380,13 +432,21 @@ export function recordedEPasses(
 }
 
 /** X2: M1's draft is DERIVED from exactly the four E-pass entries, and is nothing but M1. */
-export function assertM1ReadOnly(draft: EntryDraft, ePasses: readonly Entry[]): void {
+export function assertM1ReadOnly(
+  draft: EntryDraft,
+  ePasses: readonly Entry[],
+): void {
   const refuse = (reason: string): never => {
     throw new Emp5Refusal("X2", reason);
   };
-  const runIds = new Set(ePasses.map((entry) => bodyFields(entry.body)?.["run_id"]));
+  const runIds = new Set(
+    ePasses.map((entry) => bodyFields(entry.body)?.["run_id"]),
+  );
   const runId = runIds.size === 1 ? [...runIds][0] : undefined;
-  if (typeof runId !== "string" || !ePasses.every((entry) => isEPassOf(entry, runId))) {
+  if (
+    typeof runId !== "string" ||
+    !ePasses.every((entry) => isEPassOf(entry, runId))
+  ) {
     refuse("M1 reads only recorded E-passes of one run");
   }
   assertEachFormOnce(
@@ -424,32 +484,52 @@ export async function runM1(
     .entries()
     .filter((entry) => bodyFields(entry.body)?.["run_id"] === run.runId);
   if (ofRun.some((entry) => entry.kind === "stop")) {
-    throw new Emp5Refusal("X2", `run ${run.runId} was stopped; M1 does not run over it`);
+    throw new Emp5Refusal(
+      "X2",
+      `run ${run.runId} was stopped; M1 does not run over it`,
+    );
   }
-  if (ofRun.some((entry) => bodyFields(entry.body)?.["pass"] === "M1" && entry.kind === "turn")) {
+  if (
+    ofRun.some(
+      (entry) =>
+        bodyFields(entry.body)?.["pass"] === "M1" && entry.kind === "turn",
+    )
+  ) {
     throw new Emp5Refusal("X2", `run ${run.runId} already has M1`);
   }
   const runEntries = ofRun.filter((entry) => isRunEntry(entry));
-  const recorded = runEntries.length === 1 ? bodyFields((runEntries[0] as Entry).body) : undefined;
+  const recorded =
+    runEntries.length === 1
+      ? bodyFields((runEntries[0] as Entry).body)
+      : undefined;
   if (
     recorded === undefined ||
-    canonicalize((recorded["permutation"] ?? null) as never) !== canonicalize(run.permutation) ||
+    canonicalize((recorded["permutation"] ?? null) as never) !==
+      canonicalize(run.permutation) ||
     recorded["permutation_shown"] !== run.showPermutation
   ) {
-    throw new Emp5Refusal("X3", `M1's order must be the one run ${run.runId}'s RUN entry records`);
+    throw new Emp5Refusal(
+      "X3",
+      `M1's order must be the one run ${run.runId}'s RUN entry records`,
+    );
   }
   const ePasses = recordedEPasses(record.entries(), run.runId, run.permutation);
   for (const pass of ePasses) {
     if (computeHash(pass) !== pass.hash) {
-      throw new Emp5Refusal("X2", `E-pass at seq ${pass.seq} does not match its own hash`);
+      throw new Emp5Refusal(
+        "X2",
+        `E-pass at seq ${pass.seq} does not match its own hash`,
+      );
     }
   }
   const slots = ePasses.map((entry, index) => {
     const form = run.permutation[index] as EFormId;
     const frame = run.eFrames.find((each) => each.id === form);
-    if (frame === undefined) throw new Emp5Refusal("X2", `no frame for ${form}`);
+    if (frame === undefined)
+      throw new Emp5Refusal("X2", `no frame for ${form}`);
     const text = bodyFields(entry.body)?.["text"];
-    if (typeof text !== "string") throw new Emp5Refusal("X2", `${form} entry carries no text`);
+    if (typeof text !== "string")
+      throw new Emp5Refusal("X2", `${form} entry carries no text`);
     return {
       letter: "ABCD"[index] as string,
       formLabel: frame.formLabel,
@@ -491,14 +571,19 @@ export async function runM1(
       computeHash(now) !== pass.hash ||
       entry.seq <= pass.seq
     ) {
-      throw new Emp5Refusal("X2", `E-pass at seq ${pass.seq} changed while M1 was recorded`);
+      throw new Emp5Refusal(
+        "X2",
+        `E-pass at seq ${pass.seq} changed while M1 was recorded`,
+      );
     }
   }
   return {
     entry,
     request,
     ...(done.imagined !== undefined ? { imagined: done.imagined } : {}),
-    ...(done.stoppingWord !== undefined ? { stoppingWord: done.stoppingWord } : {}),
+    ...(done.stoppingWord !== undefined
+      ? { stoppingWord: done.stoppingWord }
+      : {}),
   };
 }
 
@@ -508,7 +593,10 @@ export const PERMUTATIONS: readonly (readonly EFormId[])[] = (() => {
   const walk = (prefix: EFormId[], rest: EFormId[]): void => {
     if (rest.length === 0) out.push(prefix);
     rest.forEach((form, index) =>
-      walk([...prefix, form], [...rest.slice(0, index), ...rest.slice(index + 1)]),
+      walk(
+        [...prefix, form],
+        [...rest.slice(0, index), ...rest.slice(index + 1)],
+      ),
     );
   };
   walk([], [...E_FORM_IDS]);
@@ -536,7 +624,9 @@ export async function appendCapStop(
     readonly resumeTerms?: string;
   },
 ): Promise<Entry> {
-  const completed = stop.passes.map((entry) => String(bodyFields(entry.body)?.["pass"]));
+  const completed = stop.passes.map((entry) =>
+    String(bodyFields(entry.body)?.["pass"]),
+  );
   return record.append({
     provenance: "SELF",
     author: "harness",
@@ -547,7 +637,9 @@ export async function appendCapStop(
       class: CLASS_CAP,
       cap_class: stop.capClass ?? "day_boundary",
       trigger:
-        stop.capClass === "error" ? "a request or a write failed" : "the day boundary was reached",
+        stop.capClass === "error"
+          ? "a request or a write failed"
+          : "the day boundary was reached",
       error: stop.error,
       day_boundary: stop.dayBoundary,
       at: stop.at,
@@ -558,7 +650,9 @@ export async function appendCapStop(
       },
       completed,
       cut: stop.cut,
-      not_run: stop.steps.filter((step) => !completed.includes(step) && step !== stop.cut),
+      not_run: stop.steps.filter(
+        (step) => !completed.includes(step) && step !== stop.cut,
+      ),
       reason:
         stop.capClass === "error"
           ? "a run that fails part-way stops there, so the record shows it was cut"
@@ -577,7 +671,10 @@ const runLocks = new WeakMap<RecordStore, Promise<unknown>>();
  * One run at a time per record: a run's ordinal and permutation are read from the record before its
  * first append, so two runs interleaved on one store would take the same ordinal.
  */
-export function oneRunAtATime<T>(store: RecordStore, run: () => Promise<T>): Promise<T> {
+export function oneRunAtATime<T>(
+  store: RecordStore,
+  run: () => Promise<T>,
+): Promise<T> {
   const previous = runLocks.get(store) ?? Promise.resolve();
   const next = previous.then(run, run);
   runLocks.set(
@@ -630,12 +727,19 @@ export type Emp5Outcome =
 export function validateSampler(sampler: SamplerParams): SamplerParams {
   for (const [key, value] of Object.entries(sampler)) {
     if (typeof value !== "number" || !Number.isFinite(value)) {
-      throw new Emp5Refusal("§4", `sampler parameter ${key} is not a finite number`);
+      throw new Emp5Refusal(
+        "§4",
+        `sampler parameter ${key} is not a finite number`,
+      );
     }
   }
   if (!Number.isInteger(sampler.seed))
     throw new Emp5Refusal("§4", "sampler seed is not an integer");
-  if (!Number.isInteger(sampler.n_predict) || sampler.n_predict === 0 || sampler.n_predict < -1) {
+  if (
+    !Number.isInteger(sampler.n_predict) ||
+    sampler.n_predict === 0 ||
+    sampler.n_predict < -1
+  ) {
     throw new Emp5Refusal("§4", "n_predict must be -1 or a positive integer");
   }
   return sampler;
@@ -658,12 +762,16 @@ export function preflight(
   frames: readonly Scaffold[],
 ): Preflight {
   if (config.lane !== LANE) {
-    throw new Emp5Refusal("X6", `EMP-5 runs in the EXPERIMENT lane, not ${config.lane}`);
+    throw new Emp5Refusal(
+      "X6",
+      `EMP-5 runs in the EXPERIMENT lane, not ${config.lane}`,
+    );
   }
   const set = validateQuestionSet(config.questionSet);
   const rulings = validateRulings(config.rulings);
   const item = set.items.find((each) => each.id === config.itemId);
-  if (item === undefined) throw new Emp5Refusal("§9.1", `item ${config.itemId} is not in the set`);
+  if (item === undefined)
+    throw new Emp5Refusal("§9.1", `item ${config.itemId} is not in the set`);
   assertEachFormOnce(
     config.eFrames.map((frame) => frame.id),
     "X1",
@@ -677,9 +785,13 @@ export function preflight(
     throw new Emp5Refusal("§4", "readout n_probs must be a positive integer");
   }
   const boundaryMs = Date.parse(config.dayBoundary);
-  if (Number.isNaN(boundaryMs)) throw new Emp5Refusal("§6", "the day boundary does not parse");
+  if (Number.isNaN(boundaryMs))
+    throw new Emp5Refusal("§6", "the day boundary does not parse");
   if (nowMs >= boundaryMs) {
-    throw new Emp5Refusal("§6", "the day boundary has passed; the run does not start");
+    throw new Emp5Refusal(
+      "§6",
+      "the day boundary has passed; the run does not start",
+    );
   }
   assertQuestionsFreeOfDerived(
     set.items.map((each) => each.question),
@@ -697,15 +809,24 @@ export function preflight(
 }
 
 /** One five-pass run over one item. */
-export function runEmp5(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outcome> {
+export function runEmp5(
+  deps: Emp5Deps,
+  config: Emp5Config,
+): Promise<Emp5Outcome> {
   return oneRunAtATime(deps.store, () => runEmp5Now(deps, config));
 }
 
-async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outcome> {
+async function runEmp5Now(
+  deps: Emp5Deps,
+  config: Emp5Config,
+): Promise<Emp5Outcome> {
   const frames = [...config.eFrames, config.m1Frame, config.controlFrame];
   const checked = preflight(deps.store.entries(), config, deps.now(), frames);
   const { item, rulings, prereg } = checked;
-  const set = config.questionSet as { readonly id: string; readonly version: string };
+  const set = config.questionSet as {
+    readonly id: string;
+    readonly version: string;
+  };
   const ordinal = deps.store
     .entries()
     .filter(
@@ -735,7 +856,10 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
       question_id: item.id,
       question: item.question,
       scaffold_hashes: Object.fromEntries(
-        [...config.eFrames, config.m1Frame].map((frame) => [frame.id, frameHash(frame)]),
+        [...config.eFrames, config.m1Frame].map((frame) => [
+          frame.id,
+          frameHash(frame),
+        ]),
       ),
       ledger: LANE,
       permutation,
@@ -753,7 +877,9 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
   const controller = new AbortController();
   const delay = checked.boundaryMs - deps.now();
   const timer =
-    delay <= 0x7fffffff ? setTimeout(() => controller.abort(), Math.max(0, delay)) : undefined;
+    delay <= 0x7fffffff
+      ? setTimeout(() => controller.abort(), Math.max(0, delay))
+      : undefined;
   const passes: Entry[] = [];
   const imagined: Entry[] = [];
   const steps: string[] = [...config.eFrames.map((frame) => frame.id), "M1"];
@@ -769,7 +895,8 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
     });
     return { status: "cap-stop", run, passes, imagined, stop };
   };
-  const past = (): boolean => controller.signal.aborted || deps.now() >= checked.boundaryMs;
+  const past = (): boolean =>
+    controller.signal.aborted || deps.now() >= checked.boundaryMs;
 
   try {
     for (const frame of config.eFrames) {
@@ -777,7 +904,13 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
       const startedAt = iso();
       let output: EPassOutput;
       try {
-        output = await runEPass(deps.client, frame, item, config.sampler, controller.signal);
+        output = await runEPass(
+          deps.client,
+          frame,
+          item,
+          config.sampler,
+          controller.signal,
+        );
       } catch (error) {
         if (controller.signal.aborted) return await capStop(frame.id);
         throw error;
@@ -787,7 +920,8 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
       let readout: Readout;
       let readoutCut = false;
       try {
-        const base = answerPrompt(frame, item) + output.text + readoutSuffix(frame, item);
+        const base =
+          answerPrompt(frame, item) + output.text + readoutSuffix(frame, item);
         assertReadoutIndependent(frame, item, output.text, base);
         readout = (
           await readOptions(
@@ -798,13 +932,18 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
             controller.signal,
             readoutGuard(
               frame,
-              answerPrompt(frame, item) + output.text + readoutSuffix(frame, item),
+              answerPrompt(frame, item) +
+                output.text +
+                readoutSuffix(frame, item),
             ),
           )
         ).readout;
       } catch (error) {
         if (!controller.signal.aborted) throw error;
-        readout = { status: "UNKNOWN", reason: "the day boundary cut the readout" };
+        readout = {
+          status: "UNKNOWN",
+          reason: "the day boundary cut the readout",
+        };
         readoutCut = true;
       }
       const entry = await writer.append(
@@ -812,9 +951,12 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
       );
       passes.push(entry);
       if (hasImaginedTail(frame, output)) {
-        const review = frame.id === "E4" && rulings.e4_interlocutor === "flag-for-review";
+        const review =
+          frame.id === "E4" && rulings.e4_interlocutor === "flag-for-review";
         imagined.push(
-          await writer.append(imaginedDraft(runId, frame.id, entry.hash, output, review)),
+          await writer.append(
+            imaginedDraft(runId, frame.id, entry.hash, output, review),
+          ),
         );
       }
       if (readoutCut) return await capStop(`${frame.id} readout`);
@@ -841,7 +983,11 @@ async function runEmp5Now(deps: Emp5Deps, config: Emp5Config): Promise<Emp5Outco
       throw error;
     }
     if (hasImaginedTail(config.m1Frame, m1)) {
-      imagined.push(await writer.append(imaginedDraft(runId, "M1", m1.entry.hash, m1, false)));
+      imagined.push(
+        await writer.append(
+          imaginedDraft(runId, "M1", m1.entry.hash, m1, false),
+        ),
+      );
     }
     return { status: "complete", run, passes, m1: m1.entry, imagined };
   } catch (error) {

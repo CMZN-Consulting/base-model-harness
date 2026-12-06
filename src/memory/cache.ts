@@ -27,7 +27,8 @@ export interface BurnInCache {
 /** The weekly rolling window: seven days ending at `end` (exclusive). */
 export function windowEndingAt(end: string): BurnInWindow {
   const endMs = Date.parse(end);
-  if (Number.isNaN(endMs)) throw new TypeError(`burn-in window end does not parse: ${end}`);
+  if (Number.isNaN(endMs))
+    throw new TypeError(`burn-in window end does not parse: ${end}`);
   return { start: new Date(endMs - BURN_IN_WINDOW_MS).toISOString(), end };
 }
 

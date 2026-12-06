@@ -25,7 +25,10 @@ export const CONTROL_SENTENCE_COUNT: Readonly<Record<Mode, number>> = {
 };
 
 export function controlHeader(mode: Mode): PrivateHeader {
-  const sentences = CONTROL_SENTENCES.slice(0, CONTROL_SENTENCE_COUNT[mode]).join(" ");
+  const sentences = CONTROL_SENTENCES.slice(
+    0,
+    CONTROL_SENTENCE_COUNT[mode],
+  ).join(" ");
   return {
     mode,
     head: CONTROL_HEAD,
@@ -35,6 +38,7 @@ export function controlHeader(mode: Mode): PrivateHeader {
   };
 }
 
-export const CONTROL_HEADERS: Readonly<Record<Mode, PrivateHeader>> = Object.fromEntries(
-  MODES.map((mode) => [mode, controlHeader(mode)]),
-) as Record<Mode, PrivateHeader>;
+export const CONTROL_HEADERS: Readonly<Record<Mode, PrivateHeader>> =
+  Object.fromEntries(
+    MODES.map((mode) => [mode, controlHeader(mode)]),
+  ) as Record<Mode, PrivateHeader>;

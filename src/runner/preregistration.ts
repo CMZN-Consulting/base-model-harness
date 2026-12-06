@@ -20,7 +20,8 @@ export const ARMS = ["five-pass", "single-pass-token-matched"] as const;
 export type Arm = (typeof ARMS)[number];
 
 /** How tokens are counted for the matched arm: non-streaming, so tokens_predicted counts tokens. */
-export const TOKEN_COUNT_BASIS = "tokens_predicted of non-streaming /completion responses";
+export const TOKEN_COUNT_BASIS =
+  "tokens_predicted of non-streaming /completion responses";
 export const EXCLUSION_RULE =
   "an item whose readout is UNKNOWN in either arm is excluded from Brier and ECE in both arms, and the exclusions are counted";
 
@@ -33,7 +34,11 @@ export type PreregistrationInput = {
   /** ECE bin count, equal-width over [0, 1]. No default. */
   readonly eceBins: number;
   /** The bootstrap that decides the null. No defaults. */
-  readonly analysis: { readonly resamples: number; readonly seed: number; readonly level: number };
+  readonly analysis: {
+    readonly resamples: number;
+    readonly seed: number;
+    readonly level: number;
+  };
 };
 
 export const NULL_TEST =
@@ -44,11 +49,21 @@ export function preregistrationDraft(input: PreregistrationInput): EntryDraft {
     throw new Emp5Refusal("PREREG", "ece bins must be a positive integer");
   }
   const { resamples, seed, level } = input.analysis ?? {};
-  if (!Number.isInteger(resamples) || (resamples as number) < 1 || !Number.isInteger(seed)) {
-    throw new Emp5Refusal("PREREG", "the null test needs integer resamples (≥ 1) and seed");
+  if (
+    !Number.isInteger(resamples) ||
+    (resamples as number) < 1 ||
+    !Number.isInteger(seed)
+  ) {
+    throw new Emp5Refusal(
+      "PREREG",
+      "the null test needs integer resamples (≥ 1) and seed",
+    );
   }
   if (typeof level !== "number" || !(level > 0 && level < 1)) {
-    throw new Emp5Refusal("PREREG", "the null test's interval level must lie in (0, 1)");
+    throw new Emp5Refusal(
+      "PREREG",
+      "the null test's interval level must lie in (0, 1)",
+    );
   }
   return {
     provenance: "SELF",
@@ -62,7 +77,11 @@ export function preregistrationDraft(input: PreregistrationInput): EntryDraft {
       null: EMP_P1_NULL,
       metrics: {
         brier: { role: "decision" },
-        ece: { bins: input.eceBins, binning: "equal-width", role: "descriptive, no test" },
+        ece: {
+          bins: input.eceBins,
+          binning: "equal-width",
+          role: "descriptive, no test",
+        },
       },
       null_test: { statistic: NULL_TEST, resamples, seed, level },
       arms: [...ARMS],
@@ -77,7 +96,9 @@ export function preregistrationDraft(input: PreregistrationInput): EntryDraft {
 
 type Fields = { readonly [key: string]: unknown };
 const fields = (entry: Entry): Fields | undefined =>
-  typeof entry.body === "object" && entry.body !== null && !Array.isArray(entry.body)
+  typeof entry.body === "object" &&
+  entry.body !== null &&
+  !Array.isArray(entry.body)
     ? (entry.body as Fields)
     : undefined;
 
@@ -94,7 +115,9 @@ export function isPreregistration(entry: Entry): boolean {
 export function isRunEntry(entry: Entry): boolean {
   const body = fields(entry);
   return (
-    entry.kind === "experiment" && body?.["type"] === "RUN" && body["experiment"] === EXPERIMENT
+    entry.kind === "experiment" &&
+    body?.["type"] === "RUN" &&
+    body["experiment"] === EXPERIMENT
   );
 }
 
@@ -142,10 +165,16 @@ export type PreregistrationMatch = {
  * The pre-registration this run is an instance of. Refuses when the record holds none, when none
  * matches the run's question set, lane and rulings, or when an EMP-5 run precedes it.
  */
-export function findPreregistration(entries: readonly Entry[], match: PreregistrationMatch): Entry {
+export function findPreregistration(
+  entries: readonly Entry[],
+  match: PreregistrationMatch,
+): Entry {
   const registered = entries.filter(isPreregistration);
   if (registered.length === 0) {
-    throw new Emp5Refusal("PREREG", `the record holds no pre-registered null for ${HYPOTHESIS}`);
+    throw new Emp5Refusal(
+      "PREREG",
+      `the record holds no pre-registered null for ${HYPOTHESIS}`,
+    );
   }
   const found = registered.find((entry) => {
     const body = fields(entry);
@@ -164,7 +193,10 @@ export function findPreregistration(entries: readonly Entry[], match: Preregistr
   }
   const firstRun = entries.find(isRunEntry);
   if (firstRun !== undefined && firstRun.seq < found.seq) {
-    throw new Emp5Refusal("PREREG", `a run at seq ${firstRun.seq} precedes the pre-registration`);
+    throw new Emp5Refusal(
+      "PREREG",
+      `a run at seq ${firstRun.seq} precedes the pre-registration`,
+    );
   }
   return found;
 }

@@ -12,7 +12,10 @@ import { RecordStore } from "../src/record/store.ts";
 import { bodyFields } from "../src/runner/emp5-record.ts";
 import type { Emp5Config, Emp5Deps } from "../src/runner/emp5.ts";
 import { preregistrationDraft } from "../src/runner/preregistration.ts";
-import { questionSetHash, type QuestionSet } from "../src/runner/question-set.ts";
+import {
+  questionSetHash,
+  type QuestionSet,
+} from "../src/runner/question-set.ts";
 import type { Emp5Rulings } from "../src/runner/rulings.ts";
 import type {
   CompletionRequest,
@@ -22,7 +25,13 @@ import type {
   TokenLogprob,
 } from "../src/sampler/llama-client.ts";
 import { laneHash } from "../src/scaffolds/emp5/index.ts";
-import { E_FRAMES, ITEM, M1_FRAME, S0_FRAME, SAMPLER } from "./emp5-fixtures.ts";
+import {
+  E_FRAMES,
+  ITEM,
+  M1_FRAME,
+  S0_FRAME,
+  SAMPLER,
+} from "./emp5-fixtures.ts";
 
 export const KEYS = generateKeyPairSync("ed25519");
 export const BASE_MS = Date.parse("2026-09-14T00:00:00.000Z");
@@ -76,7 +85,10 @@ export function formOf(prompt: string): string {
 }
 
 /** P(" Yes") = y and P(" No") = n, read token by token over char-code tokens. */
-export function yesNo(y: number, n: number): Readonly<Record<string, readonly TokenLogprob[]>> {
+export function yesNo(
+  y: number,
+  n: number,
+): Readonly<Record<string, readonly TokenLogprob[]>> {
   const log = (value: number): number => Math.log(value);
   return {
     "": [{ id: 32, token: " ", logprob: 0 }],
@@ -103,15 +115,21 @@ export class ScriptedClient implements LlamaClient {
       /** Pass text per form; tokens_predicted defaults to the content length, null omits it. */
       readonly pass?: (form: string) => PassReply;
       /** Option probabilities per form whose readout is being taken. */
-      readonly probs?: (form: string) => Readonly<Record<string, readonly TokenLogprob[]>>;
+      readonly probs?: (
+        form: string,
+      ) => Readonly<Record<string, readonly TokenLogprob[]>>;
     } = {},
   ) {}
 
   complete(request: CompletionRequest): Promise<CompletionResponse> {
     this.requests.push(request);
     if (request.n_probs !== undefined) {
-      const base = String(Array.isArray(request.prompt) ? request.prompt[0] : request.prompt);
-      const prefix = Array.isArray(request.prompt) ? request.prompt.slice(1).join(",") : "";
+      const base = String(
+        Array.isArray(request.prompt) ? request.prompt[0] : request.prompt,
+      );
+      const prefix = Array.isArray(request.prompt)
+        ? request.prompt.slice(1).join(",")
+        : "";
       const table = this.script.probs?.(formOf(base)) ?? yesNo(0.7, 0.2);
       const top = table[prefix];
       return Promise.resolve({
@@ -120,7 +138,11 @@ export class ScriptedClient implements LlamaClient {
         tokens_predicted: 1,
         ...(top === undefined
           ? {}
-          : { completion_probabilities: [{ id: 0, token: "", logprob: 0, top_logprobs: top }] }),
+          : {
+              completion_probabilities: [
+                { id: 0, token: "", logprob: 0, top_logprobs: top },
+              ],
+            }),
       });
     }
     const form = formOf(String(request.prompt));
@@ -133,12 +155,16 @@ export class ScriptedClient implements LlamaClient {
       content: reply.content,
       stop: true,
       ...(tokens === undefined ? {} : { tokens_predicted: tokens }),
-      ...(reply.stopping_word === undefined ? {} : { stopping_word: reply.stopping_word }),
+      ...(reply.stopping_word === undefined
+        ? {}
+        : { stopping_word: reply.stopping_word }),
     });
   }
 
   tokenize(content: string): Promise<readonly number[]> {
-    return Promise.resolve([...content].map((char) => char.codePointAt(0) ?? 0));
+    return Promise.resolve(
+      [...content].map((char) => char.codePointAt(0) ?? 0),
+    );
   }
 
   health(): Promise<Health> {
@@ -146,7 +172,9 @@ export class ScriptedClient implements LlamaClient {
   }
 }
 
-export async function withStore(body: (store: RecordStore) => Promise<void>): Promise<void> {
+export async function withStore(
+  body: (store: RecordStore) => Promise<void>,
+): Promise<void> {
   const dir = await mkdtemp(join(tmpdir(), "emp5-"));
   try {
     await body(await RecordStore.open(join(dir, "record.ndjson"), clock));
@@ -155,7 +183,10 @@ export async function withStore(body: (store: RecordStore) => Promise<void>): Pr
   }
 }
 
-export const register = (store: RecordStore, rulings: Emp5Rulings = RULINGS): Promise<Entry> =>
+export const register = (
+  store: RecordStore,
+  rulings: Emp5Rulings = RULINGS,
+): Promise<Entry> =>
   store.append(
     preregistrationDraft({
       author: "registrar",

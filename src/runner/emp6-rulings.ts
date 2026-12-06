@@ -15,7 +15,10 @@
 import { Emp5Refusal } from "./refusal.ts";
 import { validateRulings, type Emp5Rulings } from "./rulings.ts";
 
-export const M1_RULINGS = ["divergence-reader", "replaced-by-normal-mode"] as const;
+export const M1_RULINGS = [
+  "divergence-reader",
+  "replaced-by-normal-mode",
+] as const;
 
 export type Emp6Rulings = Emp5Rulings & {
   readonly m1: (typeof M1_RULINGS)[number];
@@ -33,9 +36,13 @@ export function validateEmp6Rulings(value: unknown): Emp6Rulings {
   }
   const rulings = value as Record<string, unknown>;
   if (!(M1_RULINGS as readonly unknown[]).includes(rulings["m1"])) {
-    throw new Emp5Refusal("§G", `m1 is not ruled (one of ${M1_RULINGS.join(", ")})`);
+    throw new Emp5Refusal(
+      "§G",
+      `m1 is not ruled (one of ${M1_RULINGS.join(", ")})`,
+    );
   }
-  const provenance = rulings["content_provenance"] as Record<string, unknown> | undefined;
+  const provenance = rulings["content_provenance"] as
+    Record<string, unknown> | undefined;
   const cls = provenance?.["class"];
   const statement = provenance?.["statement"];
   const windowEnd = provenance?.["window_end"];
@@ -53,7 +60,10 @@ export function validateEmp6Rulings(value: unknown): Emp6Rulings {
   }
   validateRulings(rulings);
   if (rulings["experiment_kind"] !== "confirmed") {
-    throw new Emp5Refusal("covenant §1", "the experiment record kind is not confirmed");
+    throw new Emp5Refusal(
+      "covenant §1",
+      "the experiment record kind is not confirmed",
+    );
   }
   return value as Emp6Rulings;
 }

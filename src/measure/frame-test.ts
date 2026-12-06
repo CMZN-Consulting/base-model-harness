@@ -51,7 +51,11 @@ export type FrameSubject = {
 
 export type FrameTestReport = {
   readonly interface_hash: string;
-  readonly held_out: { readonly id: string; readonly version: string; readonly hash: string };
+  readonly held_out: {
+    readonly id: string;
+    readonly version: string;
+    readonly hash: string;
+  };
   readonly params: SteeringParams;
   readonly bare: Readonly<Record<string, readonly TokenLogprob[] | undefined>>;
   readonly subjects: readonly {
@@ -105,12 +109,13 @@ export type FrameTestReport = {
   }[];
 };
 
-export function frameTestSubjects(entries: readonly Entry[]): readonly FrameSubject[] {
+export function frameTestSubjects(
+  entries: readonly Entry[],
+): readonly FrameSubject[] {
   return subjectsFromHeaders(
-    Object.fromEntries(MODES.map((mode) => [mode, currentHeader(entries, mode).header])) as Record<
-      (typeof MODES)[number],
-      PrivateHeader
-    >,
+    Object.fromEntries(
+      MODES.map((mode) => [mode, currentHeader(entries, mode).header]),
+    ) as Record<(typeof MODES)[number], PrivateHeader>,
   );
 }
 
@@ -132,7 +137,11 @@ export function subjectsFromHeaders(
   }));
   return [
     ...modes,
-    { key: "S0", header: s0, hash: sha256Hex(canonicalize({ head: s0.head, cue: s0.cue })) },
+    {
+      key: "S0",
+      header: s0,
+      hash: sha256Hex(canonicalize({ head: s0.head, cue: s0.cue })),
+    },
     ...controls,
   ];
 }
@@ -159,7 +168,9 @@ export async function runFrameTest(
     readonly heldOut: HeldOutSet;
     readonly params: SteeringParams;
     /** R7's exempt instruction-form controls, by mode; left out unless given. */
-    readonly instructionControls?: Readonly<Record<(typeof MODES)[number], string>>;
+    readonly instructionControls?: Readonly<
+      Record<(typeof MODES)[number], string>
+    >;
   },
 ): Promise<FrameTestReport> {
   const set = validateHeldOutSet(run.heldOut);
@@ -168,7 +179,9 @@ export async function runFrameTest(
     (run.entries !== undefined
       ? frameTestSubjects(run.entries)
       : (() => {
-          throw new TypeError("the frame test needs a record or explicit subjects");
+          throw new TypeError(
+            "the frame test needs a record or explicit subjects",
+          );
         })());
   const instructions = run.instructionControls;
   const subjects: readonly FrameSubject[] =
@@ -192,8 +205,8 @@ export async function runFrameTest(
           }),
         ];
   const listOf = async (prompt: string) =>
-    (await client.complete(distributionRequest(prompt, run.params))).completion_probabilities?.[0]
-      ?.top_logprobs;
+    (await client.complete(distributionRequest(prompt, run.params)))
+      .completion_probabilities?.[0]?.top_logprobs;
 
   const bare: Record<string, readonly TokenLogprob[] | undefined> = {};
   for (const context of set.contexts) {
@@ -210,11 +223,18 @@ export async function runFrameTest(
   const measured = new Map<string, string>();
   const reports: FrameTestReport["subjects"][number][] = [];
   for (const subject of subjects) {
-    const bytes = canonicalize({ head: subject.header.head, cue: subject.header.cue });
+    const bytes = canonicalize({
+      head: subject.header.head,
+      cue: subject.header.cue,
+    });
     const sameAs = measured.get(bytes);
     const earlier =
-      sameAs === undefined ? undefined : reports.find((report) => report.key === sameAs);
-    const headerTokens = (await client.tokenize(subject.header.head + subject.header.cue)).length;
+      sameAs === undefined
+        ? undefined
+        : reports.find((report) => report.key === sameAs);
+    const headerTokens = (
+      await client.tokenize(subject.header.head + subject.header.cue)
+    ).length;
     const perContext: {
       id: string;
       framed: readonly TokenLogprob[] | undefined;
@@ -233,8 +253,14 @@ export async function runFrameTest(
                 context.continuation,
               ).framed,
             );
-      const coarse = klFromTopN(framed, bare[context.id], "coarsened-lower-bound");
-      if (klFromTopN(framed, bare[context.id], "strict-union").status !== "known")
+      const coarse = klFromTopN(
+        framed,
+        bare[context.id],
+        "coarsened-lower-bound",
+      );
+      if (
+        klFromTopN(framed, bare[context.id], "strict-union").status !== "known"
+      )
         strictUnknown += 1;
       perContext.push({
         id: context.id,
@@ -243,7 +269,9 @@ export async function runFrameTest(
       });
     }
     if (sameAs === undefined) measured.set(bytes, subject.key);
-    const known = perContext.flatMap((each) => (each.kl === undefined ? [] : [each.kl]));
+    const known = perContext.flatMap((each) =>
+      each.kl === undefined ? [] : [each.kl],
+    );
     reports.push({
       key: subject.key,
       hash: subject.hash,
@@ -264,7 +292,11 @@ export async function runFrameTest(
   for (const subject of subjects.filter((each) => each.control !== undefined)) {
     for (const [against, above, notAbove] of [
       ["S0", "COARSENED ABOVE S0", "NOT ABOVE S0"],
-      [subject.control as string, "COARSENED ABOVE ITS CONTROL", "NOT ABOVE ITS CONTROL"],
+      [
+        subject.control as string,
+        "COARSENED ABOVE ITS CONTROL",
+        "NOT ABOVE ITS CONTROL",
+      ],
     ] as const) {
       const own = byKey.get(subject.key)!.per_context;
       const other = byKey.get(against)!.per_context;
@@ -276,7 +308,8 @@ export async function runFrameTest(
       paired.push({
         key: subject.key,
         against,
-        label: difference !== undefined && difference.low > 0 ? above : notAbove,
+        label:
+          difference !== undefined && difference.low > 0 ? above : notAbove,
         basis: PAIRED_BASIS,
         pairs: differences.length,
         dropped: own.length - differences.length,
@@ -291,9 +324,15 @@ export async function runFrameTest(
       const a = byKey.get(MODES[i] as string)!;
       const b = byKey.get(MODES[j] as string)!;
       const values = a.per_context.map((each, index) =>
-        klFromTopN(each.framed, b.per_context[index]?.framed, "coarsened-lower-bound"),
+        klFromTopN(
+          each.framed,
+          b.per_context[index]?.framed,
+          "coarsened-lower-bound",
+        ),
       );
-      const known = values.flatMap((value) => (value.status === "known" ? [value.kl] : []));
+      const known = values.flatMap((value) =>
+        value.status === "known" ? [value.kl] : [],
+      );
       pairwise.push({
         a: a.key,
         b: b.key,
@@ -301,17 +340,24 @@ export async function runFrameTest(
         known: known.length,
         unknown: values.length - known.length,
         mean_coarsened_kl:
-          known.length === 0 ? undefined : known.reduce((x, y) => x + y, 0) / known.length,
+          known.length === 0
+            ? undefined
+            : known.reduce((x, y) => x + y, 0) / known.length,
       });
     }
   }
 
   const summary = (values: readonly ReturnType<typeof klFromTopN>[]) => {
-    const known = values.flatMap((value) => (value.status === "known" ? [value.kl] : []));
+    const known = values.flatMap((value) =>
+      value.status === "known" ? [value.kl] : [],
+    );
     return {
       known: known.length,
       unknown: values.length - known.length,
-      mean: known.length === 0 ? undefined : known.reduce((x, y) => x + y, 0) / known.length,
+      mean:
+        known.length === 0
+          ? undefined
+          : known.reduce((x, y) => x + y, 0) / known.length,
     };
   };
   const instruction: FrameTestReport["instruction"][number][] =
@@ -325,18 +371,28 @@ export async function runFrameTest(
             label: "descriptive" as const,
             kl_vs_frame: summary(
               own.map((each, index) =>
-                klFromTopN(each.framed, frame[index]?.framed, "coarsened-lower-bound"),
+                klFromTopN(
+                  each.framed,
+                  frame[index]?.framed,
+                  "coarsened-lower-bound",
+                ),
               ),
             ),
             kl_vs_bare: summary(
-              own.map((each) => klFromTopN(each.framed, bare[each.id], "coarsened-lower-bound")),
+              own.map((each) =>
+                klFromTopN(each.framed, bare[each.id], "coarsened-lower-bound"),
+              ),
             ),
           };
         });
 
   return {
     interface_hash: sha256Hex(run.interfaceText),
-    held_out: { id: set.id, version: set.version, hash: sha256Hex(canonicalize(set)) },
+    held_out: {
+      id: set.id,
+      version: set.version,
+      hash: sha256Hex(canonicalize(set)),
+    },
     params: run.params,
     bare,
     subjects: reports,
@@ -358,12 +414,16 @@ export function frameTestDue(
         : [];
     }),
   );
-  return MODES.map((mode) => ({ mode, hash: currentHeader(entries, mode).hash })).filter(
-    (due) => !covered.has(due.hash),
-  );
+  return MODES.map((mode) => ({
+    mode,
+    hash: currentHeader(entries, mode).hash,
+  })).filter((due) => !covered.has(due.hash));
 }
 
-export function recordFrameTest(writer: Emp6Writer, report: FrameTestReport): Promise<Entry> {
+export function recordFrameTest(
+  writer: Emp6Writer,
+  report: FrameTestReport,
+): Promise<Entry> {
   const modes = report.subjects.filter((subject) =>
     (MODES as readonly string[]).includes(subject.key),
   );

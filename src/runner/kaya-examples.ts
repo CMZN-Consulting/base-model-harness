@@ -61,10 +61,15 @@ import {
   isShelf,
   shelfSourceOf,
 } from "./kaya-pages.ts";
-import { landSharedShelf, sharedShelfChunk, type ShelfChunk } from "./kaya-shelf.ts";
+import {
+  landSharedShelf,
+  sharedShelfChunk,
+  type ShelfChunk,
+} from "./kaya-shelf.ts";
 
 type Fields = Readonly<Record<string, unknown>>;
-const fieldsOf = (entry: Entry): Fields => (bodyFields(entry.body) ?? {}) as Fields;
+const fieldsOf = (entry: Entry): Fields =>
+  (bodyFields(entry.body) ?? {}) as Fields;
 const shown = (value: unknown): string =>
   typeof value === "string" ? JSON.stringify(value) : String(value);
 
@@ -89,7 +94,10 @@ export function resolveExampleSetting(
   lookup?: unknown,
 ): ExampleSetting {
   const v = value === undefined ? EXAMPLE_PAGES_DEFAULT : value;
-  if (typeof v !== "string" || !(EXAMPLE_PAGES_VALUES as readonly string[]).includes(v)) {
+  if (
+    typeof v !== "string" ||
+    !(EXAMPLE_PAGES_VALUES as readonly string[]).includes(v)
+  ) {
     throw new TypeError(
       `example_pages must be one of ${EXAMPLE_PAGES_VALUES.map((x) => `"${x}"`).join(", ")}; got ${shown(v)}`,
     );
@@ -102,10 +110,14 @@ export function resolveExampleSetting(
   }
   if (lookup !== undefined) {
     if (typeof lookup !== "string" || !OUTSIDE_LOOKUP_FORM.test(lookup)) {
-      throw new TypeError(`example_pages_lookup must be a word and a colon; got ${shown(lookup)}`);
+      throw new TypeError(
+        `example_pages_lookup must be a word and a colon; got ${shown(lookup)}`,
+      );
     }
     if (RESERVED_LINES.includes(lookup)) {
-      throw new TypeError(`example_pages_lookup ${shown(lookup)} is already a line of the room`);
+      throw new TypeError(
+        `example_pages_lookup ${shown(lookup)} is already a line of the room`,
+      );
     }
     return { value: v as ExamplePages, perDay: n, lookup };
   }
@@ -143,11 +155,15 @@ function refuse(what: string): never {
   throw new TypeError(`example pages refused: ${what}`);
 }
 
-async function verifiedFile(dir: string, row: Fields): Promise<{ bytes: Buffer; text: string }> {
+async function verifiedFile(
+  dir: string,
+  row: Fields,
+): Promise<{ bytes: Buffer; text: string }> {
   const id = String(row["id"]);
   const file = row["file"];
   const want = row["sha256"];
-  if (typeof file !== "string" || typeof want !== "string") refuse(`${id} has no file or sha256`);
+  if (typeof file !== "string" || typeof want !== "string")
+    refuse(`${id} has no file or sha256`);
   let bytes: Buffer;
   try {
     bytes = await readFile(join(dir, file));
@@ -155,9 +171,11 @@ async function verifiedFile(dir: string, row: Fields): Promise<{ bytes: Buffer; 
     refuse(`${id}: ${file} cannot be read (${String(error)})`);
   }
   const got = sha256Hex(bytes);
-  if (got !== want) refuse(`${id}: sha256 ${got} is not the manifest's ${want}`);
+  if (got !== want)
+    refuse(`${id}: sha256 ${got} is not the manifest's ${want}`);
   const text = bytes.toString("utf8");
-  if (!Buffer.from(text, "utf8").equals(bytes)) refuse(`${id}: not valid UTF-8`);
+  if (!Buffer.from(text, "utf8").equals(bytes))
+    refuse(`${id}: not valid UTF-8`);
   return { bytes, text };
 }
 
@@ -166,7 +184,9 @@ async function verifiedFile(dir: string, row: Fields): Promise<{ bytes: Buffer; 
  * against the manifest, the line each page shows against the spec's table, the bytes rule (one final
  * newline, no signature line), and the rotation's order against spec §3. Any miss refuses.
  */
-export async function loadExampleSet(dir: string = EXAMPLE_PAGES_DIR): Promise<ExampleSet> {
+export async function loadExampleSet(
+  dir: string = EXAMPLE_PAGES_DIR,
+): Promise<ExampleSet> {
   let raw: Buffer;
   try {
     raw = await readFile(join(dir, "manifest.json"));
@@ -198,22 +218,30 @@ export async function loadExampleSet(dir: string = EXAMPLE_PAGES_DIR): Promise<E
     const possibility = row["possibility"];
     const version = row["version"];
     const line = row["line"];
-    if (typeof possibility !== "number" || EXAMPLE_PAGE_LINE[possibility] === undefined) {
-      refuse(`${id}: possibility ${shown(possibility)} is not one of this room's (1 to 9)`);
+    if (
+      typeof possibility !== "number" ||
+      EXAMPLE_PAGE_LINE[possibility] === undefined
+    ) {
+      refuse(
+        `${id}: possibility ${shown(possibility)} is not one of this room's (1 to 9)`,
+      );
     }
-    if (version !== "A" && version !== "B") refuse(`${id}: version ${shown(version)}`);
+    if (version !== "A" && version !== "B")
+      refuse(`${id}: version ${shown(version)}`);
     if (line !== EXAMPLE_PAGE_LINE[possibility]) {
       refuse(
         `${id}: shows ${shown(line)}, the spec's LINE for ${possibility} is ${shown(EXAMPLE_PAGE_LINE[possibility])}`,
       );
     }
-    if (row["date"] !== EXAMPLE_PAGES_WRITTEN_ON) refuse(`${id}: dated ${shown(row["date"])}`);
+    if (row["date"] !== EXAMPLE_PAGES_WRITTEN_ON)
+      refuse(`${id}: dated ${shown(row["date"])}`);
     const { text } = await verifiedFile(dir, row);
     if (!text.endsWith("\n") || text.endsWith("\n\n") || text.includes("\r")) {
       refuse(`${id}: does not end with exactly one newline`);
     }
     const body = text.slice(0, -1);
-    if (body.trim() !== body || body.length === 0) refuse(`${id}: leading or trailing blank space`);
+    if (body.trim() !== body || body.length === 0)
+      refuse(`${id}: leading or trailing blank space`);
     if (SIGNATURE_LINE.test(text)) refuse(`${id}: carries a signature line`);
     if (pages.has(id)) refuse(`${id}: twice in the manifest`);
     const way = row["way"];
@@ -254,7 +282,8 @@ function checkPairs(pages: ReadonlyMap<string, ExamplePage>): void {
     keys.set(key, [...(keys.get(key) ?? []), page.version]);
   }
   for (const [key, versions] of keys) {
-    if (versions.sort().join("") !== "AB") refuse(`page ${key} has versions ${versions.join("")}`);
+    if (versions.sort().join("") !== "AB")
+      refuse(`page ${key} has versions ${versions.join("")}`);
   }
 }
 
@@ -268,7 +297,8 @@ function checkOrder(
   pages: ReadonlyMap<string, ExamplePage>,
   known: ReadonlyMap<string, ExamplePage>,
 ): void {
-  if (order[0] !== SHARED_PAGE_ID) refuse("order.kaya does not begin with the shared page");
+  if (order[0] !== SHARED_PAGE_ID)
+    refuse("order.kaya does not begin with the shared page");
   const seen = new Set<string>();
   for (const id of order) {
     if (id !== SHARED_PAGE_ID && !known.has(id))
@@ -276,7 +306,8 @@ function checkOrder(
     if (seen.has(id)) refuse(`order.kaya names ${id} twice`);
     seen.add(id);
   }
-  for (const id of pages.keys()) if (!seen.has(id)) refuse(`order.kaya leaves out ${id}`);
+  for (const id of pages.keys())
+    if (!seen.has(id)) refuse(`order.kaya leaves out ${id}`);
   for (let i = 0; i < order.length; i += 1) {
     const a = pages.get(order[i] as string);
     const b = pages.get(order[(i + 1) % order.length] as string);
@@ -311,7 +342,9 @@ function runDate(run: Entry): string {
 /** The switch as a RUN entry records it, when it records it. */
 function recordedSwitch(run: Entry): Fields | undefined {
   const ex = fieldsOf(run)["example_pages"];
-  return typeof ex === "object" && ex !== null && !Array.isArray(ex) ? (ex as Fields) : undefined;
+  return typeof ex === "object" && ex !== null && !Array.isArray(ex)
+    ? (ex as Fields)
+    : undefined;
 }
 
 /**
@@ -319,15 +352,20 @@ function recordedSwitch(run: Entry): Fields | undefined {
  * with `beside` or `instead`, with the rotation slots that day used (the most pages any of its
  * sittings stood). Days off the switch, or `by-name-only`, are not counted and lose no place.
  */
-export function rotationDays(entries: readonly Entry[]): ReadonlyMap<string, number> {
+export function rotationDays(
+  entries: readonly Entry[],
+): ReadonlyMap<string, number> {
   const days = new Map<string, number>();
   for (const entry of entries) {
     if (!isRun(entry)) continue;
     const ex = recordedSwitch(entry);
-    if (ex === undefined || !ROTATING.includes(ex["value"] as ExamplePages)) continue;
+    if (ex === undefined || !ROTATING.includes(ex["value"] as ExamplePages))
+      continue;
     const perDay = ex["per_day"];
     const slots =
-      typeof perDay === "number" && Number.isSafeInteger(perDay) && perDay >= 1 ? perDay : 1;
+      typeof perDay === "number" && Number.isSafeInteger(perDay) && perDay >= 1
+        ? perDay
+        : 1;
     const date = runDate(entry);
     days.set(date, Math.max(days.get(date) ?? 0, slots));
   }
@@ -354,7 +392,8 @@ export function rotationFor(
 ): Rotation {
   if (order.length === 0) throw new TypeError("an empty rotation");
   let position = 0;
-  for (const [date, slots] of rotationDays(entries)) if (date < today) position += slots;
+  for (const [date, slots] of rotationDays(entries))
+    if (date < today) position += slots;
   const ids = Array.from(
     { length: Math.min(perDay, order.length) },
     (_, j) => order[(position + j) % order.length] as string,
@@ -375,7 +414,8 @@ export function recomputeRotations(
   entries.forEach((entry, at) => {
     if (!isRun(entry)) return;
     const ex = recordedSwitch(entry);
-    if (ex === undefined || !ROTATING.includes(ex["value"] as ExamplePages)) return;
+    if (ex === undefined || !ROTATING.includes(ex["value"] as ExamplePages))
+      return;
     const expected = rotationFor(
       order,
       entries.slice(0, at),
@@ -395,7 +435,10 @@ export function recomputeRotations(
 }
 
 /** The entry an example page lands as: the readers', on the shelf, with its authorship as metadata. */
-export function examplePageDraft(page: ExamplePage, set: ExampleSet): EntryDraft {
+export function examplePageDraft(
+  page: ExamplePage,
+  set: ExampleSet,
+): EntryDraft {
   return {
     provenance: "EXTERNAL_RECORD",
     derived_from: [sha256Hex(page.text)],
@@ -452,14 +495,16 @@ export async function standExamplePages(
               (e.derived_from ?? []).includes(hash) &&
               fieldsOf(e)["text"] === set.shared.chunk.text,
           );
-      if (find() === undefined) await landSharedShelf(store, signer, [set.shared.chunk]);
+      if (find() === undefined)
+        await landSharedShelf(store, signer, [set.shared.chunk]);
       const entry = find();
       if (entry === undefined) refuse("the shared page did not land");
       passages.push(passageOf(entry));
       continue;
     }
     const page = set.pages.get(id);
-    if (page === undefined) refuse(`the rotation names ${id}, not a page of this room`);
+    if (page === undefined)
+      refuse(`the rotation names ${id}, not a page of this room`);
     const held = store
       .entries()
       .find(
@@ -468,7 +513,11 @@ export async function standExamplePages(
           fieldsOf(e)["example_page"] === id &&
           fieldsOf(e)["text"] === page.text,
       );
-    passages.push(passageOf(held ?? (await store.append(examplePageDraft(page, set), signer))));
+    passages.push(
+      passageOf(
+        held ?? (await store.append(examplePageDraft(page, set), signer)),
+      ),
+    );
   }
   return passages;
 }
@@ -501,7 +550,9 @@ export function exampleRunRecord(
     withheld: [...EXAMPLE_PAGES_WITHHELD],
     rotation_sha256: sha256Hex(set.rotation.join("\n")),
     ...(setting.lookup !== undefined ? { lookup: setting.lookup } : {}),
-    ...(rotation !== undefined ? { position: rotation.position, pages: [...rotation.ids] } : {}),
+    ...(rotation !== undefined
+      ? { position: rotation.position, pages: [...rotation.ids] }
+      : {}),
   };
 }
 

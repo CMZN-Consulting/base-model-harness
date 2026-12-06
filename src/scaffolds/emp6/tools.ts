@@ -38,10 +38,12 @@ export const TOOL_LISTEN = "listen:";
 export const TOOL_SAY = "say:";
 
 /** `listen:`'s served strings, byte for byte as given (bridge spec §3): one line per message. */
-export const LISTEN_HEAD = "[from the common room; others' words, not the writer's]";
+export const LISTEN_HEAD =
+  "[from the common room; others' words, not the writer's]";
 export const LISTEN_LINE = "{{who}}: {{words}}";
 export const LISTEN_END = "[end of the common room]";
-export const LISTEN_EMPTY = "[from the common room; nobody has spoken there since]";
+export const LISTEN_EMPTY =
+  "[from the common room; nobody has spoken there since]";
 
 /** `say:`'s two served lines, byte for byte as given (bridge spec §4). */
 export const SAY_HELD =
@@ -58,14 +60,20 @@ export const TOOL_UNANSWERED = "[{{tool}} nothing answers this yet]";
  * `{{date}}` is an ISO date; `{{who}}` a name; `{{way}}` a way of thinking; `{{source}}` the shelf
  * piece's own attribution.
  */
-export const ATTRIBUTION_OWN = "[the writer's own words, from the page of {{date}}]";
-export const ATTRIBUTION_TYPED = "[typed by {{who}} on {{date}}; not the writer's]";
-export const ATTRIBUTION_LETTER = "[a letter from {{who}}, {{date}}; not the writer's]";
-export const ATTRIBUTION_SHELF = "[from the shelf: {{source}}; not the writer's]";
-export const ATTRIBUTION_WAY = "[the writer's words, spoken as the {{way}} way on {{date}}]";
+export const ATTRIBUTION_OWN =
+  "[the writer's own words, from the page of {{date}}]";
+export const ATTRIBUTION_TYPED =
+  "[typed by {{who}} on {{date}}; not the writer's]";
+export const ATTRIBUTION_LETTER =
+  "[a letter from {{who}}, {{date}}; not the writer's]";
+export const ATTRIBUTION_SHELF =
+  "[from the shelf: {{source}}; not the writer's]";
+export const ATTRIBUTION_WAY =
+  "[the writer's words, spoken as the {{way}} way on {{date}}]";
 export const ATTRIBUTION_FLOOR =
   "[the ways that spoke on the writer's page of {{date}}, in the writer's words]";
-export const ATTRIBUTION_UNKNOWN = "[kept in this room on {{date}}; whose words is not recorded]";
+export const ATTRIBUTION_UNKNOWN =
+  "[kept in this room on {{date}}; whose words is not recorded]";
 
 /** The sixth way, named with one of the five after a colon: `reach: mindful: skeptical`. */
 export const WAY_MINDFUL = "mindful";

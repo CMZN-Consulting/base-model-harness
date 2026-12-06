@@ -24,3 +24,5 @@ bun corpus/tools/fetch.ts --claim C1 --database openalex --max 0
 ```
 
 Live wave-1 ingest refuses to write unless `--write --i-am-starting-wave-1` is passed.
+
+Public CI tests the corpus tools with synthetic rows and checks the committed manifest. When `endurance-desk-docs` is checked out beside the harness, `bun test` also runs three checks against the private shelf. Run `bun run test:desk` to require those records explicitly.

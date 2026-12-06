@@ -1,0 +1,13 @@
+# The E-0024 page set is hashed byte for byte (its manifest verifies every page); never reformat it.
+src/scaffolds/emp6/example-pages-2026-09-18/
+corpus/dossiers/
+corpus/umbrellas/
+corpus/screen/batches/
+corpus/screen/votes/
+
+# Frozen search inputs and their byte-hash manifest.
+corpus/exclusion-vocabulary.json
+corpus/queries/*.txt
+corpus/MANIFEST.json
+# Fixed held-out panel used to reproduce the original steering measurement.
+src/measure/emp5-heldout.json

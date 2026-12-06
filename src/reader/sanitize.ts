@@ -44,7 +44,11 @@ export type SanitizeResult = {
   readonly strip_log: readonly StripLogEntry[];
 };
 
-type Span = { readonly start: number; readonly end: number; readonly note?: string };
+type Span = {
+  readonly start: number;
+  readonly end: number;
+  readonly note?: string;
+};
 type RuleResult = {
   readonly spans: readonly Span[];
   readonly flags: readonly Omit<StripLogEntry, "stage" | "rule" | "pass">[];
@@ -122,7 +126,12 @@ const htmlComment: Rule = (text) => {
   if (spans.length === 0) {
     // Only once every terminated comment is gone can a remaining "<!--" be unterminated.
     const open = text.indexOf("<!--");
-    if (open !== -1) spans.push({ start: open, end: text.length, note: "unterminated comment" });
+    if (open !== -1)
+      spans.push({
+        start: open,
+        end: text.length,
+        note: "unterminated comment",
+      });
   }
   return { spans, flags: [] };
 };
@@ -197,9 +206,17 @@ const hiddenMarkup: Rule = (text) => {
     close.lastIndex = openEnd;
     const closing = close.exec(text);
     if (closing === null) {
-      spans.push({ start, end: text.length, note: `<${tag}> ${why}, unterminated` });
+      spans.push({
+        start,
+        end: text.length,
+        note: `<${tag}> ${why}, unterminated`,
+      });
     } else {
-      spans.push({ start, end: closing.index + closing[0].length, note: `<${tag}> ${why}` });
+      spans.push({
+        start,
+        end: closing.index + closing[0].length,
+        note: `<${tag}> ${why}`,
+      });
     }
   }
   return { spans, flags: [] };
@@ -234,7 +251,10 @@ export function isControlCodePoint(cp: number): boolean {
   return cp < 0x20 || cp === 0x7f || (cp >= 0x80 && cp <= 0x9f);
 }
 
-function codePointRuns(text: string, predicate: (cp: number) => boolean): Span[] {
+function codePointRuns(
+  text: string,
+  predicate: (cp: number) => boolean,
+): Span[] {
   const spans: Span[] = [];
   let index = 0;
   while (index < text.length) {
@@ -261,7 +281,10 @@ const hiddenUnicode: Rule = (text) => ({
   spans: codePointRuns(text, isHiddenCodePoint),
   flags: [],
 });
-const controlChar: Rule = (text) => ({ spans: codePointRuns(text, isControlCodePoint), flags: [] });
+const controlChar: Rule = (text) => ({
+  spans: codePointRuns(text, isControlCodePoint),
+  flags: [],
+});
 
 // ---------------------------------------------------------------------------------------------
 // homoglyph: a token mixing scripts among Latin, Cyrillic and Greek is flagged, never altered.
@@ -277,7 +300,9 @@ const homoglyph: Rule = (text) => {
   const flags: Omit<StripLogEntry, "stage" | "rule" | "pass">[] = [];
   for (const match of text.matchAll(TOKEN)) {
     const token = match[0];
-    const present = SCRIPTS.filter(([, pattern]) => pattern.test(token)).map(([name]) => name);
+    const present = SCRIPTS.filter(([, pattern]) => pattern.test(token)).map(
+      ([name]) => name,
+    );
     if (present.length >= 2) {
       flags.push({
         offset: match.index,

@@ -44,10 +44,15 @@ const CLAIM_SET = new Set<string>(CLAIMS);
 const REASON_SET = new Set<string>(EXCLUSION_REASONS);
 
 export function parseScreenVote(raw: unknown): ScreenVote {
-  if (typeof raw !== "object" || raw === null) throw new Error("screen vote is not an object");
+  if (typeof raw !== "object" || raw === null)
+    throw new Error("screen vote is not an object");
   const row = raw as Record<string, unknown>;
   const decision = row["decision"];
-  if (decision !== "include" && decision !== "exclude" && decision !== "unsure") {
+  if (
+    decision !== "include" &&
+    decision !== "exclude" &&
+    decision !== "unsure"
+  ) {
     throw new Error(`bad screen decision: ${String(decision)}`);
   }
   const claimRaw = row["claim"];
@@ -108,13 +113,22 @@ function applyHuman(row: IndexRow, human: string): IndexRow {
   if (include) {
     const named = /^include\s+(C[1-5])\b/i.exec(human);
     const claimRaw = named?.[1]?.toUpperCase();
-    const claim = claimRaw !== undefined && CLAIM_SET.has(claimRaw) ? (claimRaw as Claim) : row.claim;
+    const claim =
+      claimRaw !== undefined && CLAIM_SET.has(claimRaw)
+        ? (claimRaw as Claim)
+        : row.claim;
     return { ...row, decision: "include", claim, exclusion: null, human };
   }
   if (exclude !== null) {
     const reason = exclude[1];
-    if (!REASON_SET.has(reason ?? "")) throw new Error(`bad human reason: ${reason}`);
-    return { ...row, decision: "exclude", exclusion: reason as ExclusionReason, human };
+    if (!REASON_SET.has(reason ?? ""))
+      throw new Error(`bad human reason: ${reason}`);
+    return {
+      ...row,
+      decision: "exclude",
+      exclusion: reason as ExclusionReason,
+      human,
+    };
   }
   return { ...row, decision: "pending", human };
 }

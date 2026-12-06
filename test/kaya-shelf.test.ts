@@ -41,9 +41,14 @@ describe("the metacognition shelf", () => {
       ]);
       expect(n).toBe(2);
       expect(
-        await landMetacognitionShelf(store, KEYS.privateKey, [{ title: "x", text: "y" }]),
+        await landMetacognitionShelf(store, KEYS.privateKey, [
+          { title: "x", text: "y" },
+        ]),
       ).toBe(0);
-      const picked = pickShelfPassage(store.entries(), "bias sensitivity efficiency Nelson");
+      const picked = pickShelfPassage(
+        store.entries(),
+        "bias sensitivity efficiency Nelson",
+      );
       expect(picked).toContain("Measurement primer");
       expect(picked).toContain("Labour-in-vain");
     } finally {
@@ -55,17 +60,25 @@ describe("the metacognition shelf", () => {
     const dir = await mkdtemp(join(tmpdir(), "kaya-shelf-"));
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
-      await landMetacognitionShelf(store, KEYS.privateKey, [{ title: "Measurement primer", text: PRIMER }]);
+      await landMetacognitionShelf(store, KEYS.privateKey, [
+        { title: "Measurement primer", text: PRIMER },
+      ]);
       const page = sharedShelfChunk(
         "Example pages on the shelf, and how to tell them\n\nThe shelf holds two kinds of page.\n",
       );
-      expect(page?.title).toBe("Example pages on the shelf, and how to tell them");
+      expect(page?.title).toBe(
+        "Example pages on the shelf, and how to tell them",
+      );
       expect(page?.source).toContain("written by the readers for both rooms");
       expect(await landSharedShelf(store, KEYS.privateKey, [page!])).toBe(1);
       expect(await landSharedShelf(store, KEYS.privateKey, [page!])).toBe(0);
       const second = sharedShelfChunk("A second page\n\nIts text.\n");
-      expect(await landSharedShelf(store, KEYS.privateKey, [page!, second!])).toBe(1);
-      const shelf = store.entries().filter((e) => (e.body as { type?: string }).type === "SHELF");
+      expect(
+        await landSharedShelf(store, KEYS.privateKey, [page!, second!]),
+      ).toBe(1);
+      const shelf = store
+        .entries()
+        .filter((e) => (e.body as { type?: string }).type === "SHELF");
       expect(shelf).toHaveLength(3);
       expect(sharedShelfChunk("   ")).toBeUndefined();
     } finally {

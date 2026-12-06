@@ -8,7 +8,13 @@ import { E1_RATIONALIST } from "./e1-rationalist.ts";
 import { E2_EMPIRICIST } from "./e2-empiricist.ts";
 import { E3_CRITICAL } from "./e3-critical.ts";
 import { E4_SKEPTICAL } from "./e4-skeptical.ts";
-import { frameHash, type AnswerFrame, type EFrame, type Frame, type FrameId } from "./frame.ts";
+import {
+  frameHash,
+  type AnswerFrame,
+  type EFrame,
+  type Frame,
+  type FrameId,
+} from "./frame.ts";
 import { M1_DIVERGENCE } from "./m1-divergence.ts";
 import { S0_CONTROL } from "./s0-control.ts";
 
@@ -21,7 +27,11 @@ export const E_FRAMES: readonly EFrame[] = [
 export { M1_DIVERGENCE, S0_CONTROL };
 export const CONTROL_FRAME: AnswerFrame = S0_CONTROL;
 
-export const EMP5_FRAMES: readonly Frame[] = [...E_FRAMES, M1_DIVERGENCE, S0_CONTROL];
+export const EMP5_FRAMES: readonly Frame[] = [
+  ...E_FRAMES,
+  M1_DIVERGENCE,
+  S0_CONTROL,
+];
 
 export type RegisterLine = {
   readonly id: FrameId;
@@ -64,7 +74,11 @@ export const EMP5_REGISTER: readonly RegisterLine[] = [
 ];
 
 export function registerOf(frames: readonly Frame[]): readonly RegisterLine[] {
-  return frames.map((frame) => ({ id: frame.id, version: frame.version, hash: frameHash(frame) }));
+  return frames.map((frame) => ({
+    id: frame.id,
+    version: frame.version,
+    hash: frameHash(frame),
+  }));
 }
 
 /** The lane's scaffold hash (X6): SHA-256 over the canonical register of the frames it runs. */

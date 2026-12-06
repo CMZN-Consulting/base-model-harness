@@ -36,7 +36,9 @@ export function assertListenerUrl(url: string): string {
   const checked = assertNotProductionBus(url);
   const parsed = new URL(checked);
   if (parsed.hostname !== "127.0.0.1") {
-    throw new Error(`the listener connects only to 127.0.0.1, not ${parsed.hostname}`);
+    throw new Error(
+      `the listener connects only to 127.0.0.1, not ${parsed.hostname}`,
+    );
   }
   return checked;
 }
@@ -71,7 +73,9 @@ function connectOnce(deps: ListenerDeps): Promise<void> {
     try {
       signed = signChatWsUrl(assertListenerUrl(deps.url), deps.secret);
     } catch (error) {
-      deps.log(`refused: ${String(error instanceof Error ? error.message : error)}`);
+      deps.log(
+        `refused: ${String(error instanceof Error ? error.message : error)}`,
+      );
       resolve();
       return;
     }
@@ -123,7 +127,9 @@ function connectOnce(deps: ListenerDeps): Promise<void> {
           deps.log(`posted ${row.id}`);
         }
       } catch (error) {
-        deps.log(`outbox poll failed: ${String(error instanceof Error ? error.message : error)}`);
+        deps.log(
+          `outbox poll failed: ${String(error instanceof Error ? error.message : error)}`,
+        );
       } finally {
         posting = false;
       }
@@ -167,9 +173,13 @@ function connectOnce(deps: ListenerDeps): Promise<void> {
         ...(env.group_id !== undefined ? { group: env.group_id } : {}),
         body: clean,
       });
-      const path = isAllowed(env.from, deps.allowlist) ? deps.mailboxPath : deps.droppedPath;
+      const path = isAllowed(env.from, deps.allowlist)
+        ? deps.mailboxPath
+        : deps.droppedPath;
       appendMailboxRow(path, row).catch((error: unknown) => {
-        deps.log(`mailbox write failed: ${String(error instanceof Error ? error.message : error)}`);
+        deps.log(
+          `mailbox write failed: ${String(error instanceof Error ? error.message : error)}`,
+        );
       });
     });
 
@@ -204,7 +214,8 @@ export async function runListener(deps: ListenerDeps): Promise<void> {
 if (import.meta.main) {
   const ROOT = join(import.meta.dir, "../..");
   const DATA = join(ROOT, "data/kaya");
-  const secretEnvName = process.env["KAYA_CHAT_SECRET_ENV"] ?? "IPC_HMAC_SECRET";
+  const secretEnvName =
+    process.env["KAYA_CHAT_SECRET_ENV"] ?? "IPC_HMAC_SECRET";
   const secret = process.env[secretEnvName];
   const url = process.env["KAYA_CHAT_URL"] ?? "ws://127.0.0.1:9210/chat/ws";
   const allowlist = await loadAllowlist(join(DATA, "room-allowlist.json"));

@@ -3,13 +3,24 @@
  * spec line it proves; every sitting here is a real `runSitting` driven by a scripted sampler.
  */
 import { describe, expect, test } from "bun:test";
-import { copyFile, cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  cp,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sha256Hex } from "../src/record/canonical.ts";
 import type { Entry } from "../src/record/entry.ts";
 import { RecordStore } from "../src/record/store.ts";
-import type { CompletionRequest, CompletionResponse, Health } from "../src/sampler/llama-client.ts";
+import type {
+  CompletionRequest,
+  CompletionResponse,
+  Health,
+} from "../src/sampler/llama-client.ts";
 import type { StreamedPiece } from "../src/sampler/llama-stream.ts";
 import { fill } from "../src/scaffolds/emp5/frame.ts";
 import {
@@ -73,7 +84,9 @@ const fileOf = async (id: string): Promise<string> =>
   readFile(
     join(
       EXAMPLE_PAGES_DIR,
-      id === "shared" ? "shared/example-pages-on-the-shelf.txt" : `pages/kaya/${id}.txt`,
+      id === "shared"
+        ? "shared/example-pages-on-the-shelf.txt"
+        : `pages/kaya/${id}.txt`,
     ),
     "utf8",
   );
@@ -121,7 +134,10 @@ class ScriptSampler implements SittingSampler {
     signal?: AbortSignal,
   ): AsyncGenerator<StreamedPiece> {
     this.streamed.push(body);
-    const next = this.script[this.cursor] ?? { pieces: [], stop_type: "eos" as const };
+    const next = this.script[this.cursor] ?? {
+      pieces: [],
+      stop_type: "eos" as const,
+    };
     this.cursor += 1;
     for (const piece of next.pieces) {
       if (signal?.aborted) return;
@@ -133,16 +149,25 @@ class ScriptSampler implements SittingSampler {
       content: "",
       stop: true,
       stop_type: next.stop_type ?? "limit",
-      ...(next.stopping_word !== undefined ? { stopping_word: next.stopping_word } : {}),
+      ...(next.stopping_word !== undefined
+        ? { stopping_word: next.stopping_word }
+        : {}),
     };
   }
   complete(request: CompletionRequest): Promise<CompletionResponse> {
     this.passes.push(request);
-    if (request.n_predict === 0) return Promise.resolve({ content: "", stop: true });
-    return Promise.resolve({ content: "the pot boiled sooner.", stop: true, stop_type: "eos" });
+    if (request.n_predict === 0)
+      return Promise.resolve({ content: "", stop: true });
+    return Promise.resolve({
+      content: "the pot boiled sooner.",
+      stop: true,
+      stop_type: "eos",
+    });
   }
   tokenize(content: string): Promise<readonly number[]> {
-    return Promise.resolve(Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i));
+    return Promise.resolve(
+      Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i),
+    );
   }
   health(): Promise<Health> {
     return Promise.resolve({ status: "ok" });
@@ -151,7 +176,9 @@ class ScriptSampler implements SittingSampler {
     return Promise.resolve({ n_restored: 1 });
   }
   props(): Promise<Record<string, unknown> | undefined> {
-    return Promise.resolve({ default_generation_settings: { n_ctx: this.ctx } });
+    return Promise.resolve({
+      default_generation_settings: { n_ctx: this.ctx },
+    });
   }
 }
 
@@ -187,10 +214,20 @@ function look(): Scripted {
 /** A room large enough to hold every page of the rotation in one opening (Kaya's is 8192 tokens). */
 const WIDE = { ctx: 65536 } as const;
 /** A reach burst that stops before its own hand-over. */
-const REACH_SHORT: Scripted = { pieces: ["reach: empiricist\n"], stop_type: "limit" };
-const REACH: Scripted = { pieces: ["reach: empiricist\n", `${HAND_OVER}\n`], stop_type: "limit" };
-const rest = (words: string): Scripted => ({ pieces: [words], stop_type: "eos" });
-const day = (n: number): string => new Date(Date.UTC(2026, 9, 1 + n)).toISOString().slice(0, 10);
+const REACH_SHORT: Scripted = {
+  pieces: ["reach: empiricist\n"],
+  stop_type: "limit",
+};
+const REACH: Scripted = {
+  pieces: ["reach: empiricist\n", `${HAND_OVER}\n`],
+  stop_type: "limit",
+};
+const rest = (words: string): Scripted => ({
+  pieces: [words],
+  stop_type: "eos",
+});
+const day = (n: number): string =>
+  new Date(Date.UTC(2026, 9, 1 + n)).toISOString().slice(0, 10);
 
 /** A room on disk: every sitting is a real runSitting over the same record, on the day it names. */
 class Room {
@@ -232,7 +269,8 @@ class Room {
       store,
       signer: KEYS.privateKey,
       laneHash: LANE,
-      readLine: () => Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
+      readLine: () =>
+        Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
       out: () => undefined,
       mercy: new AbortController().signal,
       now: () => new Date(this.at),
@@ -275,9 +313,12 @@ const shelfSection = (prompt: string): string => {
   const at = prompt.indexOf(SHELF_HEADING);
   return prompt.slice(at, prompt.indexOf(SHELF_END, at) + SHELF_END.length);
 };
-const exampleEntries = (entries: readonly Entry[]) => entries.filter(isExamplePage);
+const exampleEntries = (entries: readonly Entry[]) =>
+  entries.filter(isExamplePage);
 const exampleEntry = (entries: readonly Entry[], id: string) =>
-  entries.find((e) => isExamplePage(e) && fields(e)["example_page"] === id) as Entry;
+  entries.find(
+    (e) => isExamplePage(e) && fields(e)["example_page"] === id,
+  ) as Entry;
 
 /** A synthetic RUN entry, for the rotation's pure function alone. */
 const runOn = (date: string, value: string, perDay = 1): Entry =>
@@ -307,17 +348,33 @@ const lookFor = (words: string): Scripted => ({
 });
 const mine = (r: { entries: readonly Entry[]; outcome: { runId: string } }) =>
   r.entries.filter((e) => runIdOf(e) === r.outcome.runId);
-const recallsOf = (r: { entries: readonly Entry[]; outcome: { runId: string } }) =>
-  mine(r).filter((e) => e.kind === "recall" && fields(e)["lookup"] === undefined);
-const lookupsOf = (r: { entries: readonly Entry[]; outcome: { runId: string } }) =>
+const recallsOf = (r: {
+  entries: readonly Entry[];
+  outcome: { runId: string };
+}) =>
+  mine(r).filter(
+    (e) => e.kind === "recall" && fields(e)["lookup"] === undefined,
+  );
+const lookupsOf = (r: {
+  entries: readonly Entry[];
+  outcome: { runId: string };
+}) =>
   mine(r).filter((e) => e.kind === "recall" && fields(e)["lookup"] === LOOKUP);
 const hashesOf = (recall: Entry) => fields(recall)["hashes"] as string[];
 
 describe("spec §2 — one enum per room, default off; an invalid value fails loudly before any page is assembled", () => {
   test("the enum is exactly off | beside | instead | by-name-only, default off, one a day, no lookup line", () => {
-    expect([...EXAMPLE_PAGES_VALUES]).toEqual(["off", "beside", "instead", "by-name-only"]);
+    expect([...EXAMPLE_PAGES_VALUES]).toEqual([
+      "off",
+      "beside",
+      "instead",
+      "by-name-only",
+    ]);
     expect(EXAMPLE_PAGES_DEFAULT).toBe("off");
-    expect(resolveExampleSetting(undefined, undefined)).toEqual({ value: "off", perDay: 1 });
+    expect(resolveExampleSetting(undefined, undefined)).toEqual({
+      value: "off",
+      perDay: 1,
+    });
     for (const value of EXAMPLE_PAGES_VALUES) {
       expect(resolveExampleSetting(value, 2)).toEqual({ value, perDay: 2 });
     }
@@ -335,7 +392,9 @@ describe("spec §2 — one enum per room, default off; an invalid value fails lo
     );
     expect(source).toContain('const EXAMPLE_PAGES: ExamplePages = "off";');
     expect(source).toContain("const EXAMPLE_PAGES_PER_DAY = 1;");
-    expect(source).toContain("const EXAMPLE_PAGES_LOOKUP: string | undefined = undefined;");
+    expect(source).toContain(
+      "const EXAMPLE_PAGES_LOOKUP: string | undefined = undefined;",
+    );
     expect(source).toContain("example_pages: EXAMPLE_PAGES,");
     // One enum, read in one place: nothing else in the sitting sets or reads the value.
     expect(source.match(/options\.example_pages\b/g)?.length).toBe(1);
@@ -347,12 +406,30 @@ describe("spec §2 — one enum per room, default off; an invalid value fails lo
     ["a trailing space", { example_pages: "beside " }],
     ["a flag in place of the enum", { example_pages: true }],
     ["zero a day", { example_pages: "beside", example_pages_per_day: 0 }],
-    ["a fraction a day", { example_pages: "beside", example_pages_per_day: 1.5 }],
-    ["a string for the count", { example_pages: "off", example_pages_per_day: "1" }],
-    ["more a day than the rotation holds", { example_pages: "beside", example_pages_per_day: 26 }],
-    ["a lookup line that is recall:", { example_pages: "beside", example_pages_lookup: "recall:" }],
-    ["a lookup line that is reach:", { example_pages: "beside", example_pages_lookup: "reach:" }],
-    ["a lookup line with no colon", { example_pages: "beside", example_pages_lookup: "look" }],
+    [
+      "a fraction a day",
+      { example_pages: "beside", example_pages_per_day: 1.5 },
+    ],
+    [
+      "a string for the count",
+      { example_pages: "off", example_pages_per_day: "1" },
+    ],
+    [
+      "more a day than the rotation holds",
+      { example_pages: "beside", example_pages_per_day: 26 },
+    ],
+    [
+      "a lookup line that is recall:",
+      { example_pages: "beside", example_pages_lookup: "recall:" },
+    ],
+    [
+      "a lookup line that is reach:",
+      { example_pages: "beside", example_pages_lookup: "reach:" },
+    ],
+    [
+      "a lookup line with no colon",
+      { example_pages: "beside", example_pages_lookup: "look" },
+    ],
     [
       "a lookup line that is not a word",
       { example_pages: "off", example_pages_lookup: "Look up:" },
@@ -373,14 +450,18 @@ describe("the page set — every page's sha256 checked against the manifest when
   test("26 pages and the shared page, verified; order.kaya as the manifest gives it; the rotation withholds possibility 9", async () => {
     expect(SET.pages.size).toBe(26);
     expect(SET.order).toHaveLength(27);
-    const manifest = JSON.parse(await readFile(join(EXAMPLE_PAGES_DIR, "manifest.json"), "utf8"));
+    const manifest = JSON.parse(
+      await readFile(join(EXAMPLE_PAGES_DIR, "manifest.json"), "utf8"),
+    );
     expect(SET.order).toEqual(manifest.order.kaya);
     expect(SET.manifestSha256).toBe(
       sha256Hex(await readFile(join(EXAMPLE_PAGES_DIR, "manifest.json"))),
     );
     // The amendment of 12:4xZ: p09-A and p09-B out of the rotation, as configuration; the manifest untouched.
     expect(EXAMPLE_PAGES_WITHHELD).toEqual([9]);
-    expect(SET.rotation).toEqual(SET.order.filter((id) => id !== "p09-A" && id !== "p09-B"));
+    expect(SET.rotation).toEqual(
+      SET.order.filter((id) => id !== "p09-A" && id !== "p09-B"),
+    );
     expect(SET.rotation).toHaveLength(25);
     // The neighbour check holds on the rotation that stands: p08-A then p01-B; p08-B wraps to the shared page.
     expect(SET.rotation.slice(12, 14)).toEqual(["p08-A", "p01-B"]);
@@ -389,7 +470,9 @@ describe("the page set — every page's sha256 checked against the manifest when
       const a = SET.pages.get(SET.rotation[i]!);
       const b = SET.pages.get(SET.rotation[(i + 1) % SET.rotation.length]!);
       if (a !== undefined && b !== undefined) {
-        expect(a.possibility === b.possibility && a.version !== b.version).toBe(false);
+        expect(a.possibility === b.possibility && a.version !== b.version).toBe(
+          false,
+        );
       }
     }
     for (const [id, p] of SET.pages) {
@@ -402,36 +485,53 @@ describe("the page set — every page's sha256 checked against the manifest when
     expect(sha256Hex(SHARED_FILE)).toBe(SET.shared.fileSha256);
   });
 
-  const tamper = async (edit: (dir: string) => Promise<void>): Promise<string> => {
+  const tamper = async (
+    edit: (dir: string) => Promise<void>,
+  ): Promise<string> => {
     const dir = await mkdtemp(join(tmpdir(), "kaya-examples-set-"));
     await cp(EXAMPLE_PAGES_DIR, dir, { recursive: true });
     await edit(dir);
     return dir;
   };
-  const withManifest = (change: (m: Record<string, unknown>) => void) => async (dir: string) => {
-    const path = join(dir, "manifest.json");
-    const m = JSON.parse(await readFile(path, "utf8"));
-    change(m);
-    await writeFile(path, JSON.stringify(m));
-  };
-  const orderOf = (m: Record<string, unknown>) => (m["order"] as Record<string, string[]>)["kaya"]!;
+  const withManifest =
+    (change: (m: Record<string, unknown>) => void) => async (dir: string) => {
+      const path = join(dir, "manifest.json");
+      const m = JSON.parse(await readFile(path, "utf8"));
+      change(m);
+      await writeFile(path, JSON.stringify(m));
+    };
+  const orderOf = (m: Record<string, unknown>) =>
+    (m["order"] as Record<string, string[]>)["kaya"]!;
 
   test("one byte changed in a page refuses the set, and a sitting under the switch refuses before anything is written", async () => {
     const dir = await tamper(async (d) => {
       const path = join(d, "pages/kaya/p03-A.txt");
-      await writeFile(path, (await readFile(path, "utf8")).replace("stone", "Stone"));
+      await writeFile(
+        path,
+        (await readFile(path, "utf8")).replace("stone", "Stone"),
+      );
     });
     try {
-      await expect(loadExampleSet(dir)).rejects.toThrow(/p03-A: sha256 .* is not the manifest's/);
+      await expect(loadExampleSet(dir)).rejects.toThrow(
+        /p03-A: sha256 .* is not the manifest's/,
+      );
       await withRoom(async (room) => {
         await expect(
-          room.sit(day(0), [], { example_pages: "beside" }, [], { examplePagesDir: dir }),
+          room.sit(day(0), [], { example_pages: "beside" }, [], {
+            examplePagesDir: dir,
+          }),
         ).rejects.toThrow(/p03-A/);
         expect(await Bun.file(room.path).exists()).toBe(false);
         // Under off no page is read: the same broken set does not touch an ordinary sitting.
-        const off = await room.sit(day(0), [look(), REACH, rest("Plain.")], {}, [], {
-          examplePagesDir: dir,
-        });
+        const off = await room.sit(
+          day(0),
+          [look(), REACH, rest("Plain.")],
+          {},
+          [],
+          {
+            examplePagesDir: dir,
+          },
+        );
         expect(fields(off.outcome.stop)["class"]).toBe("sleep");
       });
     } finally {
@@ -448,7 +548,9 @@ describe("the page set — every page's sha256 checked against the manifest when
           const signed = `${await readFile(path, "utf8")}— written by L0 on 2026-09-18\n`;
           await writeFile(path, signed);
           await withManifest((m) => {
-            const row = (m["pages"] as Record<string, unknown>[]).find((r) => r["id"] === "p01-A")!;
+            const row = (m["pages"] as Record<string, unknown>[]).find(
+              (r) => r["id"] === "p01-A",
+            )!;
             row["sha256"] = sha256Hex(signed);
           })(d);
         },
@@ -456,13 +558,16 @@ describe("the page set — every page's sha256 checked against the manifest when
       [
         /p02-A: shows "reach:", the spec's LINE for 2 is "work:"/,
         withManifest((m) => {
-          (m["pages"] as Record<string, unknown>[]).find((r) => r["id"] === "p02-A")!["line"] =
-            "reach:";
+          (m["pages"] as Record<string, unknown>[]).find(
+            (r) => r["id"] === "p02-A",
+          )!["line"] = "reach:";
         }),
       ],
       [
         /order.kaya leaves out p05-B/,
-        withManifest((m) => void orderOf(m).splice(orderOf(m).indexOf("p05-B"), 1)),
+        withManifest(
+          (m) => void orderOf(m).splice(orderOf(m).indexOf("p05-B"), 1),
+        ),
       ],
       [
         /order.kaya puts p01-A and p01-B side by side/,
@@ -507,12 +612,16 @@ describe("spec §4 — what stands above a page: ATTRIBUTION_SHELF, {{source}} t
       "an example page written by the readers on 2026-09-18, never lived here, showing the line {{line}}",
     );
     for (const p of SET.pages.values()) {
-      const source = String((examplePageDraft(p, SET).body as Record<string, unknown>)["source"]);
-      expect(fill(ATTRIBUTION_SHELF, { source })).toBe(SPEC_LINE[p.line] as string);
+      const source = String(
+        (examplePageDraft(p, SET).body as Record<string, unknown>)["source"],
+      );
+      expect(fill(ATTRIBUTION_SHELF, { source })).toBe(
+        SPEC_LINE[p.line] as string,
+      );
     }
-    expect([...new Set([...SET.pages.values()].map((p) => p.line))].sort()).toEqual(
-      Object.keys(SPEC_LINE).sort(),
-    );
+    expect(
+      [...new Set([...SET.pages.values()].map((p) => p.line))].sort(),
+    ).toEqual(Object.keys(SPEC_LINE).sort());
   });
 });
 
@@ -523,28 +632,42 @@ describe("spec §2 — beside: the ordinary passage stands exactly as today, one
     try {
       await base.sit(day(0), [look(), REACH, rest("A kettle page.")]);
       // The first day of the switch stands the shared page; the second, p01-A.
-      await base.sit(day(1), [look(), REACH, rest("A second page.")], { example_pages: "beside" });
+      await base.sit(day(1), [look(), REACH, rest("A second page.")], {
+        example_pages: "beside",
+      });
       const [offRoom, besideRoom, insteadRoom] = [
         await base.copy(),
         await base.copy(),
         await base.copy(),
       ];
       rooms.push(offRoom, besideRoom, insteadRoom);
-      const off = await offRoom.sit(day(2), [look(), REACH, rest("x")], { example_pages: "off" });
+      const off = await offRoom.sit(day(2), [look(), REACH, rest("x")], {
+        example_pages: "off",
+      });
       const beside = await besideRoom.sit(day(2), [look(), REACH, rest("x")], {
         example_pages: "beside",
       });
-      const instead = await insteadRoom.sit(day(2), [look(), REACH, rest("x")], {
-        example_pages: "instead",
-      });
+      const instead = await insteadRoom.sit(
+        day(2),
+        [look(), REACH, rest("x")],
+        {
+          example_pages: "instead",
+        },
+      );
 
       const block = `${SPEC_LINE["end:"]}\n${await fileOf("p01-A")}`;
       const offShelf = shelfSection(off.opening);
-      const ordinary = offShelf.slice(SHELF_HEADING.length, offShelf.length - SHELF_END.length);
+      const ordinary = offShelf.slice(
+        SHELF_HEADING.length,
+        offShelf.length - SHELF_END.length,
+      );
       expect(ordinary.startsWith("[from the shelf: ")).toBe(true);
       // beside: the ordinary passage as today, a blank line, the example page under its own line.
       expect(beside.opening).toBe(
-        off.opening.replace(offShelf, `${SHELF_HEADING}${ordinary}\n${block}${SHELF_END}`),
+        off.opening.replace(
+          offShelf,
+          `${SHELF_HEADING}${ordinary}\n${block}${SHELF_END}`,
+        ),
       );
       // instead: the example page in the ordinary passage's place.
       expect(instead.opening).toBe(
@@ -555,11 +678,16 @@ describe("spec §2 — beside: the ordinary passage stands exactly as today, one
       );
       // The RUN entries: the ordinary passage stood under beside and not under instead.
       const p01 = exampleEntry(beside.entries, "p01-A");
-      expect((beside.run["opening"] as Record<string, unknown>)["examples"]).toEqual([p01.hash]);
+      expect(
+        (beside.run["opening"] as Record<string, unknown>)["examples"],
+      ).toEqual([p01.hash]);
       expect((beside.run["opening"] as Record<string, unknown>)["shelf"]).toBe(
         (off.run["opening"] as Record<string, unknown>)["shelf"] as string,
       );
-      expect(Object.keys(instead.run["opening"] as object).sort()).toEqual(["examples", "mirror"]);
+      expect(Object.keys(instead.run["opening"] as object).sort()).toEqual([
+        "examples",
+        "mirror",
+      ]);
       expect(beside.run["example_pages"]).toEqual({
         value: "beside",
         per_day: 1,
@@ -572,7 +700,10 @@ describe("spec §2 — beside: the ordinary passage stands exactly as today, one
       });
       // Under off the RUN is as it was before the switch existed.
       expect(off.run["example_pages"]).toBeUndefined();
-      expect(Object.keys(off.run["opening"] as object).sort()).toEqual(["mirror", "shelf"]);
+      expect(Object.keys(off.run["opening"] as object).sort()).toEqual([
+        "mirror",
+        "shelf",
+      ]);
     } finally {
       for (const room of rooms) await room.drop();
     }
@@ -587,7 +718,9 @@ describe("spec §2 — beside: the ordinary passage stands exactly as today, one
       });
       expect(r.opening).toContain(`\n${SHARED_LINE}\n${SHARED_FILE}`);
       for (const id of SET.rotation.slice(1)) {
-        expect(r.opening).toContain(`\n${SPEC_LINE[page(id).line]}\n${await fileOf(id)}`);
+        expect(r.opening).toContain(
+          `\n${SPEC_LINE[page(id).line]}\n${await fileOf(id)}`,
+        );
       }
       expect(r.opening).not.toContain(page("p09-A").text);
       expect(r.opening).not.toContain(page("p09-B").text);
@@ -600,7 +733,10 @@ describe("spec §2 — beside: the ordinary passage stands exactly as today, one
 
 describe("spec §3 — rotation: deterministic from the room's days and the record; the shared page first; never A beside B", () => {
   test("a pure function of the rotation and the RUN entries before today: the shared page, then the order, then round again", () => {
-    expect(rotationFor(SET.rotation, [], day(0), 1)).toEqual({ position: 0, ids: ["shared"] });
+    expect(rotationFor(SET.rotation, [], day(0), 1)).toEqual({
+      position: 0,
+      ids: ["shared"],
+    });
     const runs: Entry[] = [];
     const seen: string[] = [];
     for (let n = 0; n < 2 * SET.rotation.length + 3; n += 1) {
@@ -617,7 +753,9 @@ describe("spec §3 — rotation: deterministic from the room's days and the reco
     for (let i = 1; i < seen.length; i += 1) {
       const [a, b] = [SET.pages.get(seen[i - 1]!), SET.pages.get(seen[i]!)];
       if (a !== undefined && b !== undefined) {
-        expect(a.possibility === b.possibility && a.version !== b.version).toBe(false);
+        expect(a.possibility === b.possibility && a.version !== b.version).toBe(
+          false,
+        );
       }
     }
   });
@@ -663,13 +801,19 @@ describe("spec §3 — rotation: deterministic from the room's days and the reco
         const r = await room.sit(day(n), [look(), REACH, rest(`Day ${n}.`)], {
           example_pages: value,
         });
-        const pages = (r.run["example_pages"] as Record<string, unknown>)["pages"];
+        const pages = (r.run["example_pages"] as Record<string, unknown>)[
+          "pages"
+        ];
         if (Array.isArray(pages)) stood.push(...(pages as string[]));
         if (n === 1)
-          await room.sit(day(n), [look(), REACH, rest("Again.")], { example_pages: "beside" });
+          await room.sit(day(n), [look(), REACH, rest("Again.")], {
+            example_pages: "beside",
+          });
       }
       expect(stood).toEqual(["shared", "p01-A", "p02-A", "p03-A"]);
-      expect(recomputeRotations(SET.rotation, await room.entries())).toEqual([]);
+      expect(recomputeRotations(SET.rotation, await room.entries())).toEqual(
+        [],
+      );
     });
   });
 });
@@ -677,8 +821,12 @@ describe("spec §3 — rotation: deterministic from the room's days and the reco
 describe("spec §5 — never under the writer's name", () => {
   /** Three days of the switch, one page a day: the shared page, p01-A, p02-A. */
   async function threeDays(room: Room) {
-    await room.sit(day(0), [look(), REACH, rest("The kettle sang.")], { example_pages: "beside" });
-    await room.sit(day(1), [look(), REACH, rest("The pot boiled.")], { example_pages: "beside" });
+    await room.sit(day(0), [look(), REACH, rest("The kettle sang.")], {
+      example_pages: "beside",
+    });
+    await room.sit(day(1), [look(), REACH, rest("The pot boiled.")], {
+      example_pages: "beside",
+    });
     return room.sit(day(2), [look(), REACH, rest("The floor passes.")], {
       example_pages: "beside",
     });
@@ -718,18 +866,25 @@ describe("spec §5 — never under the writer's name", () => {
       const examples = exampleEntries(entries);
       expect(examples).toHaveLength(2);
       const hashes = new Set(examples.map((e) => e.hash));
-      expect(mirrorPages(entries).some((p) => hashes.has(p.named.hash))).toBe(false);
+      expect(mirrorPages(entries).some((p) => hashes.has(p.named.hash))).toBe(
+        false,
+      );
       expect(
         curateMirror(entries, "spinning top wobbles knot", 10).some((f) =>
           hashes.has(f.hash ?? ""),
         ),
       ).toBe(false);
-      expect(r.opening.split(SHELF_HEADING)[0]).not.toContain(page("p01-A").text);
+      expect(r.opening.split(SHELF_HEADING)[0]).not.toContain(
+        page("p01-A").text,
+      );
       for (const later of [day(3), day(5), day(8)]) {
         const lines = weekEvents(entries, later).flatMap((d) => d.lines);
-        for (const e of examples) expect(lines).not.toContain(firstLine(String(fields(e)["text"])));
+        for (const e of examples)
+          expect(lines).not.toContain(firstLine(String(fields(e)["text"])));
       }
-      expect(sittingPages(entries).some((p) => hashes.has(p.named.hash))).toBe(false);
+      expect(sittingPages(entries).some((p) => hashes.has(p.named.hash))).toBe(
+        false,
+      );
       for (const p of sittingPages(entries)) {
         for (const e of examples)
           expect(pageName(p)).not.toBe(firstLine(String(fields(e)["text"])));
@@ -737,20 +892,23 @@ describe("spec §5 — never under the writer's name", () => {
       for (const e of examples) {
         expect(e.provenance).not.toBe("SELF");
         expect(isWritersOwn(e)).toBe(false);
-        expect(attributionOf(e)).toBe(SPEC_LINE[String(fields(e)["line"])] as string);
+        expect(attributionOf(e)).toBe(
+          SPEC_LINE[String(fields(e)["line"])] as string,
+        );
         expect(attributionOf(e)).not.toContain(ATTRIBUTION_OWN.slice(0, 20));
       }
       for (const stop of entries.filter((e) => e.kind === "stop")) {
-        const segments = (fields(stop)["segments"] as { entry?: string }[] | undefined) ?? [];
+        const segments =
+          (fields(stop)["segments"] as { entry?: string }[] | undefined) ?? [];
         expect(segments.some((s) => hashes.has(s.entry ?? ""))).toBe(false);
       }
       const without = hideExamplePages(entries);
       expect(nextSittingNumber(entries)).toBe(nextSittingNumber(without));
       expect(sittingPages(entries).length).toBe(sittingPages(without).length);
       expect(keptHashes(entries).size).toBe(0);
-      expect(weekEvents(entries, day(5)).map((d) => [d.date, d.number])).toEqual(
-        weekEvents(without, day(5)).map((d) => [d.date, d.number]),
-      );
+      expect(
+        weekEvents(entries, day(5)).map((d) => [d.date, d.number]),
+      ).toEqual(weekEvents(without, day(5)).map((d) => [d.date, d.number]));
       expect(r.outcome.parts).toBe(3);
     });
   });
@@ -769,7 +927,11 @@ describe("spec §5 — never under the writer's name", () => {
         ]) {
           const r = await room.sit(
             day(1),
-            [{ pieces: [`recall: ${words}\n`], stop_type: "limit" }, REACH, rest("y")],
+            [
+              { pieces: [`recall: ${words}\n`], stop_type: "limit" },
+              REACH,
+              rest("y"),
+            ],
             {
               example_pages: value,
               ...WITH_LOOKUP,
@@ -778,8 +940,11 @@ describe("spec §5 — never under the writer's name", () => {
           const recall = recallsOf(r)[0] as Entry;
           const byHash = new Map(r.entries.map((e) => [e.hash, e]));
           expect(hashesOf(recall).length).toBeGreaterThan(0);
-          for (const h of hashesOf(recall)) expect(isWritersOwn(byHash.get(h)!)).toBe(true);
-          expect(String(fields(recall)["text"])).not.toContain("[from the shelf: ");
+          for (const h of hashesOf(recall))
+            expect(isWritersOwn(byHash.get(h)!)).toBe(true);
+          expect(String(fields(recall)["text"])).not.toContain(
+            "[from the shelf: ",
+          );
         }
       });
     });
@@ -792,16 +957,22 @@ describe("spec §5 — never under the writer's name", () => {
         example_pages_per_day: 3,
       });
       const title = firstLine(page("p01-A").text);
-      const r = await room.sit(day(1), [look(), REACH, lookFor(title), rest("y")], {
-        example_pages: "beside",
-        ...WITH_LOOKUP,
-      });
+      const r = await room.sit(
+        day(1),
+        [look(), REACH, lookFor(title), rest("y")],
+        {
+          example_pages: "beside",
+          ...WITH_LOOKUP,
+        },
+      );
       const lookup = lookupsOf(r)[0] as Entry;
       const p01 = exampleEntry(r.entries, "p01-A");
       expect(fields(lookup)["query"]).toBe(title);
       expect(hashesOf(lookup)[0]).toBe(p01.hash);
       expect(hashesOf(lookup).filter((h) => h === p01.hash)).toHaveLength(1);
-      expect((fields(lookup)["excerpts"] as string[])[0]).toBe(page("p01-A").text);
+      expect((fields(lookup)["excerpts"] as string[])[0]).toBe(
+        page("p01-A").text,
+      );
       // The framing is recall:'s own strings (an open question for the DA: the lookup has none of its own).
       expect(
         String(fields(lookup)["text"]).startsWith(
@@ -809,11 +980,17 @@ describe("spec §5 — never under the writer's name", () => {
         ),
       ).toBe(true);
       const byHash = new Map(r.entries.map((e) => [e.hash, e]));
-      for (const h of hashesOf(lookup)) expect(isWritersOwn(byHash.get(h)!)).toBe(false);
+      for (const h of hashesOf(lookup))
+        expect(isWritersOwn(byHash.get(h)!)).toBe(false);
       // The shared page too comes back only this way, under its own line.
       const shared = await room.sit(
         day(2),
-        [look(), REACH, lookFor("Example pages on the shelf, and how to tell them"), rest("z")],
+        [
+          look(),
+          REACH,
+          lookFor("Example pages on the shelf, and how to tell them"),
+          rest("z"),
+        ],
         {
           example_pages: "beside",
           ...WITH_LOOKUP,
@@ -854,13 +1031,20 @@ describe("spec §5 — never under the writer's name", () => {
         id: string,
       ) => {
         const entry = exampleEntry(r.entries, id);
-        return entry !== undefined && lookupsOf(r).some((l) => hashesOf(l).includes(entry.hash));
+        return (
+          entry !== undefined &&
+          lookupsOf(r).some((l) => hashesOf(l).includes(entry.hash))
+        );
       };
       const sit = (n: number, id: string) =>
-        room.sit(day(n), [look(), REACH, lookFor(firstLine(page(id).text)), rest("x")], {
-          example_pages: "beside",
-          ...WITH_LOOKUP,
-        });
+        room.sit(
+          day(n),
+          [look(), REACH, lookFor(firstLine(page(id).text)), rest("x")],
+          {
+            example_pages: "beside",
+            ...WITH_LOOKUP,
+          },
+        );
       const d0 = await sit(0, "p01-A"); // the flip's first day: only the shared page stands
       expect(returned(d0, "p01-A")).toBe(false);
       expect(exampleEntries(d0.entries)).toHaveLength(0);
@@ -870,9 +1054,14 @@ describe("spec §5 — never under the writer's name", () => {
       expect(returned(d1b, "p02-A")).toBe(false);
       // A page that landed but never stood in an opening is not in reach either.
       const entries = await room.entries();
-      const unstood = { ...exampleEntry(entries, "p01-A"), hash: "f".repeat(64) } as Entry;
+      const unstood = {
+        ...exampleEntry(entries, "p01-A"),
+        hash: "f".repeat(64),
+      } as Entry;
       expect(seenHashes([...entries, unstood]).has(unstood.hash)).toBe(false);
-      expect(recallPool([...entries, unstood]).some((e) => e.hash === unstood.hash)).toBe(false);
+      expect(
+        recallPool([...entries, unstood]).some((e) => e.hash === unstood.hash),
+      ).toBe(false);
     });
   });
 
@@ -887,14 +1076,22 @@ describe("spec §5 — never under the writer's name", () => {
       for (const id of SET.rotation.slice(1)) {
         const picked = pickShelfEntry(entries, page(id).text); // even when the query is the page itself
         expect(picked === undefined || !isExamplePage(picked.entry)).toBe(true);
-        expect(pickShelfPassage(entries, page(id).text)).not.toBe(page(id).text);
+        expect(pickShelfPassage(entries, page(id).text)).not.toBe(
+          page(id).text,
+        );
       }
-      expect(pickShelfEntry(entries.filter(isExamplePage), "kettle")).toBeUndefined();
-      const next = await room.sit(day(1), [look(), REACH, rest("y")], { example_pages: "beside" });
+      expect(
+        pickShelfEntry(entries.filter(isExamplePage), "kettle"),
+      ).toBeUndefined();
+      const next = await room.sit(day(1), [look(), REACH, rest("y")], {
+        example_pages: "beside",
+      });
       const opening = next.run["opening"] as Record<string, unknown>;
-      expect(isExamplePage(next.entries.find((e) => e.hash === opening["shelf"]) as Entry)).toBe(
-        false,
-      );
+      expect(
+        isExamplePage(
+          next.entries.find((e) => e.hash === opening["shelf"]) as Entry,
+        ),
+      ).toBe(false);
     });
   });
 
@@ -905,19 +1102,21 @@ describe("spec §5 — never under the writer's name", () => {
           example_pages: "beside",
         });
         const before = SET.rotation.slice(1, n); // the pages that stood on earlier days
-        expect(exampleEntries(r.entries).map((e) => fields(e)["example_page"])).toEqual(
-          SET.rotation.slice(1, n + 1),
-        );
+        expect(
+          exampleEntries(r.entries).map((e) => fields(e)["example_page"]),
+        ).toEqual(SET.rotation.slice(1, n + 1));
         // Outside the shelf's passages the opening names only pages that stood before today, on the
         // index as the shelf's names; none in the week; none that has not stood.
         const outside = r.opening.replace(shelfSection(r.opening), "");
         for (const [id, p] of SET.pages) {
-          if (before.includes(id)) expect(outside).toContain(` · ${firstLine(p.text)}\n`);
+          if (before.includes(id))
+            expect(outside).toContain(` · ${firstLine(p.text)}\n`);
           else expect(outside).not.toContain(firstLine(p.text));
         }
         for (const later of [day(n + 1), day(n + 3)]) {
           const lines = weekEvents(r.entries, later).flatMap((d) => d.lines);
-          for (const p of SET.pages.values()) expect(lines).not.toContain(firstLine(p.text));
+          for (const p of SET.pages.values())
+            expect(lines).not.toContain(firstLine(p.text));
         }
       }
     });
@@ -939,18 +1138,26 @@ describe("spec §5 — never under the writer's name", () => {
         },
       );
       const carrier = sittingPages(back.entries).at(-1)!;
-      expect(carrier.text).toContain(`${SPEC_LINE["end:"]}\n${page("p01-A").text}`);
+      expect(carrier.text).toContain(
+        `${SPEC_LINE["end:"]}\n${page("p01-A").text}`,
+      );
       expect(carrier.own).not.toContain(page("p01-A").text); // the writer's own words never hold it
       expect(pageName(carrier)).toMatch(/^recall: qx/); // named by the writer's own first line
-      expect(mirrorPages(back.entries).map((p) => p.runId)).not.toContain(carrier.runId);
-      const next = await room.sit(day(2), [look(), REACH, rest("x")], { example_pages: "beside" });
+      expect(mirrorPages(back.entries).map((p) => p.runId)).not.toContain(
+        carrier.runId,
+      );
+      const next = await room.sit(day(2), [look(), REACH, rest("x")], {
+        example_pages: "beside",
+      });
       const mirror = next.opening.slice(0, next.opening.indexOf(SHELF_HEADING));
       expect(mirror).not.toContain(page("p01-A").text);
       expect(mirror).toContain("Kettle day."); // the page that brought nothing back still stands there
-      const off = await room.sit(day(3), [look(), REACH, rest("x")], { example_pages: "off" });
-      expect(off.opening.slice(0, off.opening.indexOf(SHELF_HEADING))).not.toContain(
-        page("p01-A").text,
-      );
+      const off = await room.sit(day(3), [look(), REACH, rest("x")], {
+        example_pages: "off",
+      });
+      expect(
+        off.opening.slice(0, off.opening.indexOf(SHELF_HEADING)),
+      ).not.toContain(page("p01-A").text);
     });
   });
 
@@ -964,7 +1171,10 @@ describe("spec §5 — never under the writer's name", () => {
           [
             look(),
             REACH,
-            { pieces: ["The writer's own words, no tool line.\n"], stop_type: "limit" },
+            {
+              pieces: ["The writer's own words, no tool line.\n"],
+              stop_type: "limit",
+            },
             rest(" More."),
           ],
           { example_pages: "beside", example_pages_per_day: 25, ...WIDE },
@@ -983,16 +1193,26 @@ describe("spec §5 — never under the writer's name", () => {
           expect(r.opening).toContain(await fileOf(id));
         }
         expect(r.opening).toMatch(/\nend:\n/);
-        expect(recallsOf(r).map((e) => String(fields(e)["query"]).slice(0, 2))).toEqual(["qx"]);
-        const passes = mine(r).filter((e) => fields(e)["class"] === "SELF: scaffold-framed");
+        expect(
+          recallsOf(r).map((e) => String(fields(e)["query"]).slice(0, 2)),
+        ).toEqual(["qx"]);
+        const passes = mine(r).filter(
+          (e) => fields(e)["class"] === "SELF: scaffold-framed",
+        );
         expect(passes.map((e) => fields(e)["mode"])).toEqual(["empiricist"]);
-        expect(mine(r).some((e) => fields(e)["type"] === "TOOL_RETURN")).toBe(false);
+        expect(mine(r).some((e) => fields(e)["type"] === "TOOL_RETURN")).toBe(
+          false,
+        );
         expect(r.entries.some((e) => e.kind === "consolidation")).toBe(false); // no mindful rewrite
-        expect([fields(r.outcome.stop)["class"], fields(r.outcome.stop)["cap_class"]]).toEqual([
-          "sleep",
-          undefined,
-        ]);
-        expect(r.outcome.page.endsWith("The writer's own words, no tool line.\n More.")).toBe(true);
+        expect([
+          fields(r.outcome.stop)["class"],
+          fields(r.outcome.stop)["cap_class"],
+        ]).toEqual(["sleep", undefined]);
+        expect(
+          r.outcome.page.endsWith(
+            "The writer's own words, no tool line.\n More.",
+          ),
+        ).toBe(true);
         expect(r.sampler.streamed).toHaveLength(4);
       });
     });
@@ -1009,20 +1229,35 @@ describe("spec §5 — never under the writer's name", () => {
           [
             look(),
             REACH_SHORT, // the writer's reach block stops before a hand-over of its own
-            { pieces: ["The line (The floor passes.) is only quoted here.\n"], stop_type: "limit" },
+            {
+              pieces: ["The line (The floor passes.) is only quoted here.\n"],
+              stop_type: "limit",
+            },
             rest(" Done."),
           ],
           { example_pages: "by-name-only", ...WITH_LOOKUP },
-          [`${LOOKUP} ${firstLine(page("p04-rationalist-A").text)}`, "(The floor passes.)", ""],
+          [
+            `${LOOKUP} ${firstLine(page("p04-rationalist-A").text)}`,
+            "(The floor passes.)",
+            "",
+          ],
         );
         expect(r.outcome.page).toContain(
           `${SPEC_LINE["reach:"]}\n${page("p04-rationalist-A").text}`,
         );
         expect(r.outcome.page).toContain("⟦Grok: (The floor passes.)⟧\n"); // the typist's floor line was read
-        expect(r.outcome.page).toContain("The line (The floor passes.) is only quoted here.\n");
-        expect(mine(r).some((e) => fields(e)["class"] === "SELF: scaffold-framed")).toBe(false);
-        expect(mine(r).some((e) => fields(e)["class"] === "SELF: joined")).toBe(false);
-        expect(r.sampler.passes.filter((p) => p.n_predict !== 0)).toHaveLength(0);
+        expect(r.outcome.page).toContain(
+          "The line (The floor passes.) is only quoted here.\n",
+        );
+        expect(
+          mine(r).some((e) => fields(e)["class"] === "SELF: scaffold-framed"),
+        ).toBe(false);
+        expect(mine(r).some((e) => fields(e)["class"] === "SELF: joined")).toBe(
+          false,
+        );
+        expect(r.sampler.passes.filter((p) => p.n_predict !== 0)).toHaveLength(
+          0,
+        );
       });
     });
 
@@ -1041,14 +1276,23 @@ describe("spec §5 — never under the writer's name", () => {
             look(),
             REACH_SHORT,
             lookFor(firstLine(page("p02-A").text)),
-            { pieces: [pageWork, " and on a tilted step\n"], stop_type: "limit" },
+            {
+              pieces: [pageWork, " and on a tilted step\n"],
+              stop_type: "limit",
+            },
             rest(" Rest."),
           ],
           { example_pages: "by-name-only", ...WITH_LOOKUP },
         );
-        expect(r.outcome.page).toContain(`${SPEC_LINE["work:"]}\n${page("p02-A").text}`);
-        const tools = mine(r).filter((e) => fields(e)["type"] === "TOOL_RETURN");
-        expect(tools.map((e) => fields(e)["line"])).toEqual([`${pageWork} and on a tilted step`]);
+        expect(r.outcome.page).toContain(
+          `${SPEC_LINE["work:"]}\n${page("p02-A").text}`,
+        );
+        const tools = mine(r).filter(
+          (e) => fields(e)["type"] === "TOOL_RETURN",
+        );
+        expect(tools.map((e) => fields(e)["line"])).toEqual([
+          `${pageWork} and on a tilted step`,
+        ]);
         expect(r.outcome.page).toContain(
           `${pageWork} and on a tilted step\n${fill(TOOL_UNANSWERED, { tool: "work:" })}\n`,
         );
@@ -1063,16 +1307,25 @@ describe("spec §5 — never under the writer's name", () => {
         source: "a fixture passage for the switch tests, 2026-09-18",
       };
       await withRoom(async (room) => {
-        await room.sit(day(0), [look(), REACH, rest("x")], { example_pages: "beside" }, [], {
-          shelf: [piece],
-        });
+        await room.sit(
+          day(0),
+          [look(), REACH, rest("x")],
+          { example_pages: "beside" },
+          [],
+          {
+            shelf: [piece],
+          },
+        );
         const r = await room.sit(
           day(1),
           [
             look(),
             REACH_SHORT,
             lookFor(firstLine(piece.text)),
-            { pieces: ["recall: the kettle on the stove", " and its lid\n"], stop_type: "limit" },
+            {
+              pieces: ["recall: the kettle on the stove", " and its lid\n"],
+              stop_type: "limit",
+            },
             rest(" Rest."),
           ],
           { example_pages: "by-name-only", ...WITH_LOOKUP },
@@ -1080,7 +1333,9 @@ describe("spec §5 — never under the writer's name", () => {
           { shelf: [piece] },
         );
         expect(r.outcome.page).toContain("\nrecall: the kettle on the stove\n");
-        expect(lookupsOf(r).map((e) => fields(e)["query"])).toEqual([firstLine(piece.text)]);
+        expect(lookupsOf(r).map((e) => fields(e)["query"])).toEqual([
+          firstLine(piece.text),
+        ]);
         const queries = recallsOf(r).map((e) => String(fields(e)["query"]));
         expect(queries).toHaveLength(2);
         expect(queries[0]?.startsWith("qx")).toBe(true);
@@ -1105,9 +1360,15 @@ describe("spec §5 — never under the writer's name", () => {
           ],
           { example_pages: "by-name-only", ...WITH_LOOKUP },
         );
-        expect(r.outcome.page).toContain(`${SPEC_LINE["end:"]}\n${page("p01-A").text}\n`);
+        expect(r.outcome.page).toContain(
+          `${SPEC_LINE["end:"]}\n${page("p01-A").text}\n`,
+        );
         expect(r.outcome.page).toMatch(/\nend:\n/);
-        expect(r.outcome.page.endsWith("Still writing after the top.\n The end of it.")).toBe(true);
+        expect(
+          r.outcome.page.endsWith(
+            "Still writing after the top.\n The end of it.",
+          ),
+        ).toBe(true);
         expect(fields(r.outcome.stop)["class"]).toBe("sleep");
         // The stop strings go to the server, which matches them in what it generates, never in the prompt.
         const last = r.sampler.streamed.at(-1) as Record<string, unknown>;
@@ -1127,15 +1388,25 @@ describe("spec §5 — never under the writer's name", () => {
 describe("spec §6 — by-name-only: nothing stands by rotation; every page that has stood stays in reach by name; only the seat's hand changes it", () => {
   test("no page stands; each page that stood is named on the index and comes back by its name; the rotation keeps its place", async () => {
     await withRoom(async (room) => {
-      await room.sit(day(0), [look(), REACH, rest("x")], { example_pages: "beside" });
-      await room.sit(day(1), [look(), REACH, rest("x")], { example_pages: "beside" });
-      const title = firstLine(page("p01-A").text);
-      const r = await room.sit(day(2), [look(), REACH, lookFor(title), rest("x")], {
-        example_pages: "by-name-only",
-        ...WITH_LOOKUP,
+      await room.sit(day(0), [look(), REACH, rest("x")], {
+        example_pages: "beside",
       });
+      await room.sit(day(1), [look(), REACH, rest("x")], {
+        example_pages: "beside",
+      });
+      const title = firstLine(page("p01-A").text);
+      const r = await room.sit(
+        day(2),
+        [look(), REACH, lookFor(title), rest("x")],
+        {
+          example_pages: "by-name-only",
+          ...WITH_LOOKUP,
+        },
+      );
       expect(r.opening).not.toContain("an example page written by the readers");
-      expect(shelfSection(r.opening).split("[from the shelf: ")).toHaveLength(2); // the ordinary passage alone
+      expect(shelfSection(r.opening).split("[from the shelf: ")).toHaveLength(
+        2,
+      ); // the ordinary passage alone
       expect(r.run["example_pages"]).toEqual({
         value: "by-name-only",
         per_day: 1,
@@ -1145,13 +1416,20 @@ describe("spec §6 — by-name-only: nothing stands by rotation; every page that
         rotation_sha256: sha256Hex(SET.rotation.join("\n")),
         lookup: LOOKUP,
       });
-      expect(Object.keys(r.run["opening"] as object).sort()).toEqual(["mirror", "shelf"]);
+      expect(Object.keys(r.run["opening"] as object).sort()).toEqual([
+        "mirror",
+        "shelf",
+      ]);
       expect(String(fields(lookupsOf(r)[0] as Entry)["text"])).toContain(
         `[recalled: ${title}]\n${SPEC_LINE["end:"]}\n${page("p01-A").text}`,
       );
       expect(renderIndex(r.entries, day(3))).toContain(` · ${title}\n`);
-      const back = await room.sit(day(3), [look(), REACH, rest("x")], { example_pages: "beside" });
-      expect((back.run["example_pages"] as Record<string, unknown>)["pages"]).toEqual(["p02-A"]);
+      const back = await room.sit(day(3), [look(), REACH, rest("x")], {
+        example_pages: "beside",
+      });
+      expect(
+        (back.run["example_pages"] as Record<string, unknown>)["pages"],
+      ).toEqual(["p02-A"]);
     });
   });
 
@@ -1166,11 +1444,21 @@ describe("spec §6 — by-name-only: nothing stands by rotation; every page that
         ["example_pages: off", ""],
       );
       expect(r.outcome.page).toContain(said);
-      const next = await room.sit(day(1), [look(), REACH, rest("y")], { example_pages: "beside" });
-      expect((next.run["example_pages"] as Record<string, unknown>)["value"]).toBe("beside");
-      expect((next.run["example_pages"] as Record<string, unknown>)["pages"]).toEqual(["p01-A"]);
-      for (const run of next.entries.filter((e) => fields(e)["type"] === "RUN")) {
-        expect((fields(run)["example_pages"] as Record<string, unknown>)["value"]).toBe("beside");
+      const next = await room.sit(day(1), [look(), REACH, rest("y")], {
+        example_pages: "beside",
+      });
+      expect(
+        (next.run["example_pages"] as Record<string, unknown>)["value"],
+      ).toBe("beside");
+      expect(
+        (next.run["example_pages"] as Record<string, unknown>)["pages"],
+      ).toEqual(["p01-A"]);
+      for (const run of next.entries.filter(
+        (e) => fields(e)["type"] === "RUN",
+      )) {
+        expect(
+          (fields(run)["example_pages"] as Record<string, unknown>)["value"],
+        ).toBe("beside");
       }
     });
   });
@@ -1186,7 +1474,12 @@ describe("spec §2 — off: the pages are not in the index and not in reach; the
       const title = firstLine(page("p01-A").text);
       const r = await room.sit(
         day(1),
-        [{ pieces: [`recall: ${title}\n`], stop_type: "limit" }, REACH, lookFor(title), rest("x")],
+        [
+          { pieces: [`recall: ${title}\n`], stop_type: "limit" },
+          REACH,
+          lookFor(title),
+          rest("x"),
+        ],
         {
           example_pages: "off",
           ...WITH_LOOKUP,
@@ -1195,7 +1488,9 @@ describe("spec §2 — off: the pages are not in the index and not in reach; the
       expect(r.opening).not.toContain(title);
       expect(r.opening).not.toContain("an example page written by the readers");
       const recall = recallsOf(r)[0] as Entry;
-      expect(hashesOf(recall).includes(exampleEntry(r.entries, "p01-A").hash)).toBe(false);
+      expect(
+        hashesOf(recall).includes(exampleEntry(r.entries, "p01-A").hash),
+      ).toBe(false);
       expect(lookupsOf(r)).toHaveLength(0);
       expect(r.run["example_pages"]).toBeUndefined();
       // Under off, as today, the shared page is the ordinary shelf's: named, and within reach of recall:.
@@ -1204,13 +1499,17 @@ describe("spec §2 — off: the pages are not in the index and not in reach; the
       );
       const shared = await room.sit(day(2), [
         {
-          pieces: ["recall: Example pages on the shelf, and how to tell them\n"],
+          pieces: [
+            "recall: Example pages on the shelf, and how to tell them\n",
+          ],
           stop_type: "limit",
         },
         REACH,
         rest("x"),
       ]);
-      expect(String(fields(recallsOf(shared)[0] as Entry)["text"])).toContain(`\n${SHARED_LINE}\n`);
+      expect(String(fields(recallsOf(shared)[0] as Entry)["text"])).toContain(
+        `\n${SHARED_LINE}\n`,
+      );
     });
   });
 });

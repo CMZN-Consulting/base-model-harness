@@ -5,7 +5,10 @@ import { join } from "node:path";
 import type { Entry } from "../src/record/entry.ts";
 import { RecordStore } from "../src/record/store.ts";
 import { CLASS_NORMAL_MODE } from "../src/runner/emp6-day.ts";
-import { registerOriginal, writeInterfaceHeader } from "../src/runner/emp6-headers.ts";
+import {
+  registerOriginal,
+  writeInterfaceHeader,
+} from "../src/runner/emp6-headers.ts";
 import { EMP6, Emp6Writer } from "../src/runner/emp6-record.ts";
 import {
   catalogueEntries,
@@ -13,7 +16,11 @@ import {
   recallPool,
   renderOpening,
 } from "../src/runner/emp6-stores.ts";
-import { alreadyAnnotated, annotateSittings, NIGHT_NOTES } from "../src/runner/kaya-annotate.ts";
+import {
+  alreadyAnnotated,
+  annotateSittings,
+  NIGHT_NOTES,
+} from "../src/runner/kaya-annotate.ts";
 import { sittingPages } from "../src/runner/kaya-pages.ts";
 import { INTERFACE_HEADER_V2 } from "../src/scaffolds/emp6/interface.ts";
 import { MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
@@ -25,14 +32,24 @@ const LANE = "e".repeat(64);
 async function kayaShaped(dir: string): Promise<RecordStore> {
   const store = await RecordStore.open(join(dir, "record.ndjson"));
   const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
-  await writeInterfaceHeader(writer, { author: "director", text: INTERFACE_HEADER_V2.text });
-  for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
+  await writeInterfaceHeader(writer, {
+    author: "director",
+    text: INTERFACE_HEADER_V2.text,
+  });
+  for (const mode of MODES)
+    await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
   const night = async (n: number, text: string, stop: string) =>
     writer.append({
       provenance: "SELF",
       author: "self",
       kind: "turn",
-      body: { experiment: EMP6, run_id: `kaya-sitting-${n}`, class: CLASS_NORMAL_MODE, text, stop },
+      body: {
+        experiment: EMP6,
+        run_id: `kaya-sitting-${n}`,
+        class: CLASS_NORMAL_MODE,
+        text,
+        stop,
+      },
     });
   await night(1, "⟦Grok: Today's page stands empty.⟧", "eos"); // seq 6
   await night(2, "Last night was kept. Grok.\nThe floor passes.\n", "waste"); // 7
@@ -101,31 +118,42 @@ describe("the annotation of the 2026-09-15 sittings — by addition only", () =>
       for (const run of runs) {
         expect(run.provenance).toBe("DERIVED");
         expect(fields(run)["retrospective"]).toBe(true);
-        expect((fields(run)["room"] as { version: string }).version).toBe("emp6-room/2");
+        expect((fields(run)["room"] as { version: string }).version).toBe(
+          "emp6-room/2",
+        );
         expect(String(fields(run)["typist"])).toContain("Grok");
       }
-      expect(fields(runs[8] as Entry)["stop"]).toBe("NOT FOUND: no night entry");
+      expect(fields(runs[8] as Entry)["stop"]).toBe(
+        "NOT FOUND: no night entry",
+      );
       const notes = written.filter((e) => fields(e)["type"] === "ANNOTATION");
       const subjects = notes.map((e) => fields(e)["subject"]);
-      expect(subjects.filter((s) => s === "night")).toHaveLength(NIGHT_NOTES.length);
+      expect(subjects.filter((s) => s === "night")).toHaveLength(
+        NIGHT_NOTES.length,
+      );
       expect(subjects).toContain("losses");
       expect(subjects).toContain("duplicate");
       expect(subjects).toContain("shelf-author");
       expect(subjects).toContain("interface-author");
       // Every annotation derives from what it speaks of; nothing before it changed.
-      for (const note of notes) expect(note.derived_from!.length).toBeGreaterThan(0);
+      for (const note of notes)
+        expect(note.derived_from!.length).toBeGreaterThan(0);
       expect(store.entries().slice(0, 22)).toEqual([...before]);
       const check = await store.verify(KEYS.publicKey);
       expect(check.ok).toBe(true);
       // The annotations and RUNs are bookkeeping: not names, not within reach, not events, not in the mirror.
       const all = store.entries();
-      expect(catalogueEntries(all).some((e) => written.includes(e))).toBe(false);
+      expect(catalogueEntries(all).some((e) => written.includes(e))).toBe(
+        false,
+      );
       expect(recallPool(all).some((e) => written.includes(e))).toBe(false);
       expect(renderOpening("", all, "2026-09-19")).not.toContain("ANNOTATION");
       expect(curateMirror(all, "kept", 3)).toEqual([]);
       // The legacy pages now know their room version, from the retrospective RUN.
       const pages = sittingPages(all);
-      expect(pages.every((page) => page.roomVersion === "emp6-room/2")).toBe(true);
+      expect(pages.every((page) => page.roomVersion === "emp6-room/2")).toBe(
+        true,
+      );
       // A second run writes nothing.
       expect(await annotateSittings(store, KEYS.privateKey, LANE)).toEqual([]);
       expect(store.entries()).toHaveLength(22 + written.length);
@@ -139,9 +167,15 @@ describe("the annotation of the 2026-09-15 sittings — by addition only", () =>
     try {
       const store = await RecordStore.open(join(dir, "record.ndjson"));
       const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
-      await writeInterfaceHeader(writer, { author: "director", text: "Other.\n" });
-      for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
-      await expect(annotateSittings(store, KEYS.privateKey, LANE)).rejects.toThrow(/IH v2/);
+      await writeInterfaceHeader(writer, {
+        author: "director",
+        text: "Other.\n",
+      });
+      for (const mode of MODES)
+        await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
+      await expect(
+        annotateSittings(store, KEYS.privateKey, LANE),
+      ).rejects.toThrow(/IH v2/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

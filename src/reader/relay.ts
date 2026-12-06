@@ -8,7 +8,11 @@ import type { StripLogEntry } from "./sanitize.ts";
 
 export type InboundSource =
   | { readonly kind: "own_human"; readonly key: string }
-  | { readonly kind: "agent"; readonly identity: string; readonly record_hash: Hash }
+  | {
+      readonly kind: "agent";
+      readonly identity: string;
+      readonly record_hash: Hash;
+    }
   | { readonly kind: "operator"; readonly key: string };
 
 export type Inbound = {
@@ -29,5 +33,8 @@ export type Relayed = {
 
 export interface Relay {
   /** Sanitize, mark, and produce the record drafts: a `strip_log` entry when anything was stripped, and the turn. */
-  relay(inbound: Inbound): { readonly relayed: Relayed; readonly drafts: readonly EntryDraft[] };
+  relay(inbound: Inbound): {
+    readonly relayed: Relayed;
+    readonly drafts: readonly EntryDraft[];
+  };
 }

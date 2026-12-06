@@ -13,18 +13,28 @@ export function parseIndex(text: string): IndexRow[] {
 }
 
 export function serializeIndex(rows: readonly IndexRow[]): string {
-  return rows.map((row) => JSON.stringify(row)).join("\n") + (rows.length > 0 ? "\n" : "");
+  return (
+    rows.map((row) => JSON.stringify(row)).join("\n") +
+    (rows.length > 0 ? "\n" : "")
+  );
 }
 
 export async function readIndex(path: string): Promise<IndexRow[]> {
   return parseIndex(await readFile(path, "utf8"));
 }
 
-export async function writeIndex(path: string, rows: readonly IndexRow[]): Promise<void> {
+export async function writeIndex(
+  path: string,
+  rows: readonly IndexRow[],
+): Promise<void> {
   await writeFile(path, serializeIndex(rows), "utf8");
 }
 
-export function ingestHits(rows: IndexRow[], hits: readonly Hit[], idPrefix: string): IndexRow[] {
+export function ingestHits(
+  rows: IndexRow[],
+  hits: readonly Hit[],
+  idPrefix: string,
+): IndexRow[] {
   const byKey = new Map<string, number>();
   let minted = 0;
   const prefix = `${idPrefix}-`;
@@ -76,7 +86,9 @@ export function ingestHits(rows: IndexRow[], hits: readonly Hit[], idPrefix: str
   return next;
 }
 
-export function prismaCounts(rows: readonly IndexRow[]): Record<string, number> {
+export function prismaCounts(
+  rows: readonly IndexRow[],
+): Record<string, number> {
   const counts: Record<string, number> = {
     rows: rows.length,
     include: 0,
@@ -91,20 +103,25 @@ export function prismaCounts(rows: readonly IndexRow[]): Record<string, number> 
   };
   for (const row of rows) {
     counts[row.decision] = (counts[row.decision] ?? 0) + 1;
-    if (row.v0_id !== null) counts["v0_linked"] = (counts["v0_linked"] ?? 0) + 1;
+    if (row.v0_id !== null)
+      counts["v0_linked"] = (counts["v0_linked"] ?? 0) + 1;
     if (row.screen_a !== null && row.screen_b !== null) {
       if (row.screen_a.decision === row.screen_b.decision) {
         counts["dual_agree"] = (counts["dual_agree"] ?? 0) + 1;
       } else {
         counts["dual_disagree"] = (counts["dual_disagree"] ?? 0) + 1;
-        if (row.human === null) counts["awaiting_human"] = (counts["awaiting_human"] ?? 0) + 1;
+        if (row.human === null)
+          counts["awaiting_human"] = (counts["awaiting_human"] ?? 0) + 1;
       }
     }
   }
   return counts;
 }
 
-export function rowsForWave(rows: readonly IndexRow[], wave: string): IndexRow[] {
+export function rowsForWave(
+  rows: readonly IndexRow[],
+  wave: string,
+): IndexRow[] {
   return rows.filter((row) => row.retrieval.some((item) => item.wave === wave));
 }
 
@@ -120,9 +137,13 @@ export function waveLocked(
   const v0 = rows.filter((row) => row.v0_id !== null);
   if (v0.length === 0) reasons.push("no v0 rows linked");
   const included = rows.filter((row) => row.decision === "include");
-  const unfinished = included.filter((row) => row.dossier === null && row.umbrella === null);
+  const unfinished = included.filter(
+    (row) => row.dossier === null && row.umbrella === null,
+  );
   if (unfinished.length > 0) {
-    reasons.push(`${unfinished.length} included rows have neither dossier nor umbrella`);
+    reasons.push(
+      `${unfinished.length} included rows have neither dossier nor umbrella`,
+    );
   }
   const awaiting = rows.filter(
     (row) =>
@@ -131,6 +152,7 @@ export function waveLocked(
       row.screen_a.decision !== row.screen_b.decision &&
       row.human === null,
   );
-  if (awaiting.length > 0) reasons.push(`${awaiting.length} disagreements await a human`);
+  if (awaiting.length > 0)
+    reasons.push(`${awaiting.length} disagreements await a human`);
   return { ok: reasons.length === 0, reasons };
 }

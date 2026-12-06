@@ -5,10 +5,18 @@ import { join } from "node:path";
 import { sha256Hex } from "../src/record/canonical.ts";
 import type { Entry } from "../src/record/entry.ts";
 import { RecordStore } from "../src/record/store.ts";
-import type { CompletionRequest, CompletionResponse, Health } from "../src/sampler/llama-client.ts";
+import type {
+  CompletionRequest,
+  CompletionResponse,
+  Health,
+} from "../src/sampler/llama-client.ts";
 import type { StreamedPiece } from "../src/sampler/llama-stream.ts";
 import { recallPool } from "../src/runner/emp6-stores.ts";
-import { mailboxRow, type HeardRow, type MailboxRow } from "../src/runner/kaya-mailbox.ts";
+import {
+  mailboxRow,
+  type HeardRow,
+  type MailboxRow,
+} from "../src/runner/kaya-mailbox.ts";
 import {
   appendOutboxRow,
   nextOutboxId,
@@ -50,7 +58,10 @@ class ScriptSampler implements SittingSampler {
     _body: Record<string, unknown>,
     signal?: AbortSignal,
   ): AsyncGenerator<StreamedPiece> {
-    const next = this.script[this.cursor] ?? { pieces: [], stop_type: "eos" as const };
+    const next = this.script[this.cursor] ?? {
+      pieces: [],
+      stop_type: "eos" as const,
+    };
     this.cursor += 1;
     for (const piece of next.pieces) {
       if (signal?.aborted) return;
@@ -62,20 +73,32 @@ class ScriptSampler implements SittingSampler {
       content: "",
       stop: true,
       stop_type: next.stop_type ?? "limit",
-      ...(next.stopping_word !== undefined ? { stopping_word: next.stopping_word } : {}),
+      ...(next.stopping_word !== undefined
+        ? { stopping_word: next.stopping_word }
+        : {}),
     };
   }
   complete(request: CompletionRequest): Promise<CompletionResponse> {
-    if (request.n_predict === 0) return Promise.resolve({ content: "", stop: true });
-    return Promise.resolve({ content: "the pot boiled sooner.", stop: true, stop_type: "eos" });
+    if (request.n_predict === 0)
+      return Promise.resolve({ content: "", stop: true });
+    return Promise.resolve({
+      content: "the pot boiled sooner.",
+      stop: true,
+      stop_type: "eos",
+    });
   }
   tokenize(content: string): Promise<readonly number[]> {
-    return Promise.resolve(Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i));
+    return Promise.resolve(
+      Array.from({ length: Math.ceil(content.length / 4) }, (_, i) => i),
+    );
   }
   health(): Promise<Health> {
     return Promise.resolve({ status: "ok" });
   }
-  slot(action: "save" | "restore", filename: string): Promise<Record<string, unknown>> {
+  slot(
+    action: "save" | "restore",
+    filename: string,
+  ): Promise<Record<string, unknown>> {
     this.slots.push(`${action}:${filename}`);
     return Promise.resolve({});
   }
@@ -137,7 +160,11 @@ async function withDeps(
     readonly mailbox?: SittingDeps["mailbox"];
     readonly outbox?: SittingDeps["outbox"];
   },
-  body: (ctx: { deps: SittingDeps; sampler: ScriptSampler; store: RecordStore }) => Promise<void>,
+  body: (ctx: {
+    deps: SittingDeps;
+    sampler: ScriptSampler;
+    store: RecordStore;
+  }) => Promise<void>,
 ): Promise<void> {
   const dir = await mkdtemp(join(tmpdir(), "common-room-"));
   try {
@@ -150,11 +177,15 @@ async function withDeps(
       store,
       signer: KEYS.privateKey,
       laneHash: "e".repeat(64),
-      readLine: () => Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
+      readLine: () =>
+        Promise.resolve(queue.length > 0 ? queue.shift() : undefined),
       out: () => undefined,
       mercy: new AbortController().signal,
       now: () => new Date("2026-09-18T10:00:00.000Z"),
-      meta: { read: () => Promise.resolve(meta), write: (m) => ((meta = m), Promise.resolve()) },
+      meta: {
+        read: () => Promise.resolve(meta),
+        write: (m) => ((meta = m), Promise.resolve()),
+      },
       model: { url: "fixture" },
       shelf: [],
       ...(extra.mailbox !== undefined ? { mailbox: extra.mailbox } : {}),
@@ -189,7 +220,11 @@ describe("the common_room switch: off is exactly today", () => {
     const page = async (commonRoom: "off" | "on" | undefined) => {
       let text = "";
       await withDeps(
-        [LOOK, REACH, { pieces: ["Same words, either way."], stop_type: "eos" }],
+        [
+          LOOK,
+          REACH,
+          { pieces: ["Same words, either way."], stop_type: "eos" },
+        ],
         [],
         {},
         async ({ deps }) => {
@@ -213,8 +248,18 @@ describe("the common_room switch: off is exactly today", () => {
 describe("listen: (bridge spec §3)", () => {
   test("typed listen: shows what's arrived, oldest first, bounded to 6 messages and 150 words, attributed", async () => {
     const room = fixtureRoom([
-      mailboxRow({ received_at: "t1", from: "arda", kind: "group", body: "hello there" }),
-      mailboxRow({ received_at: "t2", from: "fable", kind: "feed", body: "a second voice" }),
+      mailboxRow({
+        received_at: "t1",
+        from: "arda",
+        kind: "group",
+        body: "hello there",
+      }),
+      mailboxRow({
+        received_at: "t2",
+        from: "fable",
+        kind: "feed",
+        body: "a second voice",
+      }),
     ]);
     const { outcome } = await sit(
       [LOOK, REACH, { pieces: ["Words."], stop_type: "eos" }],
@@ -237,7 +282,12 @@ describe("listen: (bridge spec §3)", () => {
 
   test("nothing new since the last listen: serves the empty line, and the cursor never rewinds", async () => {
     const room = fixtureRoom([
-      mailboxRow({ received_at: "t1", from: "arda", kind: "feed", body: "one" }),
+      mailboxRow({
+        received_at: "t1",
+        from: "arda",
+        kind: "feed",
+        body: "one",
+      }),
     ]);
     // Two separate generate() turns, each its own listen: — not two lines in one turn, since the
     // first listen: aborts that turn's stream before a second line in the same burst is ever read.
@@ -261,7 +311,12 @@ describe("listen: (bridge spec §3)", () => {
     const long = "x".repeat(401);
     const room = fixtureRoom([
       mailboxRow({ received_at: "t1", from: "arda", kind: "feed", body: long }),
-      mailboxRow({ received_at: "t2", from: "fable", kind: "feed", body: "short one" }),
+      mailboxRow({
+        received_at: "t2",
+        from: "fable",
+        kind: "feed",
+        body: "short one",
+      }),
     ]);
     const { outcome } = await sit(
       [LOOK, REACH, { pieces: ["Words."], stop_type: "eos" }],
@@ -279,7 +334,12 @@ describe("listen: (bridge spec §3)", () => {
 
   test("what listen: shows never enters recall's pool (the desk lead's 2026-09-18 ruling)", async () => {
     const room = fixtureRoom([
-      mailboxRow({ received_at: "t1", from: "arda", kind: "feed", body: "a secret word" }),
+      mailboxRow({
+        received_at: "t1",
+        from: "arda",
+        kind: "feed",
+        body: "a secret word",
+      }),
     ]);
     const { entries } = await sit(
       [LOOK, REACH, { pieces: ["Words."], stop_type: "eos" }],
@@ -291,17 +351,31 @@ describe("listen: (bridge spec §3)", () => {
       },
     );
     const pool = recallPool(entries);
-    expect(pool.some((e) => JSON.stringify(e.body).includes("a secret word"))).toBe(false);
+    expect(
+      pool.some((e) => JSON.stringify(e.body).includes("a secret word")),
+    ).toBe(false);
     // The listen return itself is a "recall"-kind entry — deliberately never recallable (I3 plumbing).
-    const listenEntry = entries.find((e) => fields(e)["type"] === "COMMON_ROOM_LISTEN") as Entry;
+    const listenEntry = entries.find(
+      (e) => fields(e)["type"] === "COMMON_ROOM_LISTEN",
+    ) as Entry;
     expect(listenEntry.kind).toBe("recall");
     expect(pool.some((e) => e.hash === listenEntry.hash)).toBe(false);
   });
 
   test("a DM lands as a letter through the mailbox without listen:, unaffected by group/feed traffic", async () => {
     const room = fixtureRoom([
-      mailboxRow({ received_at: "t1", from: "fable", kind: "dm", body: "a private note" }),
-      mailboxRow({ received_at: "t2", from: "arda", kind: "group", body: "not private" }),
+      mailboxRow({
+        received_at: "t1",
+        from: "fable",
+        kind: "dm",
+        body: "a private note",
+      }),
+      mailboxRow({
+        received_at: "t2",
+        from: "arda",
+        kind: "group",
+        body: "not private",
+      }),
     ]);
     const { entries } = await sit(
       [LOOK, REACH, { pieces: ["Words."], stop_type: "eos" }],
@@ -313,7 +387,8 @@ describe("listen: (bridge spec §3)", () => {
       },
     );
     const letter = entries.find(
-      (e) => fields(e)["from"] === "fable" && e.provenance === "EXTERNAL_RECORD",
+      (e) =>
+        fields(e)["from"] === "fable" && e.provenance === "EXTERNAL_RECORD",
     );
     expect(letter).toBeDefined();
     expect(fields(letter as Entry)["text"]).toContain("a private note");
@@ -331,16 +406,24 @@ describe("say: WORDS (bridge spec §4)", () => {
   test("held under the 400-character bound; queued to the outbox with the writer's own words", async () => {
     const room = fixtureRoom();
     const { outcome, entries } = await sit(
-      [LOOK, REACH, { pieces: ["say: hello, common room\n"], stop_type: "eos" }],
+      [
+        LOOK,
+        REACH,
+        { pieces: ["say: hello, common room\n"], stop_type: "eos" },
+      ],
       [],
       "on",
       { mailbox: room.mailboxDeps, outbox: room.outboxDeps },
     );
     expect(outcome.page).toContain(SAY_HELD);
     expect(room.outboxRows).toHaveLength(1);
-    expect(room.outboxRows[0]).toMatchObject({ status: "held", words: "hello, common room" });
+    expect(room.outboxRows[0]).toMatchObject({
+      status: "held",
+      words: "hello, common room",
+    });
     const toolReturn = entries.find(
-      (e) => fields(e)["type"] === "TOOL_RETURN" && fields(e)["tool"] === "say:",
+      (e) =>
+        fields(e)["type"] === "TOOL_RETURN" && fields(e)["tool"] === "say:",
     );
     expect(toolReturn).toBeDefined();
     expect(room.outboxRows[0]?.entry_hash).toBe((toolReturn as Entry).hash);
@@ -398,14 +481,23 @@ describe("say: WORDS (bridge spec §4)", () => {
 describe("kaya-say: release and decline (bridge spec §4)", () => {
   /** A real record with one entry (standing in for the say: tool-return) so `entry_hash` resolves. */
   async function withOutbox(
-    body: (ctx: { outboxPath: string; recordPath: string; entryHash: string }) => Promise<void>,
+    body: (ctx: {
+      outboxPath: string;
+      recordPath: string;
+      entryHash: string;
+    }) => Promise<void>,
   ) {
     const dir = await mkdtemp(join(tmpdir(), "kaya-say-"));
     try {
       const recordPath = join(dir, "record.ndjson");
       const store = await RecordStore.open(recordPath);
       const placeholder = await store.append(
-        { provenance: "SELF", author: "self", kind: "turn", body: { text: "hello, common room" } },
+        {
+          provenance: "SELF",
+          author: "self",
+          kind: "turn",
+          body: { text: "hello, common room" },
+        },
         KEYS.privateKey,
       );
       await body({
@@ -430,12 +522,15 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
   test("release moves a held line to release_requested and records who and when", async () => {
     await withOutbox(async ({ outboxPath, recordPath, entryHash }) => {
       await appendOutboxRow(outboxPath, heldRow(entryHash));
-      const message = await runKayaSay(["--release", "say-1", "--typist", "Grok"], {
-        outboxPath,
-        recordPath,
-        signer: KEYS.privateKey,
-        now: () => new Date("2026-09-18T11:00:00.000Z"),
-      });
+      const message = await runKayaSay(
+        ["--release", "say-1", "--typist", "Grok"],
+        {
+          outboxPath,
+          recordPath,
+          signer: KEYS.privateKey,
+          now: () => new Date("2026-09-18T11:00:00.000Z"),
+        },
+      );
       expect(message).toContain("released");
       const state = outboxState(await readOutboxRows(outboxPath));
       expect(state.get("say-1")?.status).toBe("release_requested");
@@ -454,10 +549,20 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
     await withOutbox(async ({ outboxPath, recordPath, entryHash }) => {
       await appendOutboxRow(outboxPath, heldRow(entryHash));
       await expect(
-        runKayaSay(["--decline", "say-1", "--typist", "Grok"], { outboxPath, recordPath }),
+        runKayaSay(["--decline", "say-1", "--typist", "Grok"], {
+          outboxPath,
+          recordPath,
+        }),
       ).rejects.toThrow(/--why/);
       const message = await runKayaSay(
-        ["--decline", "say-1", "--typist", "Grok", "--why", "reads as unfinished"],
+        [
+          "--decline",
+          "say-1",
+          "--typist",
+          "Grok",
+          "--why",
+          "reads as unfinished",
+        ],
         {
           outboxPath,
           recordPath,
@@ -480,13 +585,19 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
   test("a degenerate release is refused, never queued for posting", async () => {
     await withOutbox(async ({ outboxPath, recordPath, entryHash }) => {
       const signColumn = Array.from({ length: 40 }, () => "!!!").join(" ");
-      await appendOutboxRow(outboxPath, { ...heldRow(entryHash), words: signColumn });
-      const message = await runKayaSay(["--release", "say-1", "--typist", "Grok"], {
-        outboxPath,
-        recordPath,
-        signer: KEYS.privateKey,
-        now: () => new Date("2026-09-18T11:00:00.000Z"),
+      await appendOutboxRow(outboxPath, {
+        ...heldRow(entryHash),
+        words: signColumn,
       });
+      const message = await runKayaSay(
+        ["--release", "say-1", "--typist", "Grok"],
+        {
+          outboxPath,
+          recordPath,
+          signer: KEYS.privateKey,
+          now: () => new Date("2026-09-18T11:00:00.000Z"),
+        },
+      );
       expect(message).toContain("refused");
       const state = outboxState(await readOutboxRows(outboxPath));
       expect(state.get("say-1")?.status).toBe("refused");
@@ -496,7 +607,10 @@ describe("kaya-say: release and decline (bridge spec §4)", () => {
   test("releasing an id that is not held is refused", async () => {
     await withOutbox(async ({ outboxPath, recordPath }) => {
       await expect(
-        runKayaSay(["--release", "say-9", "--typist", "Grok"], { outboxPath, recordPath }),
+        runKayaSay(["--release", "say-9", "--typist", "Grok"], {
+          outboxPath,
+          recordPath,
+        }),
       ).rejects.toThrow(/no held line/);
     });
   });

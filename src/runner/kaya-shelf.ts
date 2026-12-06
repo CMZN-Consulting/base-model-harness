@@ -11,13 +11,19 @@ import type { RecordStore } from "../record/store.ts";
 import { bodyFields } from "./emp5-record.ts";
 
 const ROOT = join(import.meta.dir, "../..");
-export const SHELF_CORPUS_PATH = join(ROOT, "data/kaya/shelf-metacognition.jsonl");
+export const SHELF_CORPUS_PATH = join(
+  ROOT,
+  "data/kaya/shelf-metacognition.jsonl",
+);
 /**
  * The shared shelf (the desk lead, 2026-09-18): pages written once for both rooms, one `.md` file each, the
  * first line the title; Esda's lab ingests the same directory into its shelf database. The first page is
  * "Example pages on the shelf, and how to tell them".
  */
-export const SHARED_SHELF_DIR = join(homedir(), "Workspace/basemodel-shelf/shared");
+export const SHARED_SHELF_DIR = join(
+  homedir(),
+  "Workspace/basemodel-shelf/shared",
+);
 
 export type ShelfChunk = {
   readonly title: string;
@@ -30,7 +36,11 @@ export function parseShelfJsonl(raw: string): readonly ShelfChunk[] {
   const chunks: ShelfChunk[] = [];
   for (const line of raw.split("\n")) {
     if (line.trim().length === 0) continue;
-    const row = JSON.parse(line) as { title?: unknown; text?: unknown; source?: unknown };
+    const row = JSON.parse(line) as {
+      title?: unknown;
+      text?: unknown;
+      source?: unknown;
+    };
     if (typeof row.title !== "string" || typeof row.text !== "string") continue;
     if (row.title.trim().length === 0 || row.text.trim().length === 0) continue;
     chunks.push({
@@ -49,7 +59,9 @@ export async function landMetacognitionShelf(
   signer: KeyObject,
   chunks?: readonly ShelfChunk[],
 ): Promise<number> {
-  const already = store.entries().some((entry) => bodyFields(entry.body)?.["type"] === "SHELF");
+  const already = store
+    .entries()
+    .some((entry) => bodyFields(entry.body)?.["type"] === "SHELF");
   if (already) return 0;
   let source = chunks;
   if (source === undefined) {
@@ -86,7 +98,11 @@ export function sharedShelfChunk(text: string): ShelfChunk | undefined {
   if (whole.length === 0) return undefined;
   const title = whole.split("\n")[0]?.trim() ?? "";
   if (title.length === 0) return undefined;
-  return { title, text: whole, source: `${title}; written by the readers for both rooms, shared shelf` };
+  return {
+    title,
+    text: whole,
+    source: `${title}; written by the readers for both rooms, shared shelf`,
+  };
 }
 
 /**
@@ -102,10 +118,14 @@ export async function landSharedShelf(
   let source = pages;
   if (source === undefined) {
     try {
-      const names = (await readdir(SHARED_SHELF_DIR)).filter((f) => f.endsWith(".md")).sort();
+      const names = (await readdir(SHARED_SHELF_DIR))
+        .filter((f) => f.endsWith(".md"))
+        .sort();
       const read: ShelfChunk[] = [];
       for (const name of names) {
-        const chunk = sharedShelfChunk(await readFile(join(SHARED_SHELF_DIR, name), "utf8"));
+        const chunk = sharedShelfChunk(
+          await readFile(join(SHARED_SHELF_DIR, name), "utf8"),
+        );
         if (chunk !== undefined) read.push(chunk);
       }
       source = read;
@@ -115,7 +135,8 @@ export async function landSharedShelf(
   }
   const held = new Set<string>();
   for (const entry of store.entries()) {
-    if (bodyFields(entry.body)?.["type"] === "SHELF") for (const h of entry.derived_from ?? []) held.add(h);
+    if (bodyFields(entry.body)?.["type"] === "SHELF")
+      for (const h of entry.derived_from ?? []) held.add(h);
   }
   let n = 0;
   for (const chunk of source) {

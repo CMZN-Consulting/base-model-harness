@@ -33,7 +33,11 @@
  * context is excluded from that rule's mean and counted, with its reason.
  */
 import { canonicalize, sha256Hex } from "../record/canonical.ts";
-import type { CompletionRequest, LlamaClient, TokenLogprob } from "../sampler/llama-client.ts";
+import type {
+  CompletionRequest,
+  LlamaClient,
+  TokenLogprob,
+} from "../sampler/llama-client.ts";
 import {
   answerPrompt,
   frameHash,
@@ -43,7 +47,10 @@ import {
   type M1Frame,
 } from "../scaffolds/emp5/frame.ts";
 
-export const TRUNCATION_RULES = ["strict-union", "coarsened-lower-bound"] as const;
+export const TRUNCATION_RULES = [
+  "strict-union",
+  "coarsened-lower-bound",
+] as const;
 export type TruncationRule = (typeof TRUNCATION_RULES)[number];
 
 export const MASS_TOLERANCE = 1e-4;
@@ -73,7 +80,8 @@ export type KlResult = KlKnown | KlUnknown;
 type Listed = ReadonlyMap<number, number>;
 
 function listed(list: readonly TokenLogprob[] | undefined): Listed | string {
-  if (list === undefined || list.length === 0) return "no candidate list returned";
+  if (list === undefined || list.length === 0)
+    return "no candidate list returned";
   const map = new Map<number, number>();
   for (const candidate of list) {
     if (map.has(candidate.id)) return `token ${candidate.id} listed twice`;
@@ -108,9 +116,11 @@ export function klFromTopN(
   rule: TruncationRule,
 ): KlResult {
   const framed = listed(framedList);
-  if (typeof framed === "string") return { status: "UNKNOWN", reason: `framed: ${framed}` };
+  if (typeof framed === "string")
+    return { status: "UNKNOWN", reason: `framed: ${framed}` };
   const bare = listed(bareList);
-  if (typeof bare === "string") return { status: "UNKNOWN", reason: `bare: ${bare}` };
+  if (typeof bare === "string")
+    return { status: "UNKNOWN", reason: `bare: ${bare}` };
 
   const shared = [...framed.keys()].filter((id) => bare.has(id));
   const oneSided = [...framed.keys(), ...bare.keys()].filter(
@@ -133,12 +143,19 @@ export function klFromTopN(
     const q = bare.get(id) as number;
     const value = term(p, q);
     if (value === undefined)
-      return { status: "UNKNOWN", reason: "framed mass where bare has none", token_id: id };
+      return {
+        status: "UNKNOWN",
+        reason: "framed mass where bare has none",
+        token_id: id,
+      };
     kl += value;
     sharedFramed += p;
     sharedBare += q;
   }
-  const listedFramed = [...framed.values()].reduce((sum, value) => sum + value, 0);
+  const listedFramed = [...framed.values()].reduce(
+    (sum, value) => sum + value,
+    0,
+  );
   const listedBare = [...bare.values()].reduce((sum, value) => sum + value, 0);
   if (rest(listedFramed) === undefined || rest(listedBare) === undefined) {
     return { status: "UNKNOWN", reason: "listed probabilities exceed one" };
@@ -147,7 +164,10 @@ export function klFromTopN(
   const restBare = rest(sharedBare) as number;
   const restTerm = term(restFramed, restBare);
   if (restTerm === undefined) {
-    return { status: "UNKNOWN", reason: "framed rest mass where bare rest mass is zero" };
+    return {
+      status: "UNKNOWN",
+      reason: "framed rest mass where bare rest mass is zero",
+    };
   }
   kl += restTerm;
   return {
@@ -166,7 +186,11 @@ export type BootstrapParams = {
   readonly level: number;
 };
 
-export type Interval = { readonly mean: number; readonly low: number; readonly high: number };
+export type Interval = {
+  readonly mean: number;
+  readonly low: number;
+  readonly high: number;
+};
 
 /** Deterministic xorshift32 in [0, 1), seeded with the seed as given (validated by the caller). */
 function generator(seed: number): () => number {
@@ -197,10 +221,15 @@ export function bootstrapMean(
   if (!Number.isInteger(params.resamples) || params.resamples < 1) {
     throw new RangeError("resamples must be a positive integer");
   }
-  if (!(params.level > 0 && params.level < 1)) throw new RangeError("level must lie in (0, 1)");
+  if (!(params.level > 0 && params.level < 1))
+    throw new RangeError("level must lie in (0, 1)");
   // xorshift32 has no zero state, and a seed beyond 32 bits would alias another: both are refused
   // rather than replaced.
-  if (!Number.isInteger(params.seed) || params.seed < 1 || params.seed > 0xffffffff) {
+  if (
+    !Number.isInteger(params.seed) ||
+    params.seed < 1 ||
+    params.seed > 0xffffffff
+  ) {
     throw new RangeError("seed must be an integer in [1, 2^32 - 1]");
   }
   if (values.length === 0) return undefined;
@@ -245,14 +274,17 @@ const filled = (value: unknown): value is string =>
 
 export function validateHeldOutSet(value: unknown): HeldOutSet {
   const set = value as Record<string, unknown> | null;
-  if (typeof set !== "object" || set === null) throw new TypeError("held-out set: not an object");
+  if (typeof set !== "object" || set === null)
+    throw new TypeError("held-out set: not an object");
   if (!filled(set["id"]) || !filled(set["version"]))
     throw new TypeError("held-out set: id and version");
   const provenance = set["provenance"] as Record<string, unknown> | undefined;
   if (
     typeof provenance !== "object" ||
     provenance === null ||
-    !(HELD_OUT_PROVENANCE as readonly unknown[]).includes(provenance["class"]) ||
+    !(HELD_OUT_PROVENANCE as readonly unknown[]).includes(
+      provenance["class"],
+    ) ||
     !filled(provenance["statement"])
   ) {
     throw new TypeError(
@@ -282,8 +314,17 @@ export function validateHeldOutSet(value: unknown): HeldOutSet {
 
 /** The frames measured: E1–E4 and S0 as they render, and M1 in both §9.2 variants. */
 export type SteeringSubject =
-  | { readonly key: string; readonly kind: "answer"; readonly frame: AnswerFrame }
-  | { readonly key: string; readonly kind: "m1"; readonly frame: M1Frame; readonly shown: boolean };
+  | {
+      readonly key: string;
+      readonly kind: "answer";
+      readonly frame: AnswerFrame;
+    }
+  | {
+      readonly key: string;
+      readonly kind: "m1";
+      readonly frame: M1Frame;
+      readonly shown: boolean;
+    };
 
 export function steeringSubjects(
   eFrames: readonly EFrame[],
@@ -291,7 +332,11 @@ export function steeringSubjects(
   m1: M1Frame,
 ): readonly SteeringSubject[] {
   return [
-    ...[...eFrames, control].map((frame) => ({ key: frame.id, kind: "answer" as const, frame })),
+    ...[...eFrames, control].map((frame) => ({
+      key: frame.id,
+      kind: "answer" as const,
+      frame,
+    })),
     { key: "M1:hidden", kind: "m1", frame: m1, shown: false },
     { key: "M1:shown", kind: "m1", frame: m1, shown: true },
   ];
@@ -303,7 +348,12 @@ export function steeringPrompts(
   context: HeldOutContext,
   eFrames: readonly EFrame[],
 ): { readonly framed: string; readonly bare: string } {
-  const item = { id: context.id, question: context.question, options: ["", ""], answer: "" };
+  const item = {
+    id: context.id,
+    question: context.question,
+    options: ["", ""],
+    answer: "",
+  };
   const rendered =
     subject.kind === "answer"
       ? answerPrompt(subject.frame, item)
@@ -318,8 +368,13 @@ export function steeringPrompts(
           subject.shown,
         );
   const content =
-    subject.kind === "answer" ? context.question : [context.question, ...set.m1_texts].join("\n\n");
-  return { framed: rendered + context.continuation, bare: content + context.continuation };
+    subject.kind === "answer"
+      ? context.question
+      : [context.question, ...set.m1_texts].join("\n\n");
+  return {
+    framed: rendered + context.continuation,
+    bare: content + context.continuation,
+  };
 }
 
 export type SteeringParams = {
@@ -328,7 +383,10 @@ export type SteeringParams = {
   readonly bootstrap: BootstrapParams;
 };
 
-export function distributionRequest(prompt: string, params: SteeringParams): CompletionRequest {
+export function distributionRequest(
+  prompt: string,
+  params: SteeringParams,
+): CompletionRequest {
   return {
     prompt,
     n_predict: 1,
@@ -350,7 +408,9 @@ export type Adequacy = "ADEQUATE" | "INCONCLUSIVE";
 
 export function adequacy(summary: RuleSummary): Adequacy {
   const interval = summary.coefficient;
-  return interval !== undefined && interval.low > 0 ? "ADEQUATE" : "INCONCLUSIVE";
+  return interval !== undefined && interval.low > 0
+    ? "ADEQUATE"
+    : "INCONCLUSIVE";
 }
 
 export type RuleSummary = {
@@ -375,7 +435,11 @@ export type SubjectReport = {
 };
 
 export type SteeringReport = {
-  readonly held_out_set: { readonly id: string; readonly version: string; readonly hash: string };
+  readonly held_out_set: {
+    readonly id: string;
+    readonly version: string;
+    readonly hash: string;
+  };
   readonly n_probs: number;
   readonly bootstrap: BootstrapParams;
   readonly token_count_basis: string;
@@ -384,11 +448,17 @@ export type SteeringReport = {
   readonly subjects: readonly SubjectReport[];
 };
 
-function summarise(results: readonly KlResult[], bootstrap: BootstrapParams): RuleSummary {
-  const known = results.filter((result): result is KlKnown => result.status === "known");
+function summarise(
+  results: readonly KlResult[],
+  bootstrap: BootstrapParams,
+): RuleSummary {
+  const known = results.filter(
+    (result): result is KlKnown => result.status === "known",
+  );
   const reasons: Record<string, number> = {};
   for (const result of results) {
-    if (result.status === "UNKNOWN") reasons[result.reason] = (reasons[result.reason] ?? 0) + 1;
+    if (result.status === "UNKNOWN")
+      reasons[result.reason] = (reasons[result.reason] ?? 0) + 1;
   }
   return {
     known: known.length,
@@ -422,8 +492,13 @@ export async function measureSteering(
       const subject = subjects.find((each) => each.kind === kind);
       if (subject === undefined) continue;
       const barePrompt = steeringPrompts(subject, set, context, eFrames).bare;
-      const response = await client.complete(distributionRequest(barePrompt, params));
-      bare.set(`${kind}:${context.id}`, response.completion_probabilities?.[0]?.top_logprobs);
+      const response = await client.complete(
+        distributionRequest(barePrompt, params),
+      );
+      bare.set(
+        `${kind}:${context.id}`,
+        response.completion_probabilities?.[0]?.top_logprobs,
+      );
       onProgress(`bare ${kind} ${context.id}`);
     }
   }
@@ -432,7 +507,9 @@ export async function measureSteering(
     const perContext: SubjectReport["per_context"][number][] = [];
     for (const context of set.contexts) {
       const { framed } = steeringPrompts(subject, set, context, eFrames);
-      const response = await client.complete(distributionRequest(framed, params));
+      const response = await client.complete(
+        distributionRequest(framed, params),
+      );
       const framedList = response.completion_probabilities?.[0]?.top_logprobs;
       const bareList = bare.get(`${subject.kind}:${context.id}`);
       perContext.push({
@@ -440,7 +517,11 @@ export async function measureSteering(
         tokens_evaluated_framed: response.tokens_evaluated,
         results: {
           "strict-union": klFromTopN(framedList, bareList, "strict-union"),
-          "coarsened-lower-bound": klFromTopN(framedList, bareList, "coarsened-lower-bound"),
+          "coarsened-lower-bound": klFromTopN(
+            framedList,
+            bareList,
+            "coarsened-lower-bound",
+          ),
         },
       });
       onProgress(`${subject.key} ${context.id}`);
@@ -465,10 +546,15 @@ export async function measureSteering(
     });
   }
   return {
-    held_out_set: { id: set.id, version: set.version, hash: sha256Hex(canonicalize(set)) },
+    held_out_set: {
+      id: set.id,
+      version: set.version,
+      hash: sha256Hex(canonicalize(set)),
+    },
     n_probs: params.n_probs,
     bootstrap: params.bootstrap,
-    token_count_basis: "tokens_evaluated of non-streaming /completion responses",
+    token_count_basis:
+      "tokens_evaluated of non-streaming /completion responses",
     truncation_rules: [...TRUNCATION_RULES],
     adequacy_rule: ADEQUACY_RULE,
     subjects: reports,

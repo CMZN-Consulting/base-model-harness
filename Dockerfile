@@ -3,7 +3,7 @@
 # Properties of this image:
 #   - no credentials are copied in (.dockerignore excludes .env*; nothing is fetched at build time);
 #   - no third-party code at runtime: the harness has zero runtime dependencies, so `bun install`
-#     is not run here — the dev dependencies (typescript, prettier, @types/bun) stay on the host;
+#     is not run here — the dev dependencies (TypeScript, formatter, Bun types) stay on the host;
 #   - runs as the unprivileged `bun` user; the record lives on a volume, nothing else is writable.
 # Network isolation is the job of compose.yaml (internal-only network, no published ports).
 

@@ -17,6 +17,7 @@ Usage:
 SEED is the night's seed/day number. PATH is relative to the lab root; if
 omitted, it is found by globbing prefixes/wake-ROOM-d{SEED}w*.md.
 """
+
 import argparse
 import glob
 import json
@@ -281,7 +282,11 @@ def analyze(room, target_seed, page_path):
         w = per_night_words[seed]
         run_len, run_text = longest_common_run(night_words, w)
         if run_len > global_best_len:
-            global_best_len, global_best_text, global_best_seed = run_len, run_text, seed
+            global_best_len, global_best_text, global_best_seed = (
+                run_len,
+                run_text,
+                seed,
+            )
 
     report["vs_earlier_nights"] = {
         "n_earlier_nights": len(earlier),
@@ -307,7 +312,11 @@ def analyze(room, target_seed, page_path):
             continue
         run_len, run_text = longest_common_run(night_words, w)
         if run_len > shelf_best_len:
-            shelf_best_len, shelf_best_text, shelf_best_source = run_len, run_text, f"{source}#{pos}"
+            shelf_best_len, shelf_best_text, shelf_best_source = (
+                run_len,
+                run_text,
+                f"{source}#{pos}",
+            )
     report["vs_shelf"] = {
         "n_chunks": len(shelf_rows),
         "5gram_share": shelf5,
@@ -321,7 +330,9 @@ def analyze(room, target_seed, page_path):
     # Sentence classification: copied (8+ word run at a source) / vocabulary-only
     # (>=60% of content words occur somewhere in page+earlier-nights+shelf, an
     # operational threshold not given by any spec -- noisy under ~5 words) / neither.
-    combined_vocab = set(content_words(page_words)) | agg_cw | set(content_words(shelf_words))
+    combined_vocab = (
+        set(content_words(page_words)) | agg_cw | set(content_words(shelf_words))
+    )
     sents = sentences_of(night_content)
     classified = {"copied": [], "vocab_only": [], "neither": []}
     for s in sents:
@@ -330,7 +341,11 @@ def analyze(room, target_seed, page_path):
             continue
         copied = False
         best_source = None
-        for target_words, label in ((page_words, "page"), (None, "earlier_night"), (shelf_words, "shelf")):
+        for target_words, label in (
+            (page_words, "page"),
+            (None, "earlier_night"),
+            (shelf_words, "shelf"),
+        ):
             if label == "earlier_night":
                 for shared, seed in top10:
                     run_len, _ = longest_common_run(sw, per_night_words[seed])
@@ -367,10 +382,16 @@ def analyze(room, target_seed, page_path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("seed", type=int)
     ap.add_argument("--room", default="self")
-    ap.add_argument("--page", default=None, help="path relative to the lab root; auto-detected if omitted")
+    ap.add_argument(
+        "--page",
+        default=None,
+        help="path relative to the lab root; auto-detected if omitted",
+    )
     ap.add_argument("--outdir", default=".")
     args = ap.parse_args()
 
@@ -392,12 +413,16 @@ def main():
             {
                 "vs_page": report["vs_page"],
                 "vs_earlier_nights_summary": {
-                    k: v for k, v in report["vs_earlier_nights"].items() if k != "closest_three"
+                    k: v
+                    for k, v in report["vs_earlier_nights"].items()
+                    if k != "closest_three"
                 },
                 "closest_three": report["vs_earlier_nights"]["closest_three"],
                 "vs_shelf": report["vs_shelf"],
                 "sentence_counts": {
-                    k: v for k, v in report["sentence_classes"].items() if not k.endswith("_detail")
+                    k: v
+                    for k, v in report["sentence_classes"].items()
+                    if not k.endswith("_detail")
                 },
             },
             indent=2,

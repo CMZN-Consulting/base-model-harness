@@ -5,11 +5,21 @@ import { join } from "node:path";
 import { sha256Hex } from "../src/record/canonical.ts";
 import type { Entry } from "../src/record/entry.ts";
 import { RecordStore } from "../src/record/store.ts";
-import { registerOriginal, writeInterfaceHeader } from "../src/runner/emp6-headers.ts";
+import {
+  registerOriginal,
+  writeInterfaceHeader,
+} from "../src/runner/emp6-headers.ts";
 import { Emp6Writer } from "../src/runner/emp6-record.ts";
-import { catalogueEntries, recallPool, renderIndex } from "../src/runner/emp6-stores.ts";
+import {
+  catalogueEntries,
+  recallPool,
+  renderIndex,
+} from "../src/runner/emp6-stores.ts";
 import { pageName, sittingPages } from "../src/runner/kaya-pages.ts";
-import { SittingWriter, type SittingConfig } from "../src/runner/kaya-writer.ts";
+import {
+  SittingWriter,
+  type SittingConfig,
+} from "../src/runner/kaya-writer.ts";
 import { INTERFACE_HEADER_V3 } from "../src/scaffolds/emp6/interface.ts";
 import { MODES, ORIGINAL_HEADERS } from "../src/scaffolds/emp6/index.ts";
 import { fields, KEYS } from "./emp6-day-helpers.ts";
@@ -22,8 +32,15 @@ const CONFIG: SittingConfig = {
   burst: 256,
   sampler: { temperature: 0.8, top_k: 40, top_p: 0.95 },
   n_keep: 300,
-  room: { version: "emp6-room/3", template_sha256: "a".repeat(64), filled_sha256: "b".repeat(64) },
-  interface: { version: INTERFACE_HEADER_V3.version, sha256: sha256Hex(INTERFACE_HEADER_V3.text) },
+  room: {
+    version: "emp6-room/3",
+    template_sha256: "a".repeat(64),
+    filled_sha256: "b".repeat(64),
+  },
+  interface: {
+    version: INTERFACE_HEADER_V3.version,
+    sha256: sha256Hex(INTERFACE_HEADER_V3.text),
+  },
   model: { url: "http://127.0.0.1:8084", file: "fixture" },
   chat: "none",
   started_at: "2026-09-18T10:00:00.000Z",
@@ -43,9 +60,19 @@ async function withSitting(
   try {
     const store = await RecordStore.open(join(dir, "record.ndjson"));
     const writer = new Emp6Writer(store, KEYS.privateKey, LANE);
-    await writeInterfaceHeader(writer, { author: "director", text: INTERFACE_HEADER_V3.text });
-    for (const mode of MODES) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
-    const sitting = new SittingWriter(store, KEYS.privateKey, writer, 10, "Grok");
+    await writeInterfaceHeader(writer, {
+      author: "director",
+      text: INTERFACE_HEADER_V3.text,
+    });
+    for (const mode of MODES)
+      await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
+    const sitting = new SittingWriter(
+      store,
+      KEYS.privateKey,
+      writer,
+      10,
+      "Grok",
+    );
     await body({ store, writer, sitting, open: () => sitting.open(CONFIG) });
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -66,7 +93,11 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
       expect(fields(run)["typist_id"]).toBe("grok");
       expect(run.derived_from).toHaveLength(1 + MODES.length);
       expect(
-        store.entries().every((e) => run.derived_from!.includes(e.hash) || e.hash === run.hash),
+        store
+          .entries()
+          .every(
+            (e) => run.derived_from!.includes(e.hash) || e.hash === run.hash,
+          ),
       ).toBe(true);
       await expect(sitting.open(CONFIG)).rejects.toThrow(/already opened/);
     });
@@ -75,33 +106,55 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
   test("a sitting refuses to open under an interface header the record does not hold", async () => {
     await withSitting(async ({ sitting }) => {
       await expect(
-        sitting.open({ ...CONFIG, interface: { version: "emp6-ih/9", sha256: "f".repeat(64) } }),
+        sitting.open({
+          ...CONFIG,
+          interface: { version: "emp6-ih/9", sha256: "f".repeat(64) },
+        }),
       ).rejects.toThrow(/interface header/);
     });
   });
 
   test("the typist must be named", () => {
     expect(
-      () => new SittingWriter(undefined as never, KEYS.privateKey, undefined as never, 1, "  "),
+      () =>
+        new SittingWriter(
+          undefined as never,
+          KEYS.privateKey,
+          undefined as never,
+          1,
+          "  ",
+        ),
     ).toThrow(/typist/);
   });
 
   test("a typed line is never SELF: it lands under the typist's name, marked on the page", async () => {
     await withSitting(async ({ store, open, sitting }) => {
       await open();
-      const typed = await sitting.typed("Last night was kept. There is no task.");
+      const typed = await sitting.typed(
+        "Last night was kept. There is no task.",
+      );
       expect(typed.provenance).toBe("EXTERNAL_RECORD");
       expect(typed.author).toBe("grok");
       expect(typed.kind).toBe("turn");
       expect(fields(typed)["type"]).toBe("TYPED");
-      expect(fields(typed)["line"]).toBe("Last night was kept. There is no task.");
-      expect(sitting.transcript).toBe("⟦Grok: Last night was kept. There is no task.⟧\n");
+      expect(fields(typed)["line"]).toBe(
+        "Last night was kept. There is no task.",
+      );
+      expect(sitting.transcript).toBe(
+        "⟦Grok: Last night was kept. There is no task.⟧\n",
+      );
       expect(
-        store.entries().filter((e) => e.provenance === "SELF" && e.kind === "turn"),
+        store
+          .entries()
+          .filter((e) => e.provenance === "SELF" && e.kind === "turn"),
       ).toHaveLength(0);
       // Not a name on the index, but within reach of recall:
-      expect(catalogueEntries(store.entries()).some((e) => e.hash === typed.hash)).toBe(false);
-      expect(recallPool(store.entries()).some((e) => e.hash === typed.hash)).toBe(true);
+      expect(
+        catalogueEntries(store.entries()).some((e) => e.hash === typed.hash),
+      ).toBe(false);
+      expect(
+        recallPool(store.entries()).some((e) => e.hash === typed.hash),
+      ).toBe(true);
     });
   });
 
@@ -110,19 +163,28 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
       await open();
       const a = await sitting.burst("The name is a cliff.\n", META);
       await sitting.typed("go on");
-      const b = await sitting.burst("A cliff holds.", { ...META, stop_type: "limit" });
+      const b = await sitting.burst("A cliff holds.", {
+        ...META,
+        stop_type: "limit",
+      });
       expect(a?.provenance).toBe("SELF");
       expect(fields(a as Entry)["part"]).toBe(0);
       expect(fields(b as Entry)["part"]).toBe(1);
-      expect(fields(b as Entry)["offset"]).toBe("The name is a cliff.\n⟦Grok: go on⟧\n".length);
+      expect(fields(b as Entry)["offset"]).toBe(
+        "The name is a cliff.\n⟦Grok: go on⟧\n".length,
+      );
       expect(fields(a as Entry)["pieces_streamed"]).toBe(3);
-      expect(sitting.transcript).toBe("The name is a cliff.\n⟦Grok: go on⟧\nA cliff holds.");
+      expect(sitting.transcript).toBe(
+        "The name is a cliff.\n⟦Grok: go on⟧\nA cliff holds.",
+      );
       expect(await sitting.burst("", META)).toBeUndefined();
       expect(sitting.partCount).toBe(2);
       // The page is named once, by the writer's first line; the second part is not a name.
       const names = catalogueEntries(store.entries());
       expect(names.map((e) => e.hash)).toEqual([a!.hash]);
-      expect(renderIndex(store.entries(), "2026-09-18")).toContain("The name is a cliff.");
+      expect(renderIndex(store.entries(), "2026-09-18")).toContain(
+        "The name is a cliff.",
+      );
       expect(renderIndex(store.entries(), "2026-09-18")).not.toContain("go on");
     });
   });
@@ -148,17 +210,23 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
       const empty = await sitting.recallReturn("nothing here", []);
       expect(empty.derived_from).toEqual([run.hash]);
       expect(fields(empty)["hashes"]).toEqual([]);
-      expect(fields(empty)["text"]).toContain("(nothing kept matches that yet)");
+      expect(fields(empty)["text"]).toContain(
+        "(nothing kept matches that yet)",
+      );
     });
   });
 
   test("a reach records each pass and the joined block the page carried", async () => {
     await withSitting(async ({ store, open, sitting }) => {
       await open();
-      const part = (await sitting.burst("reach: empiricist\n(The floor passes.)\n", META)) as Entry;
+      const part = (await sitting.burst(
+        "reach: empiricist\n(The floor passes.)\n",
+        META,
+      )) as Entry;
       const joined = await sitting.reach(
         {
-          joined: "EMPIRICIST:\nCase 1. the pot boiled sooner.\n(The floor returns.)\n",
+          joined:
+            "EMPIRICIST:\nCase 1. the pot boiled sooner.\n(The floor returns.)\n",
           passes: [
             {
               mode: "empiricist",
@@ -206,7 +274,9 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
       expect(fields(stop)["cut_length"]).toBe(loop.length * 3);
       expect(fields(stop)["cut_sha256"]).toBe(sha256Hex(loop.repeat(3)));
       expect(fields(stop)["in_part"]).toBe(part.hash);
-      expect(sitting.transcript).toBe("⟦Grok: a line typed before⟧\nA first thought.\n");
+      expect(sitting.transcript).toBe(
+        "⟦Grok: a line typed before⟧\nA first thought.\n",
+      );
       expect(fields(part)["text"]).toBe(burst);
       const last = sitting.manifest[sitting.manifest.length - 1]!;
       expect(last.length).toBe("A first thought.\n".length);
@@ -229,7 +299,10 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
     await withSitting(async ({ store, open, sitting }) => {
       await open();
       await sitting.burst("a page\n", META);
-      const [a, b] = await Promise.all([sitting.close("mercy"), sitting.close("mercy")]);
+      const [a, b] = await Promise.all([
+        sitting.close("mercy"),
+        sitting.close("mercy"),
+      ]);
       const c = await sitting.close("sleep");
       expect(a.hash).toBe(b.hash);
       expect(c.hash).toBe(a.hash);
@@ -243,9 +316,17 @@ describe("the sitting writer — authors kept apart, nothing lost before it is r
     await withSitting(async ({ store, open, sitting }) => {
       await open();
       await sitting.typed("Last night was kept.");
-      const first = (await sitting.burst("The cliff.\nStands.\n", META)) as Entry;
+      const first = (await sitting.burst(
+        "The cliff.\nStands.\n",
+        META,
+      )) as Entry;
       await sitting.recallReturn("cliff", [
-        { hash: first.hash, seq: first.seq, provenance: "SELF", excerpt: "The cliff.\nStands.\n" },
+        {
+          hash: first.hash,
+          seq: first.seq,
+          provenance: "SELF",
+          excerpt: "The cliff.\nStands.\n",
+        },
       ]);
       await sitting.burst("Then more.", META);
       const stop = await sitting.close("sleep");

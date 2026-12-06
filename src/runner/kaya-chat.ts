@@ -24,7 +24,9 @@ export const PROD_CHAT_PORT = "9110";
 
 export type ChatTarget = "local" | "host";
 
-export function chatTarget(env: Record<string, string | undefined> = process.env): ChatTarget {
+export function chatTarget(
+  env: Record<string, string | undefined> = process.env,
+): ChatTarget {
   return env["CHAT_TARGET"]?.trim().toLowerCase() === "host" ? "host" : "local";
 }
 
@@ -45,11 +47,15 @@ export function assertNotProductionBus(url: string): string {
 }
 
 /** Local bus by default. Host mycelium only when CHAT_TARGET=host and CHAT_WS_URL_HOST is set. */
-export function resolveChatWsUrl(env: Record<string, string | undefined> = process.env): string {
+export function resolveChatWsUrl(
+  env: Record<string, string | undefined> = process.env,
+): string {
   if (chatTarget(env) === "host") {
     const host = env["CHAT_WS_URL_HOST"]?.trim();
     if (host === undefined || host.length === 0) {
-      throw new Error("CHAT_TARGET=host requires CHAT_WS_URL_HOST (kept out of git)");
+      throw new Error(
+        "CHAT_TARGET=host requires CHAT_WS_URL_HOST (kept out of git)",
+      );
     }
     return assertNotProductionBus(host);
   }
@@ -81,16 +87,22 @@ export function chatPageText(env: ChatEnvelope): string {
 }
 
 export function parseChatEnvelope(value: unknown): ChatEnvelope | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return undefined;
   const row = value as Record<string, unknown>;
   if (row["ok"] === false) return undefined;
   const kind = row["kind"];
   const from = row["from"];
   const body = row["body"];
-  if (typeof kind !== "string" || typeof from !== "string" || typeof body !== "string") {
+  if (
+    typeof kind !== "string" ||
+    typeof from !== "string" ||
+    typeof body !== "string"
+  ) {
     return undefined;
   }
-  if (kind.length === 0 || from.length === 0 || body.length === 0) return undefined;
+  if (kind.length === 0 || from.length === 0 || body.length === 0)
+    return undefined;
   const hash = row["body_sha256"];
   const to = row["to"];
   const groupId = row["group_id"];
@@ -110,7 +122,8 @@ export function parseChatEnvelope(value: unknown): ChatEnvelope | undefined {
 
 /** The sender's hash of the raw body when it gave one, else ours over the raw body. */
 export function foreignHashOf(env: ChatEnvelope): string {
-  if (env.body_sha256 !== undefined && isHex64(env.body_sha256)) return env.body_sha256;
+  if (env.body_sha256 !== undefined && isHex64(env.body_sha256))
+    return env.body_sha256;
   return sha256Hex(env.body);
 }
 
@@ -224,7 +237,11 @@ export function openKayaChat(opts: {
     } catch {
       return;
     }
-    if (typeof parsed === "object" && parsed !== null && (parsed as { ok?: unknown }).ok === true) {
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      (parsed as { ok?: unknown }).ok === true
+    ) {
       const id = (parsed as { id?: unknown }).id;
       if (id === KAYA_SEAT) opts.onStatus("on the bus as kaya");
       return;
@@ -234,7 +251,9 @@ export function openKayaChat(opts: {
       parsed !== null &&
       (parsed as { ok?: unknown }).ok === false
     ) {
-      opts.onStatus(`chat hello failed: ${String((parsed as { error?: unknown }).error)}`);
+      opts.onStatus(
+        `chat hello failed: ${String((parsed as { error?: unknown }).error)}`,
+      );
       return;
     }
     const env = parseChatEnvelope(parsed);

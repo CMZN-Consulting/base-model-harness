@@ -34,7 +34,10 @@ export function mailboxRow(fields: {
 }
 
 export function isMailboxKind(value: unknown): value is MailboxKind {
-  return typeof value === "string" && (MAILBOX_KINDS as readonly string[]).includes(value);
+  return (
+    typeof value === "string" &&
+    (MAILBOX_KINDS as readonly string[]).includes(value)
+  );
 }
 
 export function isMailboxRow(value: unknown): value is MailboxRow {
@@ -51,13 +54,18 @@ export function isMailboxRow(value: unknown): value is MailboxRow {
 }
 
 /** Append one row, durably; the mailbox directory is created if this is the first row. */
-export async function appendMailboxRow(path: string, row: MailboxRow): Promise<void> {
+export async function appendMailboxRow(
+  path: string,
+  row: MailboxRow,
+): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   await appendFile(path, `${JSON.stringify(row)}\n`);
 }
 
 /** Every well-formed row of a mailbox file, in order. A missing file or a malformed line is empty/skipped, never thrown. */
-export async function readMailboxRows(path: string): Promise<readonly MailboxRow[]> {
+export async function readMailboxRows(
+  path: string,
+): Promise<readonly MailboxRow[]> {
   let text: string;
   try {
     text = await readFile(path, "utf8");
@@ -114,7 +122,10 @@ export type HeardRow = {
   readonly sha256: string;
 };
 
-export async function appendHeardRow(path: string, row: HeardRow): Promise<void> {
+export async function appendHeardRow(
+  path: string,
+  row: HeardRow,
+): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   await appendFile(path, `${JSON.stringify(row)}\n`);
 }

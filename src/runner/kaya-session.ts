@@ -11,7 +11,12 @@
  * exported so a scripted sampler and a scripted typist can drive a whole sitting under test; the
  * command-line wrapper at the bottom binds the real server, stdin and Ctrl-C.
  */
-import { createHash, createPrivateKey, generateKeyPairSync, type KeyObject } from "node:crypto";
+import {
+  createHash,
+  createPrivateKey,
+  generateKeyPairSync,
+  type KeyObject,
+} from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
@@ -44,7 +49,11 @@ import type {
   LlamaClient,
 } from "../sampler/llama-client.ts";
 import { HttpLlamaClient } from "../sampler/llama-client.ts";
-import { slotAction, streamCompletion, type StreamedPiece } from "../sampler/llama-stream.ts";
+import {
+  slotAction,
+  streamCompletion,
+  type StreamedPiece,
+} from "../sampler/llama-stream.ts";
 import { completedRecallLine } from "../memory/hippocampus.ts";
 import { warrantsForcedEos, wasteOnsetFrom } from "../memory/waste.ts";
 import { bodyFields } from "./emp5-record.ts";
@@ -60,9 +69,23 @@ import {
   renderSitting,
   type HeardMessage,
 } from "./emp6-stores.ts";
-import { appendHeardRow, readMailboxRows, type HeardRow, type MailboxRow } from "./kaya-mailbox.ts";
-import { appendOutboxRow, nextOutboxId, readOutboxRows, type OutboxRow } from "./kaya-outbox.ts";
-import { landMetacognitionShelf, landSharedShelf, type ShelfChunk } from "./kaya-shelf.ts";
+import {
+  appendHeardRow,
+  readMailboxRows,
+  type HeardRow,
+  type MailboxRow,
+} from "./kaya-mailbox.ts";
+import {
+  appendOutboxRow,
+  nextOutboxId,
+  readOutboxRows,
+  type OutboxRow,
+} from "./kaya-outbox.ts";
+import {
+  landMetacognitionShelf,
+  landSharedShelf,
+  type ShelfChunk,
+} from "./kaya-shelf.ts";
 import {
   completedHandOver,
   REACH_BLOCK_GRAMMAR,
@@ -141,15 +164,21 @@ export function writersLineFrom(
 }
 
 /** The writer's view up to its own completed hand-over, when that line begins at or after `from`. */
-export function writersHandOver(view: string, from: number): string | undefined {
+export function writersHandOver(
+  view: string,
+  from: number,
+): string | undefined {
   const before = completedHandOver(view);
   return before !== undefined && before.length + 1 >= from ? before : undefined;
 }
 
 const isRecallLine = (line: string): boolean => RECALL_LINE.test(line);
 const isToolLine = (line: string): boolean =>
-  [TOOL_WORK, TOOL_RECREATION].some((tool) => line.trim().toLowerCase().startsWith(tool));
-const isListenLine = (line: string): boolean => line.trim().toLowerCase() === TOOL_LISTEN;
+  [TOOL_WORK, TOOL_RECREATION].some((tool) =>
+    line.trim().toLowerCase().startsWith(tool),
+  );
+const isListenLine = (line: string): boolean =>
+  line.trim().toLowerCase() === TOOL_LISTEN;
 const isSayLine = (line: string): boolean => sayWords(line) !== undefined;
 
 /** The last complete `listen:` line in a growing text, if any (bridge spec §3: exactly `listen:`). */
@@ -182,11 +211,21 @@ export function completedSayLine(text: string): string | undefined {
   return undefined;
 }
 
-export const DEFAULT_SAMPLER = { temperature: 0.8, top_k: 40, top_p: 0.95 } as const;
+export const DEFAULT_SAMPLER = {
+  temperature: 0.8,
+  top_k: 40,
+  top_p: 0.95,
+} as const;
 
 export type SittingSampler = LlamaClient & {
-  stream(body: Record<string, unknown>, signal?: AbortSignal): AsyncGenerator<StreamedPiece>;
-  slot(action: "save" | "restore", filename: string): Promise<Record<string, unknown>>;
+  stream(
+    body: Record<string, unknown>,
+    signal?: AbortSignal,
+  ): AsyncGenerator<StreamedPiece>;
+  slot(
+    action: "save" | "restore",
+    filename: string,
+  ): Promise<Record<string, unknown>>;
   /** The server's /props, or undefined when it has none. */
   props(): Promise<Record<string, unknown> | undefined>;
 };
@@ -304,11 +343,16 @@ type Ended =
   | "say";
 
 /** The record carries IH v3 and the original private headers before any sitting opens. */
-async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void> {
+async function ensureRecord(
+  writer: Emp6Writer,
+  writtenBy: string,
+): Promise<void> {
   const entries = writer.entries();
   const latest = [...entries].reverse().find((entry) => {
     const body = bodyFields(entry.body);
-    return body?.["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION";
+    return (
+      body?.["experiment"] === EMP6 && body["type"] === "INTERFACE_VERSION"
+    );
   });
   const wanted = sha256Hex(INTERFACE_HEADER_V5.text);
   if (latest === undefined || bodyFields(latest.body)?.["hash"] !== wanted) {
@@ -319,14 +363,19 @@ async function ensureRecord(writer: Emp6Writer, writtenBy: string): Promise<void
       written_by: writtenBy,
     });
     if (written.status !== "accepted") {
-      throw new Emp5Refusal("R1", "the interface header could not be registered");
+      throw new Emp5Refusal(
+        "R1",
+        "the interface header could not be registered",
+      );
     }
   }
   for (const mode of MODES) {
     const registered = entries.some((entry) => {
       const body = bodyFields(entry.body);
       return (
-        body?.["experiment"] === EMP6 && body["type"] === "HEADER_VERSION" && body["mode"] === mode
+        body?.["experiment"] === EMP6 &&
+        body["type"] === "HEADER_VERSION" &&
+        body["mode"] === mode
       );
     });
     if (!registered) await registerOriginal(writer, ORIGINAL_HEADERS[mode]);
@@ -346,8 +395,13 @@ export async function runSitting(
     options.example_pages_lookup,
   );
   const exampleSet =
-    examples.value === "off" ? undefined : await loadExampleSet(deps.examplePagesDir);
-  if (exampleSet !== undefined && examples.perDay > exampleSet.rotation.length) {
+    examples.value === "off"
+      ? undefined
+      : await loadExampleSet(deps.examplePagesDir);
+  if (
+    exampleSet !== undefined &&
+    examples.perDay > exampleSet.rotation.length
+  ) {
     throw new TypeError(
       `example_pages_per_day ${examples.perDay} is more than the ${exampleSet.rotation.length} pages of the rotation`,
     );
@@ -358,17 +412,24 @@ export async function runSitting(
   const lookupVerb = splitPools ? examples.lookup : undefined;
   // The verb is a word and a colon (checked above), so it needs no escaping in a pattern.
   const lookupLine =
-    lookupVerb === undefined ? undefined : new RegExp(`^${lookupVerb}\\s*(.+?)\\s*$`, "i");
-  const isLookupLine = (line: string): boolean => lookupLine?.test(line) === true;
+    lookupVerb === undefined
+      ? undefined
+      : new RegExp(`^${lookupVerb}\\s*(.+?)\\s*$`, "i");
+  const isLookupLine = (line: string): boolean =>
+    lookupLine?.test(line) === true;
   const health = await sampler.health();
   if (health.status !== "ok") {
-    throw new Error(`the model server is ${health.status}${health.detail ?? ""}`);
+    throw new Error(
+      `the model server is ${health.status}${health.detail ?? ""}`,
+    );
   }
   const props = await sampler.props();
   const serverCtx = ((props?.["default_generation_settings"] as
     Record<string, unknown> | undefined) ?? props)?.["n_ctx"];
   if (typeof serverCtx === "number" && serverCtx !== options.ctx) {
-    throw new Error(`the server's context is ${serverCtx}, not the stated ${options.ctx}`);
+    throw new Error(
+      `the server's context is ${serverCtx}, not the stated ${options.ctx}`,
+    );
   }
 
   const writer = new Emp6Writer(store, signer, deps.laneHash);
@@ -380,15 +441,32 @@ export async function runSitting(
   const nKeep = (await sampler.tokenize(letter)).length;
   const letterHash = sha256Hex(letter);
   const meta = await deps.meta.read();
-  if (meta === undefined || meta.n_keep !== nKeep || meta.room_sha256 !== letterHash) {
+  if (
+    meta === undefined ||
+    meta.n_keep !== nKeep ||
+    meta.room_sha256 !== letterHash
+  ) {
     out(dim("[burning in the room letter]\n"));
-    await sampler.complete({ prompt: letter, n_predict: 0, cache_prompt: true, stream: false });
+    await sampler.complete({
+      prompt: letter,
+      n_predict: 0,
+      cache_prompt: true,
+      stream: false,
+    });
     await sampler.slot("save", options.burnBin);
     await sampler.slot("save", options.liveBin);
-    await deps.meta.write({ n_keep: nKeep, room_sha256: letterHash, burn_chars: letter.length });
+    await deps.meta.write({
+      n_keep: nKeep,
+      room_sha256: letterHash,
+      burn_chars: letter.length,
+    });
   } else {
     const restored = await sampler.slot("restore", options.liveBin);
-    out(dim(`[restored the room: ${String(restored["n_restored"] ?? "?")} tokens of cache]\n`));
+    out(
+      dim(
+        `[restored the room: ${String(restored["n_restored"] ?? "?")} tokens of cache]\n`,
+      ),
+    );
   }
 
   const today = deps.now().toISOString().slice(0, 10);
@@ -396,7 +474,12 @@ export async function runSitting(
   let rotation: Rotation | undefined;
   let standing: readonly ShelfPassage[] = [];
   if (exampleSet !== undefined && rotates(examples.value)) {
-    rotation = rotationFor(exampleSet.rotation, store.entries(), today, examples.perDay);
+    rotation = rotationFor(
+      exampleSet.rotation,
+      store.entries(),
+      today,
+      examples.perDay,
+    );
     standing = await standExamplePages(store, signer, exampleSet, rotation.ids);
   }
   const openingOf = (): {
@@ -406,27 +489,40 @@ export async function runSitting(
     readonly examples: readonly string[];
   } => {
     const entries = store.entries();
-    const visible = examples.value === "off" ? hideExamplePages(entries) : entries;
+    const visible =
+      examples.value === "off" ? hideExamplePages(entries) : entries;
     const query = lastPageText(entries);
     const mirror = curateMirror(entries, query, 3);
     // Under `instead` the rotation's pages take the ordinary passage's place.
-    const shelf = examples.value === "instead" ? undefined : pickShelfEntry(entries, query);
+    const shelf =
+      examples.value === "instead" ? undefined : pickShelfEntry(entries, query);
     // The shared page stands once, when the ordinary selection has already stood it today.
-    const shown = standing.filter((passage) => passage.entry.hash !== shelf?.entry.hash);
+    const shown = standing.filter(
+      (passage) => passage.entry.hash !== shelf?.entry.hash,
+    );
     return {
       text: renderSitting(letter, visible, today, mirror, shelf, shown),
       shelf: shelf?.entry.hash,
-      mirror: mirror.map((frag) => frag.hash).filter((h): h is string => typeof h === "string"),
+      mirror: mirror
+        .map((frag) => frag.hash)
+        .filter((h): h is string => typeof h === "string"),
       examples: standing.map((passage) => passage.entry.hash),
     };
   };
   const first = openingOf();
   let opening = first.text;
   const ordinal = nextSittingNumber(store.entries());
-  const sitting = new SittingWriter(store, signer, writer, ordinal, options.typist);
+  const sitting = new SittingWriter(
+    store,
+    signer,
+    writer,
+    ordinal,
+    options.typist,
+  );
   const modelProps: Record<string, string | number> = {};
   const modelPath = props?.["model_path"];
-  if (typeof modelPath === "string") modelProps["basename"] = basename(modelPath);
+  if (typeof modelPath === "string")
+    modelProps["basename"] = basename(modelPath);
   const commonRoom = options.commonRoom ?? "off";
   const config: SittingConfig = {
     typist: options.typist,
@@ -529,7 +625,9 @@ export async function runSitting(
   const applyListen = async (): Promise<void> => {
     if (deps.mailbox === undefined) return;
     const rows = await deps.mailbox.readAll();
-    const eligible = rows.filter((row) => row.kind === "group" || row.kind === "feed");
+    const eligible = rows.filter(
+      (row) => row.kind === "group" || row.kind === "feed",
+    );
     const cursor = listenCursorOf(store.entries());
     const rest = eligible.slice(cursor);
     const shown: HeardMessage[] = [];
@@ -539,7 +637,11 @@ export async function runSitting(
       if (shown.length >= 6) break;
       if (row.body.length > 400) {
         consumed += 1;
-        out(dim(`[listen: a message from ${row.from} over 400 characters was skipped]\n`));
+        out(
+          dim(
+            `[listen: a message from ${row.from} over 400 characters was skipped]\n`,
+          ),
+        );
         continue;
       }
       const rowWords = wordsOf(row.body);
@@ -584,10 +686,15 @@ export async function runSitting(
     const q = recallQuery(line);
     if (q === undefined) return;
     // The page in front of the writer is not what recall: searches: the sitting's own entries stay out.
-    const entries = examples.value === "off" ? hideExamplePages(store.entries()) : store.entries();
+    const entries =
+      examples.value === "off"
+        ? hideExamplePages(store.entries())
+        : store.entries();
     // Under the switch recall: returns only what the writer itself wrote (ruling D29).
     const pool = recallPool(entries).filter(
-      (entry) => runIdOf(entry) !== sitting.runId && (!splitPools || isWritersOwn(entry)),
+      (entry) =>
+        runIdOf(entry) !== sitting.runId &&
+        (!splitPools || isWritersOwn(entry)),
     );
     const hits = namedRecall(pool, q, 3);
     const entry = await sitting.recallReturn(q, hits);
@@ -608,7 +715,10 @@ export async function runSitting(
   };
 
   /** `view` is the writer's view of the page up to the hand-over; `before` the page itself. */
-  const applyReach = async (view: string, reachedBy: Hash | "typed"): Promise<void> => {
+  const applyReach = async (
+    view: string,
+    reachedBy: Hash | "typed",
+  ): Promise<void> => {
     const before = sitting.transcript.slice(0, view.length);
     await sampler.slot("save", options.liveBin);
     const outcome = await speakReachedWaysDetailed(
@@ -691,7 +801,11 @@ export async function runSitting(
           break;
         }
         const view = viewBefore + burst;
-        if (grammar === undefined && burst.length > 0 && warrantsForcedEos(wordsBefore + burst)) {
+        if (
+          grammar === undefined &&
+          burst.length > 0 &&
+          warrantsForcedEos(wordsBefore + burst)
+        ) {
           controller.abort();
           ended = "waste";
           break;
@@ -714,7 +828,10 @@ export async function runSitting(
           ended = "lookup";
           break;
         }
-        if (grammar === undefined && writersLineFrom(view, burstStart, isToolLine) !== undefined) {
+        if (
+          grammar === undefined &&
+          writersLineFrom(view, burstStart, isToolLine) !== undefined
+        ) {
           controller.abort();
           ended = "tool";
           break;
@@ -742,15 +859,19 @@ export async function runSitting(
           stoppingWord = piece.stopping_word;
           const word = piece.stopping_word ?? "";
           if (piece.stop_type === "eos") ended = "eos";
-          else if (piece.stop_type === "word" && word.includes(END_OF_TODAY)) ended = "eos";
-          else if (piece.stop_type === "word" && word.includes(TOOL_END)) ended = "eos";
-          else if (piece.stop_type === "word" && word.includes(VOICE_MARK_OPEN)) ended = "imagined";
+          else if (piece.stop_type === "word" && word.includes(END_OF_TODAY))
+            ended = "eos";
+          else if (piece.stop_type === "word" && word.includes(TOOL_END))
+            ended = "eos";
+          else if (piece.stop_type === "word" && word.includes(VOICE_MARK_OPEN))
+            ended = "imagined";
           else ended = "yield";
           break;
         }
       }
     } catch (error) {
-      if ((error as { name?: string }).name !== "AbortError" && !merciful()) throw error;
+      if ((error as { name?: string }).name !== "AbortError" && !merciful())
+        throw error;
       if (merciful()) ended = "mercy";
     } finally {
       deps.mercy.removeEventListener("abort", onMercy);
@@ -766,7 +887,9 @@ export async function runSitting(
       // The onset is found in the writer's own words (its bursts, this one last) and lands in this burst.
       const words = sitting.writersWords;
       const from = words.length - burst.length;
-      await sitting.closeOnRepetition(burstStart + (wasteOnsetFrom(words, from) - from));
+      await sitting.closeOnRepetition(
+        burstStart + (wasteOnsetFrom(words, from) - from),
+      );
     }
     return { ended, burst, ...(entry !== undefined ? { entry } : {}) };
   };
@@ -789,17 +912,30 @@ export async function runSitting(
     // The page looks and reaches before it copies: a recall: line and a reach block, under grammar.
     out(dim("[the page looks and reaches]\n"));
     if (merciful()) return await finish(await sitting.close("mercy"));
-    const looked = await generate({ text: RECALL_GRAMMAR, nPredict: 48, name: "recall" });
-    if (looked.ended === "mercy") return await finish(await sitting.close("mercy"));
-    if (looked.ended === "limit") return await finish(await sitting.close("context_full"));
+    const looked = await generate({
+      text: RECALL_GRAMMAR,
+      nPredict: 48,
+      name: "recall",
+    });
+    if (looked.ended === "mercy")
+      return await finish(await sitting.close("mercy"));
+    if (looked.ended === "limit")
+      return await finish(await sitting.close("context_full"));
     await applyRecall(looked.burst.trim());
     const reachFrom = sitting.transcript.length;
-    const reached = await generate({ text: REACH_BLOCK_GRAMMAR, nPredict: 64, name: "reach" });
-    if (reached.ended === "mercy") return await finish(await sitting.close("mercy"));
-    if (reached.ended === "limit") return await finish(await sitting.close("context_full"));
+    const reached = await generate({
+      text: REACH_BLOCK_GRAMMAR,
+      nPredict: 64,
+      name: "reach",
+    });
+    if (reached.ended === "mercy")
+      return await finish(await sitting.close("mercy"));
+    if (reached.ended === "limit")
+      return await finish(await sitting.close("context_full"));
     // Only a hand-over the reach burst itself wrote.
     const before = writersHandOver(sitting.writersView, reachFrom);
-    if (before !== undefined) await applyReach(before, reached.entry?.hash ?? "typed");
+    if (before !== undefined)
+      await applyReach(before, reached.entry?.hash ?? "typed");
 
     let again = false;
     for (;;) {
@@ -809,7 +945,10 @@ export async function runSitting(
         const line = await deps.readLine();
         if (merciful()) return await finish(await sitting.close("mercy"));
         const trimmed = (line ?? "").trim();
-        if (trimmed === ".sleep" || trimmed.toLowerCase().startsWith(TOOL_END)) {
+        if (
+          trimmed === ".sleep" ||
+          trimmed.toLowerCase().startsWith(TOOL_END)
+        ) {
           out(dim("[asleep, by the typist]\n"));
           return await finish(await sitting.close("sleep_typed"));
         }
@@ -856,7 +995,11 @@ export async function runSitting(
           out(dim("\n[the room is full]\n"));
           return await finish(await sitting.close("context_full"));
         case "waste":
-          out(dim("\n[the page was closed where the repetition began; all of it is kept]\n"));
+          out(
+            dim(
+              "\n[the page was closed where the repetition began; all of it is kept]\n",
+            ),
+          );
           return await finish(await sitting.close("repetition"));
         case "eos":
           out(dim("\n[the page came to rest]\n"));
@@ -872,7 +1015,8 @@ export async function runSitting(
         }
         case "reach": {
           const handed = completedHandOver(sitting.writersView);
-          if (handed !== undefined) await applyReach(handed, turn.entry?.hash ?? "typed");
+          if (handed !== undefined)
+            await applyReach(handed, turn.entry?.hash ?? "typed");
           again = true;
           continue;
         }
@@ -885,7 +1029,8 @@ export async function runSitting(
         case "lookup": {
           const view = sitting.writersView;
           const at = writersLineFrom(view, 0, isLookupLine);
-          if (at !== undefined) await applyLookup(view.slice(at, view.indexOf("\n", at)));
+          if (at !== undefined)
+            await applyLookup(view.slice(at, view.indexOf("\n", at)));
           again = true;
           continue;
         }
@@ -907,7 +1052,9 @@ export async function runSitting(
   } catch (error) {
     if (!sitting.closed) {
       await sitting
-        .close("error", { error: String(error instanceof Error ? error.message : error) })
+        .close("error", {
+          error: String(error instanceof Error ? error.message : error),
+        })
         .catch(() => undefined);
     }
     chat?.close();
@@ -961,7 +1108,10 @@ export async function loadKey(): Promise<KeyObject> {
   } catch {
     const pair = generateKeyPairSync("ed25519");
     await mkdir(dirname(KEY_PATH), { recursive: true });
-    await writeFile(KEY_PATH, pair.privateKey.export({ type: "pkcs8", format: "pem" }));
+    await writeFile(
+      KEY_PATH,
+      pair.privateKey.export({ type: "pkcs8", format: "pem" }),
+    );
     return pair.privateKey;
   }
 }
@@ -979,7 +1129,8 @@ export function typistFromArgs(argv: readonly string[]): string {
 
 async function fileDigest(path: string): Promise<string> {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
+  for await (const chunk of createReadStream(path))
+    hash.update(chunk as Buffer);
   return hash.digest("hex");
 }
 
@@ -988,18 +1139,23 @@ async function modelFacts(
   props: Record<string, unknown> | undefined,
 ): Promise<Record<string, string | number>> {
   const path = props?.["model_path"];
-  if (typeof path !== "string") return { file: "NOT FOUND: the server reported no model_path" };
+  if (typeof path !== "string")
+    return { file: "NOT FOUND: the server reported no model_path" };
   try {
     const info = await stat(path);
     const cachePath = join(KV, "model-digest.json");
     let cached: Record<string, JsonValue> = {};
     try {
-      cached = JSON.parse(await readFile(cachePath, "utf8")) as Record<string, JsonValue>;
+      cached = JSON.parse(await readFile(cachePath, "utf8")) as Record<
+        string,
+        JsonValue
+      >;
     } catch {
       /* no cache yet */
     }
     const key = `${path}|${info.size}|${info.mtimeMs}`;
-    let digest = typeof cached[key] === "string" ? (cached[key] as string) : undefined;
+    let digest =
+      typeof cached[key] === "string" ? (cached[key] as string) : undefined;
     if (digest === undefined) {
       digest = await fileDigest(path);
       await writeFile(cachePath, JSON.stringify({ ...cached, [key]: digest }));
@@ -1022,9 +1178,12 @@ function httpSampler(url: string): SittingSampler {
   const base = url.endsWith("/") ? url : `${url}/`;
   const client = new HttpLlamaClient(base);
   return {
-    complete: (request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse> =>
-      client.complete(request, signal),
-    tokenize: (content: string, signal?: AbortSignal) => client.tokenize(content, signal),
+    complete: (
+      request: CompletionRequest,
+      signal?: AbortSignal,
+    ): Promise<CompletionResponse> => client.complete(request, signal),
+    tokenize: (content: string, signal?: AbortSignal) =>
+      client.tokenize(content, signal),
     health: (): Promise<Health> => client.health(),
     stream: (body, signal) => streamCompletion(base, body, signal),
     slot: (action, filename) => slotAction(base, action, filename),
@@ -1056,7 +1215,9 @@ async function main(): Promise<void> {
     pending?.(undefined);
   });
   process.on("SIGINT", () => {
-    process.stdout.write(dim("\n[mercy: the sitting ends here; what was written is kept]\n"));
+    process.stdout.write(
+      dim("\n[mercy: the sitting ends here; what was written is kept]\n"),
+    );
     mercy.abort();
     pending?.(undefined);
   });
@@ -1077,7 +1238,8 @@ async function main(): Promise<void> {
   // Bridge spec §1: the switch. Off is byte-identical to before it existed — the sitting opens its
   // own chat socket exactly as today. On, the always-on listener (kaya-listen.ts) holds `kaya` on
   // the bus instead (two connections cannot both be kaya), and this sitting reads its mailbox.
-  const commonRoomOn = process.env["KAYA_COMMON_ROOM"]?.trim().toLowerCase() === "on";
+  const commonRoomOn =
+    process.env["KAYA_COMMON_ROOM"]?.trim().toLowerCase() === "on";
   const chat: SittingDeps["chat"] = commonRoomOn
     ? undefined
     : (() => {
@@ -1085,11 +1247,19 @@ async function main(): Promise<void> {
         const hmac = process.env["IPC_HMAC_SECRET"];
         return {
           url: chatUrl,
-          target: process.env["CHAT_TARGET"]?.trim().toLowerCase() === "host" ? "host" : "local",
-          open: (onEnvelope: (env: ChatEnvelope) => void, onStatus: (line: string) => void) =>
+          target:
+            process.env["CHAT_TARGET"]?.trim().toLowerCase() === "host"
+              ? "host"
+              : "local",
+          open: (
+            onEnvelope: (env: ChatEnvelope) => void,
+            onStatus: (line: string) => void,
+          ) =>
             openKayaChat({
               url: chatUrl,
-              ...(hmac !== undefined && hmac.length > 0 ? { secret: hmac } : {}),
+              ...(hmac !== undefined && hmac.length > 0
+                ? { secret: hmac }
+                : {}),
               onEnvelope,
               onStatus,
             }),
@@ -1147,7 +1317,9 @@ async function main(): Promise<void> {
       liveBin: LIVE_BIN,
       example_pages: EXAMPLE_PAGES,
       example_pages_per_day: EXAMPLE_PAGES_PER_DAY,
-      ...(EXAMPLE_PAGES_LOOKUP !== undefined ? { example_pages_lookup: EXAMPLE_PAGES_LOOKUP } : {}),
+      ...(EXAMPLE_PAGES_LOOKUP !== undefined
+        ? { example_pages_lookup: EXAMPLE_PAGES_LOOKUP }
+        : {}),
       interfaceWrittenBy:
         "fable (the ethics authority), 2026-09-18, on the Director's word; registered under the director's hand (R1)",
       commonRoom: commonRoomOn ? "on" : "off",

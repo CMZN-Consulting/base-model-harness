@@ -16,10 +16,12 @@ export type VoteLine = {
 };
 
 export function parseVoteLine(raw: unknown): { id: string; vote: ScreenVote } {
-  if (typeof raw !== "object" || raw === null) throw new Error("vote line is not an object");
+  if (typeof raw !== "object" || raw === null)
+    throw new Error("vote line is not an object");
   const row = raw as Record<string, unknown>;
   const id = row["id"];
-  if (typeof id !== "string" || id.length === 0) throw new Error("vote line missing id");
+  if (typeof id !== "string" || id.length === 0)
+    throw new Error("vote line missing id");
   return { id, vote: parseScreenVote(raw) };
 }
 
@@ -33,7 +35,9 @@ export function parseVoteFile(text: string): Map<string, ScreenVote> {
   return out;
 }
 
-export function mergeVoteMaps(maps: readonly Map<string, ScreenVote>[]): Map<string, ScreenVote> {
+export function mergeVoteMaps(
+  maps: readonly Map<string, ScreenVote>[],
+): Map<string, ScreenVote> {
   const out = new Map<string, ScreenVote>();
   for (const map of maps) {
     for (const [id, vote] of map) out.set(id, vote);

@@ -64,7 +64,10 @@ export type Health = {
 
 export interface LlamaClient {
   /** `signal` aborts the request; an aborted request rejects. */
-  complete(request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse>;
+  complete(
+    request: CompletionRequest,
+    signal?: AbortSignal,
+  ): Promise<CompletionResponse>;
   /** Token ids of `content`, without special tokens. */
   tokenize(content: string, signal?: AbortSignal): Promise<readonly number[]>;
   health(): Promise<Health>;
@@ -78,7 +81,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 function parseLogprob(value: unknown): TokenLogprob | undefined {
   if (!isRecord(value)) return undefined;
   const { id, token, logprob } = value;
-  if (typeof id !== "number" || typeof token !== "string" || typeof logprob !== "number") {
+  if (
+    typeof id !== "number" ||
+    typeof token !== "string" ||
+    typeof logprob !== "number"
+  ) {
     return undefined;
   }
   return { id, token, logprob };
@@ -97,10 +104,14 @@ export function parseCompletion(value: unknown): CompletionResponse {
     typeof value[key] === "number" ? (value[key] as number) : undefined;
   const positions: PositionProbabilities[] = [];
   let probabilitiesValid = Array.isArray(value["completion_probabilities"]);
-  for (const raw of probabilitiesValid ? (value["completion_probabilities"] as unknown[]) : []) {
+  for (const raw of probabilitiesValid
+    ? (value["completion_probabilities"] as unknown[])
+    : []) {
     const head = parseLogprob(raw);
     const top =
-      isRecord(raw) && Array.isArray(raw["top_logprobs"]) ? raw["top_logprobs"] : undefined;
+      isRecord(raw) && Array.isArray(raw["top_logprobs"])
+        ? raw["top_logprobs"]
+        : undefined;
     const candidates = top?.map(parseLogprob);
     if (
       head === undefined ||
@@ -113,9 +124,9 @@ export function parseCompletion(value: unknown): CompletionResponse {
     positions.push({ ...head, top_logprobs: candidates as TokenLogprob[] });
   }
   // Newer servers report stop_type; older ones a boolean per reason. Anything else is left unset.
-  const stopType: StopType | undefined = (STOP_TYPES as readonly unknown[]).includes(
-    value["stop_type"],
-  )
+  const stopType: StopType | undefined = (
+    STOP_TYPES as readonly unknown[]
+  ).includes(value["stop_type"])
     ? (value["stop_type"] as StopType)
     : value["stopped_eos"] === true
       ? "eos"
@@ -133,8 +144,12 @@ export function parseCompletion(value: unknown): CompletionResponse {
       ? { stopping_word: value["stopping_word"] }
       : {}),
     ...(stopType !== undefined ? { stop_type: stopType } : {}),
-    ...(tokensPredicted !== undefined ? { tokens_predicted: tokensPredicted } : {}),
-    ...(tokensEvaluated !== undefined ? { tokens_evaluated: tokensEvaluated } : {}),
+    ...(tokensPredicted !== undefined
+      ? { tokens_predicted: tokensPredicted }
+      : {}),
+    ...(tokensEvaluated !== undefined
+      ? { tokens_evaluated: tokensEvaluated }
+      : {}),
     ...(probabilitiesValid ? { completion_probabilities: positions } : {}),
   };
 }
@@ -145,42 +160,74 @@ export class HttpLlamaClient implements LlamaClient {
     private readonly fetcher: Fetch = (input, init) => fetch(input, init),
   ) {}
 
-  private async post(path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
-    const response = await this.fetcher(new URL(path, this.baseUrl).toString(), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-      ...(signal !== undefined ? { signal } : {}),
-    });
+  private async post(
+    path: string,
+    body: unknown,
+    signal?: AbortSignal,
+  ): Promise<unknown> {
+    const response = await this.fetcher(
+      new URL(path, this.baseUrl).toString(),
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        ...(signal !== undefined ? { signal } : {}),
+      },
+    );
     if (!response.ok) {
-      throw new Error(`llama.cpp ${path}: HTTP ${response.status} ${await response.text()}`);
+      throw new Error(
+        `llama.cpp ${path}: HTTP ${response.status} ${await response.text()}`,
+      );
     }
     return response.json();
   }
 
   /** Always non-streaming: a streamed response's tokens_predicted counts pieces, not tokens. */
-  async complete(request: CompletionRequest, signal?: AbortSignal): Promise<CompletionResponse> {
+  async complete(
+    request: CompletionRequest,
+    signal?: AbortSignal,
+  ): Promise<CompletionResponse> {
     if (request.stream === true) {
-      throw new TypeError("the harness does not stream: tokens_predicted would count pieces");
+      throw new TypeError(
+        "the harness does not stream: tokens_predicted would count pieces",
+      );
     }
-    return parseCompletion(await this.post("/completion", { ...request, stream: false }, signal));
+    return parseCompletion(
+      await this.post("/completion", { ...request, stream: false }, signal),
+    );
   }
 
-  async tokenize(content: string, signal?: AbortSignal): Promise<readonly number[]> {
-    const body = await this.post("/tokenize", { content, add_special: false }, signal);
+  async tokenize(
+    content: string,
+    signal?: AbortSignal,
+  ): Promise<readonly number[]> {
+    const body = await this.post(
+      "/tokenize",
+      { content, add_special: false },
+      signal,
+    );
     const tokens = isRecord(body) ? body["tokens"] : undefined;
-    if (!Array.isArray(tokens) || !tokens.every((token) => Number.isInteger(token))) {
+    if (
+      !Array.isArray(tokens) ||
+      !tokens.every((token) => Number.isInteger(token))
+    ) {
       throw new TypeError("llama.cpp /tokenize: response carries no token ids");
     }
     return tokens as number[];
   }
 
   async health(): Promise<Health> {
-    const response = await this.fetcher(new URL("/health", this.baseUrl).toString(), {
-      method: "GET",
-    });
+    const response = await this.fetcher(
+      new URL("/health", this.baseUrl).toString(),
+      {
+        method: "GET",
+      },
+    );
     if (response.ok) return { status: "ok" };
     const detail = await response.text();
-    return { status: response.status === 503 ? "loading model" : "error", detail };
+    return {
+      status: response.status === 503 ? "loading model" : "error",
+      detail,
+    };
   }
 }

@@ -28,7 +28,8 @@ export interface Hippocampus {
 }
 
 export type RecallDecision =
-  { readonly kind: "fetch"; readonly query: RecallQuery } | { readonly kind: "pass" };
+  | { readonly kind: "fetch"; readonly query: RecallQuery }
+  | { readonly kind: "pass" };
 
 export type RecallContext = {
   /** The Model's turn so far, up to and including the pattern. */
@@ -50,11 +51,16 @@ const WORDS = /[a-z0-9]+/g;
 
 function excerptOf(entry: Entry): string {
   const body = bodyFields(entry.body);
-  const text = [body?.["text"], body?.["fact"], body?.["excerpt"], body?.["content"]].find(
-    (value): value is string => typeof value === "string",
-  );
+  const text = [
+    body?.["text"],
+    body?.["fact"],
+    body?.["excerpt"],
+    body?.["content"],
+  ].find((value): value is string => typeof value === "string");
   if (text !== undefined) return text;
-  return typeof body?.["type"] === "string" ? `${entry.kind} ${body["type"]}` : entry.kind;
+  return typeof body?.["type"] === "string"
+    ? `${entry.kind} ${body["type"]}`
+    : entry.kind;
 }
 
 function score(query: string, text: string): number {
@@ -95,8 +101,13 @@ export class RecordHippocampus implements Hippocampus {
 export const RECALL_INTERCEPTOR: RecallInterceptor = {
   patterns: [RECALL_LINE],
   intercept(matched: string, _context: RecallContext): RecallDecision {
-    const line = matched.split("\n").find((row) => RECALL_LINE.test(row.trim()));
-    const needle = line === undefined ? undefined : RECALL_LINE.exec(line.trim())?.[1]?.trim();
+    const line = matched
+      .split("\n")
+      .find((row) => RECALL_LINE.test(row.trim()));
+    const needle =
+      line === undefined
+        ? undefined
+        : RECALL_LINE.exec(line.trim())?.[1]?.trim();
     if (needle === undefined || needle.length === 0) return { kind: "pass" };
     return { kind: "fetch", query: { pattern: needle, limit: 3 } };
   },

@@ -29,7 +29,7 @@
     "test:desk": "HARNESS_TEST_DESK=1 bun test test/corpus-tools.test.ts"
   },
   "devDependencies": {
-    "@cmzn-consulting/formatter": "github:CMZN-Consulting/formatter#v0.2.0",
+    "@cmzn-consulting/formatter": "github:CMZN-Consulting/formatter#v0.2.1",
     "@types/bun": "1.4.2",
     "typescript": "7.0.2"
   }

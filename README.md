@@ -144,7 +144,8 @@ prompt. [Workplace seat adapters](https://github.com/CMZN-Consulting/tmux-workpl
 ### Harness and sitting commands
 
 ```
-bun test                          # the invariant suites (todo tests listed, not run)
+bun install --frozen-lockfile     # install devDependencies before typecheck, format, or tests
+bun test                          # the invariant suites (todo tests listed, not run; 3 private-desk tests in test/corpus-tools.test.ts skip unless HARNESS_TEST_DESK=1 or sibling study-records is present — run `bun run test:desk` to require them)
 bun run typecheck                 # tsc --noEmit, strict
 bun run format                    # shared CMZN formatter; format:check checks without writing
 docker compose build              # the G7 runtime; `docker compose run --rm harness` runs the suites inside it

@@ -1,4 +1,4 @@
-# basemodel-harness
+# base-model-harness
 
 ## §1 Purpose
 

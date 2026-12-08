@@ -5,7 +5,9 @@ Two scripts, meant to run together on any night from any room in either lab
 exact) and `infinigram_check.py` (Part C, an outside instrument). Both are read-only
 against the lab they check and write their output only where you point `--outdir`,
 never back into the lab. `verbatim_check.py` in this same directory is unrelated (a
-byte-identical substring checker for the covenant documents).
+byte-identical substring checker for the external `covenant` documents; pass the
+checkout path explicitly as `python3 tools/verbatim_check.py /path/to/covenant`, since
+omitting the argument falls back to a legacy workstation path).
 
 originality_check.py
 

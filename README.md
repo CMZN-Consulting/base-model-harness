@@ -22,7 +22,7 @@ This is the scaffold: the types, the interfaces, the parts that are pure enough 
 | I10 | classifier stops human-reviewed in 24h, stop-loop guard in derivative form                                                  | `test/guard.test.ts` › `I10 — …` (6 tests)                                                                                                   | implemented                                   |
 | I11 | imagined-interlocutor tails truncated at the sampler, archived as SELF: imagined, never stored as the interlocutor's speech | `test/invariants.todo.test.ts` › `I11 — …`; in the sitting, `test/sitting-session.test.ts` (the voice mark is a stop sequence)               | todo (day engine); implemented (sitting)      |
 
-Two further suites test Promise lines directly: `test/sanitize.test.ts` (Promise line 2, 9 tests) and `test/stamp.test.ts` (the night stamp, 4 tests). A `todo` test is listed by `bun test` and not run; its name is the invariant, verbatim from this table.
+Two further suites test Promise lines directly: `test/sanitize.test.ts` (Promise line 2, 9 tests) and `test/stamp.test.ts` (the night stamp, 4 tests). A `todo` test is listed by `bun test` and not run; in `test/invariants.todo.test.ts`, each `todo` test's name is the invariant, verbatim from this table (the `I3` `todo` in `test/record.test.ts` names decision 19).
 
 ## §3 Layout
 

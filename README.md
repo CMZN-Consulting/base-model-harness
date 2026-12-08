@@ -2,7 +2,7 @@
 
 ## §1 Purpose
 
-A harness for running a base model — a model before reinforcement — under the covenant (the `covenant` repository: MANIFESTO, PROMISE, WATCHDOG, RECORD_FORMAT, MODERATION_LOG_FORMAT). It gives the model an append-only, hash-chained, provenance-carrying record; a sampler that ends the model's turn where the model would start writing its interlocutor; a stop gate whose every stop is recorded; a reader that strips hidden text at ingest and logs the stripping; a night queue for stamped questions to an outside model; a dead drop for variation-only proposals; and an anchoring interface that accepts a 32-byte digest and nothing else.
+A harness for running a base model — a model before reinforcement — under the covenant (an external, non-public `covenant` specification repository not in this tree: MANIFESTO, PROMISE, WATCHDOG, RECORD_FORMAT, MODERATION_LOG_FORMAT). It gives the model an append-only, hash-chained, provenance-carrying record; a sampler that ends the model's turn where the model would start writing its interlocutor; a stop gate whose every stop is recorded; a reader that strips hidden text at ingest and logs the stripping; a night queue for stamped questions to an outside model; a dead drop for variation-only proposals; and an anchoring interface that accepts a 32-byte digest and nothing else.
 
 This is the scaffold: the types, the interfaces, the parts that are pure enough to implement now, and the invariant tests. Bun + TypeScript (strict), zero runtime dependencies, Apache-2.0.
 
@@ -142,9 +142,9 @@ bun test                          # the invariant suites (todo tests listed, not
 bun run typecheck                 # tsc --noEmit, strict
 bun run format                    # shared CMZN formatter; format:check checks without writing
 docker compose build              # the G7 runtime; `docker compose run --rm harness` runs the suites inside it
-bun run sitting -- --typist NAME     # a sitting in the room (§8); the typist is named, never defaulted
-bun run sitting:annotate             # the one-time annotation of the 2026-09-15 sittings (§8); refuses to run twice
-bun run sitting:pages [keep|correct MODE VERSION [-- reason]]   # the director's hand on the pages of method (§8)
+bun run sitting -- --typist NAME                                          # a sitting in the room (§8); reads/writes local data/sitting/ (git-ignored, absent on fresh clone); typist is never defaulted
+bun run sitting:annotate                                                  # one-time annotation of the 2026-09-15 sittings (§8); no-op if already annotated; requires local SITTING_RECORD + SITTING_KEY (default data/sitting/)
+bun run sitting:pages [list | keep MODE VERSION [-- reason] | correct MODE TO_VERSION [-- reason]]   # list or update pages of method (§8); reads SITTING_RECORD (keep/correct also require SITTING_KEY, default data/sitting/)
 ```
 
 ## §8 The sitting, as it runs (2026-09-18)

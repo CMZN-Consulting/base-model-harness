@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   DEFAULT_SITTING_LLAMA_URL,
   assertLoopbackLlamaUrl,
@@ -56,75 +58,87 @@ function parseDockerfile(content: string): readonly DockerInstruction[] {
   return instructions;
 }
 
+const DOCKERFILE_PATH = fileURLToPath(
+  new URL("../Dockerfile", import.meta.url),
+);
+const HAS_DOCKERFILE = existsSync(DOCKERFILE_PATH);
+
 describe("I8 — isolation as a host property", () => {
-  test("static Dockerfile G7 pins: pinned FROM digest, bun user, /app/data volume, no EXPOSE or ADD, bounded COPY sources", async () => {
-    const dockerfileText = await Bun.file(
-      new URL("../Dockerfile", import.meta.url),
-    ).text();
-    const instructions = parseDockerfile(dockerfileText);
+  test.skipIf(!HAS_DOCKERFILE)(
+    HAS_DOCKERFILE
+      ? "static Dockerfile G7 pins: pinned FROM digest, bun user, /app/data volume, no EXPOSE or ADD, bounded COPY sources"
+      : "static Dockerfile G7 pins (skipped: Dockerfile is not packaged in the runtime image)",
+    async () => {
+      const dockerfileText = await Bun.file(DOCKERFILE_PATH).text();
+      const instructions = parseDockerfile(dockerfileText);
 
-    // Continuation handling check: RUN with DEBIAN_SNAPSHOT spans multiple lines joined into one
-    const debianRun = instructions.find(
-      (i) => i.instruction === "RUN" && i.args.includes("DEBIAN_SNAPSHOT"),
-    );
-    expect(debianRun).toBeDefined();
-    expect(debianRun?.args).toContain("apt-get --snapshot");
-    expect(debianRun?.args).toContain("install -y --no-install-recommends git");
-    expect(debianRun?.args).toContain("rm -rf /var/lib/apt/lists/*");
+      // Continuation handling check: RUN with DEBIAN_SNAPSHOT spans multiple lines joined into one
+      const debianRun = instructions.find(
+        (i) => i.instruction === "RUN" && i.args.includes("DEBIAN_SNAPSHOT"),
+      );
+      expect(debianRun).toBeDefined();
+      expect(debianRun?.args).toContain("apt-get --snapshot");
+      expect(debianRun?.args).toContain(
+        "install -y --no-install-recommends git",
+      );
+      expect(debianRun?.args).toContain("rm -rf /var/lib/apt/lists/*");
 
-    // Exactly one FROM digest-pinned with /@sha256:[0-9a-f]{64}$/
-    const froms = instructions.filter((i) => i.instruction === "FROM");
-    expect(froms).toHaveLength(1);
-    expect(froms[0]?.args).toMatch(/@sha256:[0-9a-f]{64}$/);
+      // Exactly one FROM digest-pinned with /@sha256:[0-9a-f]{64}$/
+      const froms = instructions.filter((i) => i.instruction === "FROM");
+      expect(froms).toHaveLength(1);
+      expect(froms[0]?.args).toMatch(/@sha256:[0-9a-f]{64}$/);
 
-    // Final USER is bun
-    const users = instructions.filter((i) => i.instruction === "USER");
-    expect(users.length).toBeGreaterThan(0);
-    expect(users.at(-1)?.args).toBe("bun");
+      // Final USER is bun
+      const users = instructions.filter((i) => i.instruction === "USER");
+      expect(users.length).toBeGreaterThan(0);
+      expect(users.at(-1)?.args).toBe("bun");
 
-    // VOLUME pins /app/data
-    const volumes = instructions.filter((i) => i.instruction === "VOLUME");
-    expect(volumes).toHaveLength(1);
-    expect(volumes[0]?.args).toBe('["/app/data"]');
+      // VOLUME pins /app/data
+      const volumes = instructions.filter((i) => i.instruction === "VOLUME");
+      expect(volumes).toHaveLength(1);
+      expect(volumes[0]?.args).toBe('["/app/data"]');
 
-    // No ENV instruction bakes in credentials or secrets
-    const envs = instructions.filter((i) => i.instruction === "ENV");
-    for (const env of envs) {
-      expect(env.args).not.toMatch(/SECRET|TOKEN|PASSWORD|API_KEY/i);
-    }
+      // No ENV instruction bakes in credentials or secrets
+      const envs = instructions.filter((i) => i.instruction === "ENV");
+      for (const env of envs) {
+        expect(env.args).not.toMatch(/SECRET|TOKEN|PASSWORD|API_KEY/i);
+      }
 
-    // Zero EXPOSE instructions
-    expect(instructions.filter((i) => i.instruction === "EXPOSE")).toHaveLength(
-      0,
-    );
-
-    // Zero ADD instructions
-    expect(instructions.filter((i) => i.instruction === "ADD")).toHaveLength(0);
-
-    // Zero wildcard COPY . / COPY ./ / COPY * and zero .env in COPY sources, plus explicit LICENSE and NOTICE copy presence
-    const copies = instructions.filter((i) => i.instruction === "COPY");
-    expect(copies.length).toBeGreaterThan(0);
-    const allSources = copies.flatMap((i) =>
-      i.args
-        .split(/\s+/)
-        .filter((part) => !part.startsWith("--"))
-        .slice(0, -1),
-    );
-
-    for (const source of allSources) {
+      // Zero EXPOSE instructions
       expect(
-        source === "." ||
-          source === "./" ||
-          source === ".." ||
-          source === "../" ||
-          source.startsWith("*"),
-      ).toBe(false);
-      expect(source.includes(".env")).toBe(false);
-    }
+        instructions.filter((i) => i.instruction === "EXPOSE"),
+      ).toHaveLength(0);
 
-    expect(allSources).toContain("LICENSE");
-    expect(allSources).toContain("NOTICE");
-  });
+      // Zero ADD instructions
+      expect(instructions.filter((i) => i.instruction === "ADD")).toHaveLength(
+        0,
+      );
+
+      // Zero wildcard COPY . / COPY ./ / COPY * and zero .env in COPY sources, plus explicit LICENSE and NOTICE copy presence
+      const copies = instructions.filter((i) => i.instruction === "COPY");
+      expect(copies.length).toBeGreaterThan(0);
+      const allSources = copies.flatMap((i) =>
+        i.args
+          .split(/\s+/)
+          .filter((part) => !part.startsWith("--"))
+          .slice(0, -1),
+      );
+
+      for (const source of allSources) {
+        expect(
+          source === "." ||
+            source === "./" ||
+            source === ".." ||
+            source === "../" ||
+            source.startsWith("*"),
+        ).toBe(false);
+        expect(source.includes(".env")).toBe(false);
+      }
+
+      expect(allSources).toContain("LICENSE");
+      expect(allSources).toContain("NOTICE");
+    },
+  );
 
   test("assertLoopbackLlamaUrl and resolveSittingLlamaUrl enforce loopback hosts and reject invalid or remote targets", () => {
     expect(DEFAULT_SITTING_LLAMA_URL).toBe("http://127.0.0.1:8084");

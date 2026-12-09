@@ -2,7 +2,6 @@
  * The stop entry (invariant I6): every stop is recorded with its class, trigger, the hashes of the
  * ±N surrounding turns, the reason, the resume terms and the condition change.
  */
-import { notImplemented } from "../errors.ts";
 import type { Entry, EntryDraft, Hash } from "../record/entry.ts";
 import type { StopSource } from "./gate.ts";
 
@@ -29,9 +28,29 @@ export function stopDraft(author: string, body: StopBody): EntryDraft {
 
 /** Hashes of the N `turn` entries before and after `seq`. */
 export function contextHashes(
-  _entries: readonly Entry[],
-  _seq: number,
-  _n: number,
+  entries: readonly Entry[],
+  seq: number,
+  n: number,
 ): StopContext {
-  return notImplemented("stop/stop-record.contextHashes");
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError("n must be a non-negative integer");
+  }
+
+  const turns = entries.filter(
+    (entry) => entry.kind === "turn" && entry.seq !== seq,
+  );
+
+  const beforeTurns = turns.filter((entry) => entry.seq < seq);
+  beforeTurns.sort((a, b) => a.seq - b.seq);
+  const before = n === 0 ? [] : beforeTurns.slice(-n);
+
+  const afterTurns = turns.filter((entry) => entry.seq > seq);
+  afterTurns.sort((a, b) => a.seq - b.seq);
+  const after = n === 0 ? [] : afterTurns.slice(0, n);
+
+  return {
+    n,
+    before: before.map((e) => e.hash),
+    after: after.map((e) => e.hash),
+  };
 }

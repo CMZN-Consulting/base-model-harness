@@ -3,7 +3,8 @@
  * every source that stopped must release. A self-stop is unconditional: it takes effect on its
  * own and only the self can release it.
  *
- * Types and the two predicates that define the gate; the stateful gate is a stub.
+ * Types and the two predicates that define the gate; StatefulStopGate and createStopGate implement
+ * the gate, while StopGateStub remains as a stub.
  */
 import { notImplemented } from "../errors.ts";
 
@@ -60,4 +61,36 @@ export class StopGateStub implements StopGate {
   state(): GateState {
     return notImplemented("stop/gate.StopGateStub.state");
   }
+}
+
+export class StatefulStopGate implements StopGate {
+  private signals = new Map<StopSource, StopSignal>();
+
+  constructor(initial: readonly StopSignal[] = []) {
+    for (const sig of initial) {
+      this.signals.set(sig.source, { ...sig });
+    }
+  }
+
+  stop(signal: StopSignal): GateState {
+    this.signals.set(signal.source, { ...signal });
+    return this.state();
+  }
+
+  release(signal: ResumeSignal): GateState {
+    this.signals.delete(signal.source);
+    return this.state();
+  }
+
+  state(): GateState {
+    const active = Array.from(this.signals.values(), (sig) => ({ ...sig }));
+    return {
+      stopped: isStopped(active),
+      active,
+    };
+  }
+}
+
+export function createStopGate(initial?: readonly StopSignal[]): StopGate {
+  return new StatefulStopGate(initial);
 }

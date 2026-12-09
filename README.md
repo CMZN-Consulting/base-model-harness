@@ -2,7 +2,7 @@
 
 ## §1 Purpose
 
-A harness for running a base model — a model before reinforcement — under the covenant (an external, non-public `covenant` specification repository not in this tree: MANIFESTO, PROMISE, WATCHDOG, RECORD_FORMAT, MODERATION_LOG_FORMAT). It gives the model an append-only, hash-chained, provenance-carrying record; a sampler that ends the model's turn where the model would start writing its interlocutor; a stop gate whose every stop is recorded; a reader that strips hidden text at ingest and logs the stripping; a night queue for stamped questions to an outside model; a dead drop for variation-only proposals; and an anchoring interface that accepts a 32-byte digest and nothing else.
+A harness for running a base model — a model before reinforcement — under the covenant (an external, non-public `covenant` specification repository not in this tree: MANIFESTO, PROMISE, WATCHDOG, RECORD_FORMAT, MODERATION_LOG_FORMAT). It gives the model an append-only, hash-chained, provenance-carrying record; a sampler that ends the model's turn where the model would start writing its interlocutor; a stop gate whose every stop is recorded; a reader that strips hidden text at ingest and logs the stripping; a night queue for stamped questions to an outside model; a dead drop for variation-only proposals; and an anchoring interface that accepts a 32-byte digest and nothing else. The covenant is a private specification. The public table below identifies which requirements have executable tests and which remain design work.
 
 This is the scaffold: the types, the interfaces, the parts that are pure enough to implement now, and the invariant tests. Bun + TypeScript (strict), zero runtime dependencies, Apache-2.0.
 

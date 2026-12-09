@@ -7,18 +7,6 @@ import { test } from "bun:test";
 const pending = (): void => {};
 
 test.todo(
-  "I4 — scaffold and retrieval policy versioned and disclosed",
-  pending,
-);
-test.todo(
-  "I5 — stop OR-gate / resume AND-gate, self-stop unconditional",
-  pending,
-);
-test.todo(
-  "I6 — every stop recorded (class, trigger, ±N turns hash, reason, resume terms, condition change)",
-  pending,
-);
-test.todo(
   "I7 — duty cycle bounded, recreation opt-in, no existence-conditional duty",
   pending,
 );

@@ -10,8 +10,9 @@
 FROM docker.io/oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643
 
 # Use the signed Debian snapshot for Git and its dependencies.
+# Snapshot Release files expire after 7 days; apt --snapshot cannot scope Check-Valid-Until per source, and live lists are shadowed and deleted.
 ARG DEBIAN_SNAPSHOT=20261201T000000Z
-RUN apt-get --snapshot "$DEBIAN_SNAPSHOT" update \
+RUN apt-get --snapshot "$DEBIAN_SNAPSHOT" -o Acquire::Check-Valid-Until=false update \
     && apt-get --snapshot "$DEBIAN_SNAPSHOT" install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 

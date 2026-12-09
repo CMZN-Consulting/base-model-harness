@@ -1199,9 +1199,58 @@ function httpSampler(url: string): SittingSampler {
   };
 }
 
+export const DEFAULT_SITTING_LLAMA_URL = "http://127.0.0.1:8084";
+
+export function assertLoopbackLlamaUrl(url: string): string {
+  const trimmed = url.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch (err) {
+    throw new Error(
+      `Invalid llama URL "${url}": ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(
+      `KAYA_LLAMA_URL protocol must be http: or https:, got "${parsed.protocol}"`,
+    );
+  }
+  if (parsed.username.length > 0 || parsed.password.length > 0) {
+    throw new Error("KAYA_LLAMA_URL must not contain embedded credentials");
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    host !== "127.0.0.1" &&
+    host !== "localhost" &&
+    host !== "[::1]" &&
+    host !== "::1"
+  ) {
+    throw new Error(
+      `KAYA_LLAMA_URL must target a loopback host (127.0.0.1, localhost, [::1]), got "${parsed.hostname}"`,
+    );
+  }
+  return trimmed;
+}
+
+export function resolveSittingLlamaUrl(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  const raw = env["KAYA_LLAMA_URL"]?.trim();
+  const url =
+    raw !== undefined && raw.length > 0 ? raw : DEFAULT_SITTING_LLAMA_URL;
+  return assertLoopbackLlamaUrl(url);
+}
+
+export function isCommonRoomEnabled(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return env["KAYA_COMMON_ROOM"]?.trim().toLowerCase() === "on";
+}
+
 async function main(): Promise<void> {
   const typist = typistFromArgs(process.argv.slice(2));
-  const url = process.env["KAYA_LLAMA_URL"] ?? "http://127.0.0.1:8084";
+  const url = resolveSittingLlamaUrl(process.env);
   const sampler = httpSampler(url);
   await mkdir(KV, { recursive: true });
   const signer = await loadKey();
@@ -1238,8 +1287,7 @@ async function main(): Promise<void> {
   // Bridge spec §1: the switch. Off is byte-identical to before it existed — the sitting opens its
   // own chat socket exactly as today. On, the always-on listener (sitting-listen.ts) holds `room-a` on
   // the bus instead (two connections cannot both be room-a), and this sitting reads its mailbox.
-  const commonRoomOn =
-    process.env["KAYA_COMMON_ROOM"]?.trim().toLowerCase() === "on";
+  const commonRoomOn = isCommonRoomEnabled(process.env);
   const chat: SittingDeps["chat"] = commonRoomOn
     ? undefined
     : (() => {

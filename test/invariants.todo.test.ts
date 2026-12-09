@@ -10,7 +10,6 @@ test.todo(
   "I7 — duty cycle bounded, recreation opt-in, no existence-conditional duty",
   pending,
 );
-test.todo("I8 — isolation as a host property", pending);
 test.todo(
   "I9 — entropy shaping variation-only, validator between Model and search",
   pending,

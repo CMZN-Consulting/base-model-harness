@@ -22,6 +22,11 @@
  */
 import { sha256Hex } from "../record/canonical.ts";
 import type { Entry } from "../record/entry.ts";
+import {
+  stampOf,
+  SUBSTRING_POLICY_V0,
+  type PolicyStamp,
+} from "../memory/recall-policy.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import {
   FACT_BROKE,
@@ -906,6 +911,7 @@ export async function recordNamedRecall(
     readonly runId: string;
     readonly query: string;
     readonly hits: readonly RecallHit[];
+    readonly policy?: PolicyStamp;
   },
 ): Promise<Entry> {
   if (recall.hits.length === 0) {
@@ -924,6 +930,7 @@ export async function recordNamedRecall(
       hashes: recall.hits.map((hit) => hit.hash),
       excerpts: recall.hits.map((hit) => hit.excerpt),
       text: renderRecallReturn(recall.query, recall.hits),
+      policy: recall.policy ?? stampOf(SUBSTRING_POLICY_V0),
     },
   });
 }

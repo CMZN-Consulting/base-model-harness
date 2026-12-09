@@ -23,6 +23,11 @@ import { sha256Hex, type JsonValue } from "../record/canonical.ts";
 import type { Entry, Hash } from "../record/entry.ts";
 import type { RecordStore } from "../record/store.ts";
 import type { RecallHit } from "../memory/hippocampus.ts";
+import {
+  stampOf,
+  SUBSTRING_POLICY_V0,
+  type PolicyStamp,
+} from "../memory/recall-policy.ts";
 import { fill } from "../scaffolds/emp5/frame.ts";
 import { VOICE_MARK } from "../scaffolds/emp6/room.ts";
 import {
@@ -328,6 +333,7 @@ export class SittingWriter {
     query: string,
     hits: readonly RecallHit[],
     lookup?: string,
+    policy?: PolicyStamp,
   ): Promise<Entry> {
     this.assertOpen();
     const text = renderRecallReturn(query, hits);
@@ -347,6 +353,7 @@ export class SittingWriter {
         excerpts: hits.map((hit) => hit.excerpt),
         text,
         offset: this.page.length,
+        policy: policy ?? stampOf(SUBSTRING_POLICY_V0),
       },
     });
     this.place("recall_return", text, entry.hash);

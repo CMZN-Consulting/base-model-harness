@@ -3,7 +3,18 @@ import { generateKeyPairSync } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { canonicalize, type JsonValue } from "../src/record/canonical.ts";
+import {
+  canonicalize,
+  isHex64,
+  type JsonValue,
+} from "../src/record/canonical.ts";
+import {
+  BM25_POLICY_V1,
+  policyHash,
+  stampOf,
+  verifyRecallPolicyStamp,
+  type PolicyStamp,
+} from "../src/memory/recall-policy.ts";
 import {
   computeHash,
   head,
@@ -339,8 +350,33 @@ describe("I3 — memory is never an instruction channel", () => {
     });
   });
 
-  test.todo(
-    "recall entry carries body.policy {version, hash} (decision 19)",
-    () => {},
-  );
+  test("recall entry carries body.policy {version, hash} (decision 19)", () => {
+    const entries = chainOf(FIVE_TURNS.slice(0, 3));
+    const target = entries[1] as Entry;
+    const stamp = stampOf(BM25_POLICY_V1);
+    const recall = makeEntry(
+      entries,
+      {
+        provenance: "DERIVED",
+        author: "hippocampus",
+        kind: "recall",
+        derived_from: [target.hash],
+        body: {
+          excerpt: "second",
+          policy: stamp,
+        },
+      },
+      clock,
+    );
+    const body = recall.body as { readonly policy: PolicyStamp };
+    expect(body.policy.version).toBe(BM25_POLICY_V1.version);
+    expect(body.policy.hash).toBe(policyHash(BM25_POLICY_V1));
+    expect(isHex64(body.policy.hash)).toBe(true);
+
+    const check = verifyChain([...entries, recall]);
+    expect(check).toMatchObject({ ok: true, height: 4 });
+
+    const policyCheck = verifyRecallPolicyStamp(recall, [BM25_POLICY_V1]);
+    expect(policyCheck).toEqual({ ok: true, stamp });
+  });
 });

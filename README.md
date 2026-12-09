@@ -24,6 +24,8 @@ This is the scaffold: the types, the interfaces, the parts that are pure enough 
 
 Two further suites test Promise lines directly: `test/sanitize.test.ts` (Promise line 2, 9 tests) and `test/stamp.test.ts` (the night stamp, 4 tests). A `todo` test is listed by `bun test` and not run; in `test/invariants.todo.test.ts`, each `todo` test's name is the invariant, verbatim from this table.
 
+The status `implemented` means that the code and its tests are in this tree, not that a sitting (§8) runs that code. Of I3 to I6, a sitting uses I3's rule at every entry it appends to the record, since the store builds each entry with `makeEntry`, which refuses a `recall` entry that is not DERIVED. For I4 it stamps the entries of its `recall:` returns with the policy `substring/0` and uses neither the BM25 recall nor the disclosure helper. Nothing under `src/` outside `src/stop/` calls the I5 gate or the I6 stop-entry builder, and the sitting's own stop entry holds a class (`sleep` or `cap`) and the page's manifest, without ±N turn hashes, resume terms or a condition change.
+
 ## §3 Layout
 
 | Path                                                                                                                                                                          | Content                                                                                                                                                                                                               | State                                                 |

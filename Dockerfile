@@ -7,7 +7,7 @@
 # Network isolation is the job of compose.yaml (internal-only network, no published ports).
 
 # Pinned by digest (the tag is multi-arch; this digest is the manifest list as pulled).
-FROM docker.io/oven/bun:1-slim@sha256:cb3bbbb08e13a4a2ff400f24c7a2a1d5efa83f6ef8544d52d95a519631e2fc61
+FROM docker.io/oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643
 
 # Use the signed Debian snapshot for Git and its dependencies.
 ARG DEBIAN_SNAPSHOT=20261201T000000Z
